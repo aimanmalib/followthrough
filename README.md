@@ -5,18 +5,21 @@
 <p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Latest release"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Licence: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.23/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.23-1c1f26" alt="Built on the OpenMinion SDK 0.1.23"></a></p>
 
 <p align="center"><b>Your CONTRIBUTING follow-up rules, applied every day, with a human approving every comment.</b> · <i>Peraturan susulan CONTRIBUTING anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen.</i><br>
-<a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a> · Built in Malaysia by Aiman Malib</p>
+<a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+
+Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests, all `GET`, and 0 writes ([test results](docs/TEST-RESULTS.md)).
 
 <p align="center"><img src="docs/images/digest-desktop.png" width="660" alt="The digest page for the synthetic sample repository: 2 follow-ups due, 1 take-over allowed, 1 maintainer reply pending, 1 ready to verify, 1 with no action, each thread with its number, the date that drives it and a one-line reason"></p>
 
 Follow-Through applies a repository's own CONTRIBUTING follow-up rules every day: it reads each changed
-issue thread, works out who is waiting on whom, drafts the follow-up a maintainer would write, waits for a
-human to approve it, and never sends the same reminder twice.
+issue thread and works out who is waiting on whom. It drafts the follow-up a maintainer would write, waits
+for a human to approve it, and never sends the same reminder twice.
 
 Busy repositories write these rules down and then track them by hand. The OpenMinion repository opened
 188 issues and 318 pull requests in the 31 days to 17 November 2026, and had 107 open items on 18 November.
-Its CONTRIBUTING guide says to follow up after 7 calendar days without a reply, to ask for an update when
-an agreed date slips, to allow 3 calendar days after a follow-up before taking work over, and to keep fixed
+Its CONTRIBUTING guide says to follow up after 7 calendar days without a reply, and to ask for an update
+when an agreed date slips. It allows 3 calendar days after a follow-up before taking work over, and keeps fixed
 issues open with `status:awaiting-release` until the fix is checked in a release. Follow-Through turns those
 sentences into dated actions, and every date it shows can be traced back to a real comment.
 
