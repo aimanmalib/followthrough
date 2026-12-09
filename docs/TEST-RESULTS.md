@@ -443,23 +443,22 @@ no model key, only 127.0.0.1 reached). Exit code 0 means the finding is still th
 
 ## Demo video
 
-Cut on 2026-11-18 from the real captures (digest page, fixture sweep in a terminal, sandbox issue before
+Cut on 2026-11-18 (closing card and closing line shortened on 2026-12-09) from the real captures (digest page, fixture sweep in a terminal, sandbox issue before
 and after the approved comment) and title cards; every number on screen and in the narration is taken
 from the sections above. Measured on the final file with `ffprobe` and `ffmpeg ebur128`:
 
 | Check | Result |
 |---|---|
-| Duration (format / video / audio) | 118.4 s / 118.4 s / 118.4 s |
+| Duration (format / video / audio) | 115.3 s / 115.3 s / 115.3 s |
 | Picture | 1920x1080, 30 fps, H.264 |
 | Integrated loudness | -16.5 LUFS |
 | True peak | -2.5 dBTP |
 | First 15 s | 0.0 s black, 0.0 s frozen; product UI on screen from 13.2 s |
-| Captions | burned in (English), plus a sidecar `.srt` with 53 cues |
+| Captions | burned in (English), plus a sidecar `.srt` with 51 cues |
 | Music | none |
 
-Transcription of the final audio (ElevenLabs Scribe, English) against the script: 305 script words,
-325 transcribed, match ratio 0.937. Every difference is a spoken form ("31" heard as "thirty one",
-"subagent" as "sub agent", "#5" as "number five") or a filler word the narration adds ("and", "it").
+Transcription of the re-cut not run. The closing line now ends after "OpenMinion SDK."; the measured
+audio after it, to the end of the file, peaks at -91 dB (silence).
 The video is not published yet.
 
 ## Release
