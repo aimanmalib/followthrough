@@ -115,12 +115,6 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 - Rangkaian inferens Cortensor tidak dipakai; ejen memanggil model Anthropic melalui penyedia terbina OpenMinion.
 - OpenMinion dipin pada 0.1.23.
 
-## Pengisytiharan AI
-
-Projek ini ialah penyertaan Cortensor Hackathon #5. Kod dan dokumentasi ditulis dengan Claude Code (Anthropic), diarah
-dan disemak oleh pengarang. Narasi dalam video demo memakai klon suara ElevenLabs pengarang sendiri. Ejen memanggil model
-Anthropic melalui OpenMinion semasa berjalan, dalam had belanja `config/budget.toml`.
-
 ## Lesen
 
 MIT. Lihat [`LICENSE`](LICENSE).

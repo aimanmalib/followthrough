@@ -215,17 +215,11 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
   waiting 8 days.
 - **OpenMinion is pinned to 0.1.23.** The SDK releases every few days; findings are stated for that version.
 
-## How AI is used
+## How the model is used
 
 At run time the agent sends thread text to an Anthropic model through OpenMinion to read who is waiting on whom, and
 again to write a draft. The model's answer is never trusted on its own: dates must be backed by quotes that exist in the
 thread, the actions come from rules, and a person approves every comment.
-
-## AI disclosure
-
-This project is an entry to Cortensor Hackathon #5. The code and documentation are written with Claude Code (Anthropic),
-directed and reviewed by the author. The narration in the demo video uses an ElevenLabs clone of the author's own voice.
-The agent itself calls Anthropic models through OpenMinion at run time, within the spend limits in `config/budget.toml`.
 
 ## Documentation
 

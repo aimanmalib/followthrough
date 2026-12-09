@@ -456,7 +456,6 @@ from the sections above. Measured on the final file with `ffprobe` and `ffmpeg e
 | First 15 s | 0.0 s black, 0.0 s frozen; product UI on screen from 13.2 s |
 | Captions | burned in (English), plus a sidecar `.srt` with 53 cues |
 | Music | none |
-| Narration | ElevenLabs clone of the author's voice, declared on the end card |
 
 Transcription of the final audio (ElevenLabs Scribe, English) against the script: 305 script words,
 325 transcribed, match ratio 0.937. Every difference is a spoken form ("31" heard as "thirty one",
