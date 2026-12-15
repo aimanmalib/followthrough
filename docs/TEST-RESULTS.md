@@ -508,7 +508,8 @@ Only counts are published.
 
 Requirement H1: 0 writes **met**; under USD 1.00 **met**; process ended within 20 minutes **met in this run**;
 a complete sweep **not met** (32 of 134 threads read). Quote guard (H6) on fresh readings: 7 of 23 rejected (0.30),
-all 7 `follow_up_time_not_found` (one also `open_request_incomplete`).
+all 7 `follow_up_time_not_found` (one also `open_request_incomplete`). Runs 2 to 5 together: 29 of 64 rejected
+(0.45), 28 of them `follow_up_time_not_found`.
 Digest counts: `FOLLOW_UP_DUE` 4, `READY_TO_VERIFY` 3, `NO_ACTION` 127, of which 102 were not read.
 
 ### Label agreement, test run 2 (H2)

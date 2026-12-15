@@ -241,7 +241,7 @@ lead = "Only GET requests on openminion/openminion."
 text = "0 writes in every read-only live sweep, each under USD 1.00. The final run read 32 of 134 open threads before its time limit."
 
 [landing.proof_measured.5]
-lead = "The quote check rejected 22 of 41 fresh readings."
+lead = "The quote check rejected 29 of 64 fresh readings."
 text = "Almost all because the model gave a follow-up time that matches no maintainer post. Those threads are marked unclear instead of guessed."
 
 [landing.problem_rules.1]

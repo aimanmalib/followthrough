@@ -188,8 +188,8 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
 - **Read-only live sweep (H1) on `openminion/openminion`:** every GitHub request was `GET` (225 per snapshot in
   runs 1 to 4, 347 in the final run), 0 writes; every run stayed under USD 1.00. No run read every open
   thread; the final run ended in 18 min 21 s with 32 of 134 read (see Limits).
-- **Quote check (H6):** on fresh live readings it rejected 22 of 41 (0.54), almost all because the model gave a
-  follow-up time that matches no maintainer post.
+- **Quote check (H6):** on fresh live readings in November it rejected 29 of 64 (0.45): 22 of 41 in runs 2 to 4 and
+  7 of 23 in the final run. In 28 of the 29 the model gave a follow-up time that matches no maintainer post.
 - **Label agreement (H2):** 0.171 and 0.204 after the quote check (0.293 and 0.347 as read) in the two test runs, against
   a target of 0.80.
 - **Key-free replay (H5):** 83 recorded model exchanges answered, 0 missed, digest and drafts byte-identical; the cold CI
