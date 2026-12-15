@@ -532,3 +532,29 @@ Confusion table, model's own answer (rows = expected from the label):
 used: 2 of 2; a third is refused. Of the 16 guard rejections, 12 were `follow_up_time_not_found`.
 
 Spend ledger total after these runs: USD 5.63 of the USD 20.00 limit.
+
+## Daily sweeps (16 to 19 December 2026)
+
+One read-only live sweep a day of `openminion/openminion`, reader `claude-haiku-5-5`, command
+`followthrough sweep --live --repo openminion/openminion --format json` (no `--draft`: nothing is drafted for this
+repository). Dates are Malaysia time (UTC+8), start times are UTC. Numbers come from the `metrics.json` and
+`telemetry.json` of each run; only counts are published.
+
+| Date | Start (UTC) | OpenMinion SDK | Open threads | New valid readings | From cache | Rejected by the guard | Failed turns | Not reached | Ready to verify: in digest / in snapshot | Follow up / take over / maintainer reply / verify / no action | USD | Minutes | Host load | Non-GET requests |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|---|---:|
+| 2026-12-16 | 21:23 | 0.1.23 | 403 | 23 | 11 | 13 | 9 | 347 | 5 / 68 | 4 / 0 / 0 / 5 / 394 | 0.448406 | 17.0 | 8 to 29 | 0 |
+
+How to read the columns:
+
+- New valid + from cache + rejected + failed + not reached = open threads. "No action" includes the threads that
+  were not read (failed turns and not reached).
+- "Ready to verify" is decided from the awaiting-release label and a merged pull request in the latest release, not
+  from the model's answer. "In snapshot" counts every open thread that meets that rule. "In digest" counts the ones
+  this code reported: it applies the rule only after a thread has been read.
+- Minutes are for the whole process. Host load is the lowest and highest 1-minute load average on 16 cores.
+
+2026-12-16 is the baseline, on the v1.0.0 sweep code. 34 of 403 open threads (8.4%) had a valid reading, so a complete
+sweep was **not met**. 45 model turns ran before the sweep stopped starting new ones at minute 16 (exit code 3, digest
+written). All 13 guard rejections were `follow_up_time_not_found` (one also `open_request_quote_not_found`), and all
+9 failed turns were invalid replies. 63 threads that the label rule could already decide were missing from the digest.
+All 693 GitHub requests were `GET`. Spend ledger total after this run: USD 6.07 of the USD 20.00 limit.
