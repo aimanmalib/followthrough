@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- OpenMinion raised from 0.1.23 to 0.1.27 (ADR 0018). The publisher uses the explicit tool request
+  `tool post_comment <JSON>`, so the posted text comes from the approved draft and never from the model.
+- The key-free demo was recorded again on 0.1.27.
+
+### Fixed
+
+- Reader and drafter messages no longer trip OpenMinion's `task_update` check, which ended turns before the reading
+  was submitted.
+
+### Measured
+
 - Feature freeze on openminion 0.1.23 (no newer release on 2026-11-21) with final measurements; see `RELEASE.md`
   "Upgrade" and ADR 0015.
 

@@ -1,6 +1,9 @@
 """Shared helpers for the repro scripts: a local stand-in for the Anthropic Messages API and a
 throw-away OpenMinion home pointed at it. No model key, no network beyond 127.0.0.1.
 
+OpenMinion's closure judge (one `submit_output` tool with a `satisfied` field) always gets a "close"
+verdict: since 0.1.25 a turn whose judge gives no valid answer ends as "unverified".
+
 `FakeMessages(reply, delay_s)` answers every POST with `reply(body)` (a list of content blocks) after
 `delay_s` seconds and records the most requests that were in flight at once.
 """
@@ -25,6 +28,15 @@ Reply = Callable[[dict[str, Any]], list[dict[str, Any]]]
 
 def text_reply(text: str) -> Reply:
     return lambda body: [{"type": "text", "text": text}]
+
+
+def judge_call(body: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The verdict for a closure-judge request, or None for any other request."""
+    for t in body.get("tools", []):
+        if t.get("name") == "submit_output" and "satisfied" in t.get("input_schema", {}).get("properties", {}):
+            return [{"type": "tool_use", "id": "tu_judge", "name": "submit_output",
+                     "input": {"satisfied": True, "reason": "done", "next_action": "close"}}]
+    return None
 
 
 def tool_results(body: dict[str, Any]) -> list[dict[str, Any]]:
@@ -52,7 +64,7 @@ class FakeMessages:
                     fake.peak = max(fake.peak, fake.in_flight)
                 try:
                     time.sleep(fake.delay_s)
-                    content = fake.reply(body)
+                    content = judge_call(body) or fake.reply(body)
                 finally:
                     with fake._lock:
                         fake.in_flight -= 1

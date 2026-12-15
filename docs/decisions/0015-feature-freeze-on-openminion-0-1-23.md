@@ -1,6 +1,6 @@
 # 0015. Feature freeze on openminion 0.1.23, final measurements taken early
 
-Date: 2026-11-21 · Status: accepted
+Date: 2026-11-21 · Status: superseded by 0018
 
 ## Context
 

@@ -1,6 +1,6 @@
 # `cron run` reports ok and `queued` without a daemon; the run never starts
 
-**Version:** openminion 0.1.23 · Python 3.12 · Linux
+**Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
 
 ## Steps
 

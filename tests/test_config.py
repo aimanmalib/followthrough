@@ -96,3 +96,13 @@ def test_replay_binds_loopback_and_records_inside_fixtures():
     assert replay["host"] == "127.0.0.1"
     assert replay["dir"].startswith("fixtures/")
     assert all(len(pair) == 2 for pair in replay["normalize"])
+
+
+@pytest.mark.parametrize("profile", ["reader", "drafter"])
+def test_messages_keep_openminions_task_update_out_of_the_way(profile):
+    """Regression (openminion 0.1.27): a filled-in `task_update` whose quote is not in the message, or that has no
+    objective, ends the turn before the reading is submitted. Four of six fixture threads were lost (ADR 0018)."""
+    message = config.load("prompts")[profile]["message"]
+    assert "Leave the optional task_update field out of every tool call." in message
+    lines = [line for line in message.strip().splitlines()]
+    assert all(line[-1] in ".}" for line in lines), "a sentence broken over two lines cannot be quoted back exactly"

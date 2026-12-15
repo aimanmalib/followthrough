@@ -166,7 +166,8 @@ def publish(repo: str, number: int, body: str, *, approver: Approver | None, con
         return choice == ALLOW_ONCE
 
     model = models["profiles"]["reader"]["model"]
-    message = prompts["publisher"]["message"].format(repo=repo, number=number, body=body)
+    message = prompts["publisher"]["message"].format(
+        arguments=json.dumps({"repo": repo, "number": number, "body": body}, ensure_ascii=False))
     held = spend.hold()
     runtime = APIRuntime.from_config_path(str(config_path), logging_mode="interactive")
     agent: Agent[Any, Any] = Agent(runtime=runtime, name="publisher", agent_id="reader",

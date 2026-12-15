@@ -2,7 +2,7 @@
 
 <h1 align="center">Follow-Through</h1>
 
-<p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Latest release"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Licence: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.23/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.23-1c1f26" alt="Built on the OpenMinion SDK 0.1.23"></a></p>
+<p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Latest release"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Licence: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.27/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.27-1c1f26" alt="Built on the OpenMinion SDK 0.1.27"></a></p>
 
 <p align="center"><b>Your CONTRIBUTING follow-up rules, applied every day, with a human approving every comment.</b> · <i>Peraturan susulan CONTRIBUTING anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen.</i><br>
 <a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
@@ -192,14 +192,14 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
   7 of 23 in the final run. In 28 of the 29 the model gave a follow-up time that matches no maintainer post.
 - **Label agreement (H2):** 0.171 and 0.204 after the quote check (0.293 and 0.347 as read) in the two test runs, against
   a target of 0.80.
-- **Key-free replay (H5):** 83 recorded model exchanges answered, 0 missed, digest and drafts byte-identical; the cold CI
-  runner finished the replay 32 s after the step started.
+- **Key-free replay (H5):** 82 recorded model exchanges answered, 0 missed, digest and drafts byte-identical. On a cold CI
+  runner, the replay of the earlier 83-exchange recording finished 32 s after the step started.
 - **Digest page (R4):** 24 of 24 checks passed in Chromium and WebKit (iPhone 13), at 320 px and desktop width, light and
   dark: no horizontal overflow, no console errors, WCAG AA contrast.
 
 ### Tested with
 
-openminion 0.1.23 (pinned), Python 3.12, uv, `claude-haiku-5-5` as the reader and `claude-sonnet-5-5` as the drafter,
+openminion 0.1.27 (pinned), Python 3.12, uv, `claude-haiku-5-5` as the reader and `claude-sonnet-5-5` as the drafter,
 Docker for the demo, Playwright Chromium and WebKit for the page checks.
 
 ## Limits and honest notes
@@ -216,7 +216,8 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
   provider; the optional Cortensor Portal path needs access this project does not have.
 - **The sandbox demo uses one account** for every seeded post, and the rules' clock is moved with `--now` instead of
   waiting 8 days.
-- **OpenMinion is pinned to 0.1.23.** The SDK releases every few days; findings are stated for that version.
+- **OpenMinion is pinned to 0.1.27.** The SDK releases every few days. The three findings and the demo were measured
+  again on 0.1.27; the November live sweeps and label-agreement runs used 0.1.23.
 
 ## How the model is used
 

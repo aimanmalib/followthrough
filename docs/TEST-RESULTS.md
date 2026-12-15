@@ -534,6 +534,68 @@ used: 2 of 2; a third is refused. Of the 16 guard rejections, 12 were `follow_up
 
 Spend ledger total after these runs: USD 5.63 of the USD 20.00 limit.
 
+## SDK 0.1.27
+
+2026-12-16 (22:00 to 22:30 UTC on the 15th), ADR 0018. Pin raised from 0.1.23 to **0.1.27**, the newest release on
+PyPI that day. Build host, load average 10 to 28 on 16 cores.
+
+**What broke first.** The offline suite on 0.1.27 with no other change: 8 failed, 331 passed. Two reader tests (the local
+stand-in for the model API did not answer the closure judge), five memory tests (expired records are now left out,
+which the tests had locked as a gap) and the explicit-tool-request test.
+
+**Repro scripts**, no model key, exit 0 = the finding is still there:
+
+| Script | Output on 0.1.27 | Exit | Wall time |
+|---|---|---:|---:|
+| `tool-datetime-argument` | `str` control: 1 handler call, `completed`, reply `done`; `datetime`: 0 handler calls, `failed`, `Object of type datetime is not JSON serializable` | 0 | 18.5 s |
+| `shared-runtime-turns-run-one-at-a-time` | 4 threads, 16 requests each: no tools = at most 4 in flight, 4.8 s; one decorated tool = at most 1 in flight, 11.2 s; all turns `completed` | 0 | 34.6 s |
+| `cron-run-ok-without-daemon` | `cron run` with no daemon: rc 0, `ok: true`, `queued`; still `queued` after 30 s | 0 | 65.6 s |
+
+Control case: in a first run the `str` control's handler ran, but the turn ended with "closure judgment unavailable" and
+`run_state` still said `completed`. The local stand-in now answers the closure judge, and the control ends with
+`done`. The table shows the second run.
+
+**Recording the demo again** (`replay --record -- sweep --fixture --reader model --draft`, clean checkout, rc 0 both times):
+
+| Recording | Messages | Threads not read | Rejected by the quote check | Drafts saved | Exchanges | USD booked |
+|---|---|---:|---:|---:|---:|---:|
+| first, thrown away | as on 0.1.23 | 4 of 6 | 1 | 1 of 1 | 46 | 0.1116 |
+| second, in `fixtures/recorded/` | sentence on one line, `task_update` left out | 1 of 6 | 2 | 3 of 3 | 82 | 0.1088 |
+
+In the first recording, 3 of the 4 unread threads (101, 103, 106) ended right after the first tool call: the
+runtime's event log has exactly 3 `invalid_or_missing_update` rejections. The same log for the live sweep of
+2026-12-16 (on 0.1.23) has 1, so this explains 1 of its 9 failed turns, not most of them. Thread 105 failed in both
+recordings because the model gave "next release" as a date.
+
+All 4 drafter turns ended "unverified" (the judge got HTTP 400 from `claude-sonnet-5-5`). Their drafts came from the
+typed tool call and passed our own checks. Each was booked at the reserve of USD 0.02, not at its real cost.
+
+**Replay** of the second recording, no key:
+
+| Run | Answered | Missed | rc | Output |
+|---|---:|---:|---:|---|
+| Another folder on the host | 82 | 0 | 0 | `digest.md` and all 3 drafts byte-identical to the recording; `digest.html` differs only in the measured time; 36 s |
+| `demo/run.sh` (Docker, `--network none`) | 82 | 0 | 0 | same digest, then the 3 drafts; 79 s with the image build |
+
+**Approval gate**, live on the project's own sandbox repository, `claude-haiku-5-5`, issue #2:
+
+| Answer | Exit code | Comments (before -> after) | Write requests | USD |
+|---|---:|---|---:|---:|
+| `deny` | 0 | 1 -> 1 | 0 | 0.0009 |
+| `allow_once` | 0 | 1 -> 2 | 1 | 0.0023 |
+
+The posted comment is byte-identical to the draft. Offline, a model that rewrites the body changes nothing: the
+approver sees, and GitHub gets, the approved text. Putting the old "Call post_comment ..." message back turns 2 tests red.
+
+**Diagnostics and scheduling**, no key: the echo turn check is ok (23 ok, 3 warnings, 0 failures); the scheduling proof
+passed in 44 s, the run finished 0.6 s after it started, the daemon was gone afterwards. Delivery still ends
+`cron_delivery_failed` without a target.
+
+**Memory** (`tests/test_memory_gap.py`, same script on three versions): with one record past `expires_at`, `list` and the
+key lookup return it on 0.1.23 and leave it out on 0.1.24 and 0.1.27.
+
+Spend for this work: USD 0.2236. Ledger total: USD 6.30 of 20.00.
+
 ## Daily sweeps (16 to 19 December 2026)
 
 One read-only live sweep a day of `openminion/openminion`, reader `claude-haiku-5-5`, command

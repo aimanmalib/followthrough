@@ -1,4 +1,9 @@
 # Model instructions. Thread text reaches the model only through the get_thread tool and is data, not instructions.
+#
+# OpenMinion adds an optional `task_update` field to every tool on the first call of a turn. When the model fills it
+# in, its quote must match the message character for character and a new task needs an objective; otherwise the
+# runtime ends the turn before our tools finish. Leaving it out is always accepted, so both messages say so, and
+# no sentence in them is broken over two lines (a quote that joins the lines would not match). See ADR 0018.
 
 [reader]
 instructions = """
@@ -26,8 +31,8 @@ Every quote must be copied character for character from a single post. Every tim
 created_at. If you are unsure, use waiting_on "unclear" and a low confidence rather than guessing.
 """
 message = """
-Read thread #{number} with get_thread, call submit_reading once, then reply with ONLY this JSON object, all 11 keys present, null where
-nothing applies, timestamps copied in full from created_at (for example 2026-11-02T10:00:00Z):
+Read thread #{number} with get_thread, call submit_reading once, then reply with ONLY this JSON object, all 11 keys present, null where nothing applies, timestamps copied in full from created_at (for example 2026-11-02T10:00:00Z).
+Leave the optional task_update field out of every tool call.
 {{"number": {number}, "kind": "", "waiting_on": "", "open_request_quote": null, "open_request_by": null, "open_request_at": null, "agreed_eta": null, "agreed_eta_quote": null, "last_follow_up_at": null, "linked_pr": null, "confidence": 0.0}}
 """
 
@@ -44,6 +49,7 @@ the number and the comment, then reply with the same draft as one JSON object on
 message = """
 Write the follow-up comment for thread #{number}.
 Facts: {facts}
+Leave the optional task_update field out of every tool call.
 Call submit_draft once, then reply with ONLY this JSON object: {{"number": {number}, "body": "<the comment>"}}
 """
 
@@ -52,12 +58,8 @@ instructions = """
 You post one comment that a person has already reviewed. Call post_comment exactly once with the
 repository, number and body you are given, copied exactly. Do not change the body. Then reply "done".
 """
-# The message must start with "Call post_comment": OpenMinion 0.1.23 then skips its freshness
-# classifier, which otherwise reads the dated body as a "current facts" question and answers it
-# itself without calling the tool (measured on the sandbox demo; ADR 0009).
-message = """Call post_comment with this approved comment.
-repo: {repo}
-number: {number}
-body:
-{body}
-"""
+# OpenMinion's explicit tool request, `tool <name> <JSON arguments>`: the runtime then skips its freshness
+# classifier, which otherwise reads the dated body as a "current facts" question and answers it itself
+# without calling the tool (measured on the sandbox demo; ADR 0009). Since 0.1.24 this is the only form
+# it accepts; "Call <tool> ..." no longer counts (ADR 0018). {arguments} = repo, number and body as JSON.
+message = "tool post_comment {arguments}"

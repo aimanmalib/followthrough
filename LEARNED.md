@@ -1,6 +1,6 @@
 # What we learned
 
-Feedback on OpenMinion from building Follow-Through on 0.1.23. Each point names its evidence in this
+Feedback on OpenMinion from building Follow-Through on 0.1.23 and moving it to 0.1.27. Each point names its evidence in this
 repository; measured numbers are in `docs/TEST-RESULTS.md`, the building blocks and their gaps in
 `BUILDING_BLOCKS.md`, scripts in `repro/`.
 
@@ -36,19 +36,34 @@ repository; measured numbers are in `docs/TEST-RESULTS.md`, the building blocks 
    handler runs (`repro/tool-datetime-argument`). *Suggestion:* serialise with a `default=` for dates, or
    reject the type when the function is decorated.
 5. **The freshness classifier can swallow a tool request.** A plain request whose payload contains dates
-   was answered by the runtime itself with 0 tool calls; an explicit "Call <tool> …" message avoids it
-   (Sandbox approval demo). *Suggestion:* skip the freshness check when the turn's tools can answer it,
+   was answered by the runtime itself with 0 tool calls; an explicit tool request avoids it (Sandbox approval
+   demo). The accepted form changed in 0.1.24, see the next section. *Suggestion:* skip the freshness check when the turn's tools can answer it,
    or make it a per-agent setting.
 6. **Scheduling needs a daemon, and the CLI does not say so.** `cron run` reports ok and `queued` with no
    daemon, and the run never starts (`repro/cron-run-ok-without-daemon`). Every home also defaults to the
    same daemon port, so a second home on one host needs its own `runtime.ipc_port` (Scheduling).
    *Suggestion:* warn in `cron run` when no daemon answers; pick a free port or name the port clash.
-7. **Memory cannot answer "was this exact key reminded, and is it still valid?"** No exact lookup by key,
-   `list` returns expired records, and namespace ids reject `/` (Reminder ledger; upstream #677 covers
-   expiry). Follow-Through uses its own SQLite ledger for that.
+7. **Memory could not answer "is this reminder still valid?" on 0.1.23.** `list` and the key lookup returned expired
+   records, and namespace ids reject `/` (Reminder ledger; upstream #677). Expiry works since 0.1.24. I first wrote
+   that there was no exact key lookup; that was wrong, `find_record_by_normalized_key` does it on both versions.
+   Follow-Through still uses its own SQLite ledger (ADR 0018).
 8. **Requests are not stable across runs.** Turn and capture ids, remaining time and the working folder
    are written into prompts, so a recorder must normalise them (Key-free demo). *Suggestion:* a
    "deterministic prompts" switch for tests.
+
+## Moving from 0.1.23 to 0.1.27
+
+What broke and what to change, for anyone with an agent on the same versions (ADR 0018, SDK 0.1.27):
+
+1. **Write explicit tool requests as `tool <name> <JSON arguments>`.** Since 0.1.24 "Call <name> ..." no longer skips the
+   freshness classifier. The new form is better: the arguments come from your message, not from the model.
+2. **Check your model against the closure judge.** It forces `tool_choice`. A model that rejects that, such as
+   `claude-sonnet-5-5`, ends every turn as "unverified" since 0.1.25. Keep the result through a typed tool call.
+   *Suggestion:* retry once with `tool_choice: auto`, as the runtime already does for some other providers.
+3. **Keep each sentence of a message on one line, or ask the model to leave `task_update` out.** One quote that joins two
+   lines ends the turn. *Suggestion:* drop a bad optional `task_update` and keep the tool call, or compare quotes with
+   white space collapsed.
+4. **A fake model server in tests must answer the judge.** Return `submit_output` with `satisfied` and `next_action`.
 
 ## Not measured
 

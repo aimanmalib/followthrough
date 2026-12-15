@@ -1,6 +1,6 @@
 # A `@tool` parameter typed `datetime` ends the turn before the handler runs
 
-**Version:** openminion 0.1.23 · Python 3.12 · Linux
+**Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
 
 ## Steps
 

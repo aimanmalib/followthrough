@@ -3,7 +3,7 @@
 Each folder holds one OpenMinion finding from building Follow-Through: steps, expected and actual
 behaviour, a script that shows it, and why the script is safe to run. All scripts:
 
-- run on the pinned version (`openminion==0.1.23`) from the repository root with `uv run python repro/<folder>/repro.py`;
+- run on the pinned version (`openminion==0.1.27`) from the repository root with `uv run python repro/<folder>/repro.py`;
 - need no model key and no GitHub token, and reach nothing but `127.0.0.1` (a local stand-in for the
   Messages API in `fake_messages.py`, or the key-free `echo` provider);
 - work in a temporary OpenMinion home that is deleted on exit, and start no process that outlives them;

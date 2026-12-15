@@ -1,6 +1,6 @@
 # Agents with decorated tools that share one `APIRuntime` run one turn at a time
 
-**Version:** openminion 0.1.23 · Python 3.12 · Linux
+**Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
 
 ## Steps
 
@@ -21,10 +21,10 @@ SDK's parallel examples run children from threads.
 ## Actual
 
 The control has up to four model requests in flight at once; with a decorated tool never more than
-one. `Agent._run_once` (`openminion/api/agent.py:314`, `:318`) enters
+one. `Agent._run_once` (`openminion/api/agent.py:344`) enters
 `ToolRegistry.temporary_registration_scope()` (`openminion/modules/tool/registry/__init__.py:93`)
 when the agent has decorated tools or handoffs, and keeps the registry lock until
-`runtime.run_turn(...)` (`api/agent.py:347`) returns, model calls included. Other threads wait
+`runtime.run_turn(...)` (`api/agent.py:377`) returns, model calls included. Other threads wait
 on that lock for the whole turn. The numbers from the last run are in `docs/TEST-RESULTS.md`.
 
 Related: #371 (closed) added the lock so a shared-runtime handoff does not deadlock; this report is

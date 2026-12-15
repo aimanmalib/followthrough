@@ -34,8 +34,8 @@ class FakeGitHub:
 
 def _post_input(body: str = BODY):
     def make(text: str) -> dict:
-        repo = re.search(r"repo: (\S+)", text).group(1)
-        number = int(re.search(r"number: (\d+)", text).group(1))
+        repo = re.search(r'"repo": "([^"]+)"', text).group(1)
+        number = int(re.search(r'"number": (\d+)', text).group(1))
         return {"repo": repo, "number": number, "body": body}
     return make
 
@@ -149,10 +149,24 @@ def test_stop_records_the_refusal_when_a_recorder_is_set(tmp_path, monkeypatch):
     assert log.read_text() == f"tolak {post.GATE_NAME}"
 
 
-def test_tool_posts_only_the_approved_body(env):
-    result, gh, _ = env(lambda *a: post.ALLOW_ONCE, model_body=BODY + " Also closing this.")
-    assert result.status == "not_posted"
-    assert gh.requests == []
+def test_a_model_that_rewrites_the_body_cannot_change_what_is_posted(env):
+    """The arguments come from the explicit tool request, not from the model (ADR 0018)."""
+    seen = []
+    result, gh, _ = env(lambda *a: seen.append(a) or post.ALLOW_ONCE, model_body=BODY + " Also closing this.")
+    assert result.status == "posted"
+    assert seen == [(SANDBOX, 7, BODY)]
+    assert [payload for _, _, payload in gh.requests] == [{"body": BODY}]
+
+
+def test_tool_posts_only_the_approved_body(tmp_path, monkeypatch):
+    monkeypatch.delenv("PERANAN_HENTI", raising=False)
+    gh, posted = FakeGitHub(), []
+    safety = dict(config.load("safety"), allow_post_repos=[SANDBOX])
+    decl = post.make_post_comment({(SANDBOX, 7): BODY}, post.CommentPoster(config.load("policy"), gh),
+                                  safety=safety, root=tmp_path, posted=posted)
+    assert decl(SANDBOX, 7, BODY + " Also closing this.") == {"posted": False, "reason": "body_not_approved"}
+    assert decl(SANDBOX, 8, BODY) == {"posted": False, "reason": "body_not_approved"}
+    assert gh.requests == [] and posted == []
 
 
 def test_poster_never_shows_the_token(monkeypatch):
@@ -249,12 +263,10 @@ def test_handoff_delegate_does_not_forward_approval_so_post_is_never_behind_one(
     assert "Handoff" not in Path(post.__file__).read_text(encoding="utf-8")
 
 
-def test_publisher_message_is_an_explicit_tool_request():
+def test_publisher_message_is_an_explicit_tool_request(env):
     """Regression (sandbox demo): a dated body sent as a plain request was classified as a freshness
     question and answered without calling post_comment. OpenMinion skips that classifier only for an
-    explicit tool request, so the rendered message must parse as one."""
-    from openminion.modules.brain.bootstrap.freshness_classify import _DIRECT_TOOL_VERB_RE
-
-    message = config.load("prompts")["publisher"]["message"].format(repo=SANDBOX, number=7, body=BODY)
-    match = _DIRECT_TOOL_VERB_RE.match(message)
-    assert match is not None and match.group(1) == "post_comment"
+    explicit tool request; since 0.1.24 "Call post_comment ..." is not one any more (ADR 0018)."""
+    _, _, fake = env(lambda *a: post.DENY)
+    assert fake.requests
+    assert not [r for r in fake.requests if "Classify freshness" in json.dumps(r["messages"])]

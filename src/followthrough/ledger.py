@@ -4,9 +4,9 @@ One row per thread, keyed by (namespace, number), namespace = `<prefix>/<owner>/
 {state hash, last action, drafted_at, session_id}. A new draft is allowed only when there is no row,
 the state hash changed, the action changed, or the row is older than `ledger.expiry_days`.
 
-Storage is SQLite (`ledger.path`), not OpenMinion memory: measured on openminion 0.1.23, memory has no
-exact lookup by key (search by key text returns other keys too) and `list` still returns records whose
-`expires_at` has passed, so it cannot enforce "suppress only until expiry" by itself (ADR 0007).
+Storage is SQLite (`ledger.path`), not OpenMinion memory. On 0.1.23 memory still returned records whose
+`expires_at` had passed; since 0.1.24 it does not, but the ledger stays here so that reminders do not
+depend on memory behaviour that changes between releases (ADR 0007, ADR 0018).
 Only numbers, hashes, action names and timestamps are stored; no thread text.
 """
 

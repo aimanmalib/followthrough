@@ -2,7 +2,8 @@
 
 It answers the first request of a reader turn with a `get_thread` tool call, then (when `submit`
 gives arguments) a `submit_reading` call, and every later request with the canned answer text. Usage is reported per request (or as 0 to mimic
-providers that send no telemetry). Bound to 127.0.0.1 on a free port; stopped by `close()`.
+providers that send no telemetry). OpenMinion's own structured calls (one `submit_output` tool, its closure judge) get
+`JUDGE`, a "close" verdict, since 0.1.25 ends a turn as failed when the judge gives no valid answer. Bound to 127.0.0.1 on a free port; stopped by `close()`.
 """
 
 from __future__ import annotations
@@ -13,6 +14,9 @@ import threading
 from collections.abc import Callable, Mapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
+
+
+JUDGE = {"satisfied": True, "reason": "done", "next_action": "close"}
 
 
 def _text_of(content: Any) -> str:
@@ -76,7 +80,12 @@ class FakeAnthropic:
         number = int(match.group(1)) if match else 0
         tools = [t.get("name") for t in body.get("tools", [])]
         answer = self.answer(number)
-        if "get_thread" in tools and not _has_tool_result(messages, "tu_get_thread"):
+        judged = [t for t in body.get("tools", []) if t.get("name") == "submit_output"
+                  and "satisfied" in t.get("input_schema", {}).get("properties", {})]
+        if judged:
+            content = [{"type": "tool_use", "id": "tu_judge", "name": "submit_output", "input": dict(JUDGE)}]
+            stop = "tool_use"
+        elif "get_thread" in tools and not _has_tool_result(messages, "tu_get_thread"):
             content = [{"type": "tool_use", "id": f"tu_get_thread_{number}", "name": "get_thread",
                         "input": {"number": number}}]
             stop = "tool_use"

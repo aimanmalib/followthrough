@@ -5,10 +5,13 @@ The repro scripts themselves take 1 to 3 minutes each against a real runtime, so
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPRO = ROOT / "repro"
+PIN = next(d.split("==")[1] for d in tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+           if d.startswith("openminion=="))
 SECTIONS = ("## Steps", "## Expected", "## Actual", "## Safe evidence")
 # OpenMinion API use that a BUILDING_BLOCKS "Where" reference must point at.
 API_TOKENS = ("@tool", "subagent(", "output_type", "home.call(", "approval_callback", "ipc_port")
@@ -25,7 +28,7 @@ def test_at_least_three_repros_each_with_script_and_required_sections():
     for folder in folders:
         text = (folder / "README.md").read_text(encoding="utf-8")
         assert all(s in text for s in SECTIONS), folder.name
-        assert "openminion 0.1.23" in text, folder.name
+        assert f"openminion {PIN}" in text, folder.name
         assert (folder / "repro.py").is_file(), folder.name
         assert f"]({folder.name}/README.md)" in index, folder.name
 
@@ -60,3 +63,11 @@ def test_building_blocks_has_eight_blocks_and_line_references_point_at_openminio
                 assert any(t in source[number - 1] for t in API_TOKENS), (path, number, source[number - 1])
                 checked += 1
     assert checked >= 10
+
+
+def test_documents_name_the_pinned_openminion_version():
+    for name, text in (("README.md", f"openminion {PIN} (pinned)"), ("README.md", f"OpenMinion%20SDK-{PIN}-"),
+                       ("README.md", f"pinned to {PIN}."), ("README.ms.md", f"OpenMinion%20SDK-{PIN}-"),
+                       ("README.ms.md", f"dipin pada {PIN}."), ("STATUS.md", f"**OpenMinion:** {PIN} (pinned)"),
+                       ("BUILDING_BLOCKS.md", f"(openminion {PIN})"), ("repro/README.md", f"`openminion=={PIN}`")):
+        assert text in (ROOT / name).read_text(encoding="utf-8"), (name, text)
