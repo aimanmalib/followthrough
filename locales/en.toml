@@ -46,6 +46,7 @@ drafts = "Drafts saved: {saved}. Failed the draft checks: {not_saved}. Held back
 [digest]
 title = "Follow-Through digest: {repo}"
 as_of = "As of {as_of}, {threads} open threads read."
+as_of_partial = "As of {as_of}, {threads} open threads, {unread} of them not read."
 partial = "Partial digest: {reason}"
 col_action = "Action"
 col_threads = "Threads"
@@ -127,6 +128,7 @@ miss = "replay miss {key} on {path}; closest saved request, diff:"
 [page]
 kicker = "Follow-Through digest"
 as_of = "As of {as_of} · {threads} open threads read"
+as_of_partial = "As of {as_of} · {threads} open threads, {unread} not read"
 source = "Source: {mode} · reader: {reader}"
 mode_fixture = "synthetic fixture"
 mode_live = "live repository, read-only"

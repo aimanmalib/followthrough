@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from followthrough import cli, config, digest, sweep
+from followthrough import cli, config, digest, page, sweep
 from followthrough.agents import ReadOutcome, ReadReport
 from followthrough.rules import ACTIONS, NO_ACTION
 from followthrough.state import parse_ts
@@ -96,6 +96,21 @@ def test_actions_outside_list_are_counted_not_listed():
 def test_partial_digest_is_marked():
     md = digest.render_md(_digest(stopped="limit reached"), "en", LIST)
     assert config.t("digest.partial", "en", reason="limit reached") in md
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_a_digest_with_unread_threads_does_not_say_all_were_read(lang):
+    """Found on the recorded live sweep of 2026-12-16: "405 open threads read" with 120 not read."""
+    built = _digest()
+    everything = config.t("digest.as_of", lang, as_of=built["as_of"], threads=built["threads"])
+    assert everything in digest.render_md(built, lang, LIST)
+    partial = dict(built, read_failed=2)
+    assert everything not in digest.render_md(partial, lang, LIST)
+    assert config.t("digest.as_of_partial", lang, as_of=built["as_of"], threads=built["threads"],
+                    unread=2) in digest.render_md(partial, lang, LIST)
+    html = page.render(partial, None, lang, LIST)
+    ending = config.t("page.as_of_partial", lang, as_of="", threads=built["threads"], unread=2).split("·")[1].strip()
+    assert ending in html
 
 
 def test_write_puts_json_and_markdown_in_a_dated_folder(tmp_path):

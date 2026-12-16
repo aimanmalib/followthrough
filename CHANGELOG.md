@@ -21,6 +21,11 @@ All notable changes to this project are documented here. The format follows
 - The measured numbers on the landing page now include the 16 December sweep (34 of 403 open threads with a valid
   reading; the quote check rejected 13 of 36 fresh readings).
 
+### Fixed
+
+- A digest with unread threads no longer says that all open threads were read: "405 open threads, 120 of them not
+  read". The landing page poster is made again from the same sweep with the corrected line.
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed

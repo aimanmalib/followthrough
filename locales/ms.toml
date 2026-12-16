@@ -46,6 +46,7 @@ drafts = "Draf disimpan: {saved}. Gagal semakan draf: {not_saved}. Ditahan, suda
 [digest]
 title = "Ringkasan Follow-Through: {repo}"
 as_of = "Setakat {as_of}, {threads} benang terbuka dibaca."
+as_of_partial = "Setakat {as_of}, {threads} benang terbuka, {unread} daripadanya tidak dibaca."
 partial = "Ringkasan separa: {reason}"
 col_action = "Tindakan"
 col_threads = "Benang"
@@ -127,6 +128,7 @@ miss = "replay terlepas {key} pada {path}; permintaan tersimpan paling hampir, b
 [page]
 kicker = "Ringkasan Follow-Through"
 as_of = "Setakat {as_of} · {threads} benang terbuka dibaca"
+as_of_partial = "Setakat {as_of} · {threads} benang terbuka, {unread} tidak dibaca"
 source = "Sumber: {mode} · pembaca: {reader}"
 mode_fixture = "fixture sintetik"
 mode_live = "repositori hidup, baca sahaja"

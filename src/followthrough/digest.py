@@ -69,10 +69,16 @@ def line(item: Mapping[str, Any], lang: str) -> str:
     return f"{text} {t('digest.from_label', lang)}" if item.get("source") == LABEL else text
 
 
+def as_of_key(section: str, digest: Mapping[str, Any]) -> str:
+    """The "as of" text: a sweep with unread threads must not say that all of them were read."""
+    return f"{section}.as_of_partial" if digest["read_failed"] else f"{section}.as_of"
+
+
 def render_md(digest: Mapping[str, Any], lang: str, list_actions: Sequence[str]) -> str:
     """Markdown digest in `lang`: counts table, listed actions with one line per thread, footnotes."""
     out = [f"# {t('digest.title', lang, repo=digest['repo'])}", "",
-           t("digest.as_of", lang, as_of=digest["as_of"], threads=digest["threads"]), ""]
+           t(as_of_key("digest", digest), lang, as_of=digest["as_of"], threads=digest["threads"],
+             unread=digest["read_failed"]), ""]
     if digest.get("stopped"):
         out += [f"> {t('digest.partial', lang, reason=digest['stopped'])}", ""]
     out += [f"| {t('digest.col_action', lang)} | {t('digest.col_threads', lang)} |", "|---|---:|"]
