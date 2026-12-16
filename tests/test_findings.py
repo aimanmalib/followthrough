@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPRO = ROOT / "repro"
 PIN = next(d.split("==")[1] for d in tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
            if d.startswith("openminion=="))
+UPSTREAM_ISSUES = "https://github.com/openminion/openminion/issues/"
 SECTIONS = ("## Steps", "## Expected", "## Actual", "## Safe evidence")
 # Source files BUILDING_BLOCKS.md cites by line; the test below checks each cited line still holds OpenMinion API use.
 CITED = {"src/followthrough/agents.py", "src/followthrough/drafter.py", "src/followthrough/omhome.py",
@@ -48,6 +49,8 @@ def test_links_in_findings_documents_resolve():
     for name in ("BUILDING_BLOCKS.md", "LEARNED.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)#]+)\)", text):
+            if target.startswith(UPSTREAM_ISSUES):  # filed findings link to the upstream tracker
+                continue
             assert (ROOT / target).exists(), (name, target)
         for folder in re.findall(r"`repro/([a-z0-9-]+)`", text):
             assert (REPRO / folder / "README.md").is_file(), (name, folder)
@@ -88,3 +91,24 @@ def test_repro_upstream_code_references_are_links_pinned_to_the_sdk_version():
             assert tag == f"v{PIN}", (folder.name, tag)
             links += 1
     assert links >= 5
+
+
+UPSTREAM_LINE = re.compile(r"^\*\*Upstream:\*\* \[#(\d+)\]\(https://github\.com/openminion/openminion/issues/(\d+)\)", re.M)
+# Documents that state where the findings stand today (release notes are dated history and are left out).
+STATE_DOCS = ("README.md", "README.ms.md", "STATUS.md", "BUILDING_BLOCKS.md", "LEARNED.md", "repro/README.md")
+
+
+def test_each_finding_names_its_filed_upstream_issue_everywhere_its_status_is_given():
+    """A repro README names its issue once; every status table repeats that number, and none says "not filed"."""
+    for folder in repro_folders():
+        match = UPSTREAM_LINE.search((folder / "README.md").read_text(encoding="utf-8"))
+        assert match and match.group(1) == match.group(2), f"{folder.name}: no **Upstream:** issue link"
+        issue = f"#{match.group(1)}"
+        for name in ("README.md", "README.ms.md", "repro/README.md"):
+            rows = [line for line in (ROOT / name).read_text(encoding="utf-8").splitlines()
+                    if line.startswith("|") and f"{folder.name}/README.md" in line]
+            assert rows and all(issue in row for row in rows), (name, folder.name, issue)
+    for name in STATE_DOCS:
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for stale in ("not filed", "drafted, not", "belum difailkan", "0 issues and 0", "0 isu dan 0", "draft report"):
+            assert stale not in text, (name, stale)

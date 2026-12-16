@@ -24,6 +24,7 @@ Second release of Follow-Through, on the OpenMinion SDK 0.1.27 (pinned). Every n
 - Approval gate on 0.1.27, on the project's sandbox repository: `deny` posted 0 comments, `allow_once` posted exactly 1,
   byte-identical to the draft.
 - The three repro scripts still show their findings on 0.1.27 (exit 0 each).
+- After the tag, on 16 December, the four findings were filed upstream as issues #1220 to #1223 (all open on that day).
 - Label agreement, third and last test run on the same 41 issues: 0.195 after the quote check (0.171 in the first run),
   0.293 as read in both. Target 0.80, not met.
 - Daily live sweep, 2026-12-16 (before the coverage change): 34 of 403 open threads with a valid reading, 0 write
@@ -80,7 +81,7 @@ from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), which also lists every fail
 
 - A live sweep of all 108 open OpenMinion threads did not finish within 20 minutes on the build host.
 - Label agreement was 0.171 after the quote check (0.293 as read), against a target of 0.80.
-- The three OpenMinion findings are drafted, not filed upstream. No fix pull request exists.
+- At this release the three OpenMinion findings were written up but not yet filed upstream (filed on 16 December as #1220 to #1222, with a fourth as #1223). No fix pull request existed.
 - OpenMinion is pinned to 0.1.23. See "Upgrade" below for the feature freeze check.
 
 ### Install

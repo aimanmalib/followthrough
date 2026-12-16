@@ -2,6 +2,8 @@
 
 **Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
 
+**Upstream:** [#1222](https://github.com/openminion/openminion/issues/1222) (filed 16 December 2026; open, no reply yet on 16 December)
+
 ## Steps
 
 1. Build one `APIRuntime` and a parent `Agent` on it.

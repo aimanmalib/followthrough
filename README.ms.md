@@ -13,7 +13,7 @@ Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan Git
 ## Juri dalam 2 minit
 
 - Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian.
-- Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci: [kedudukan setiap satu](#huluan).
+- Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci, difailkan di huluan sebagai #1220 hingga #1223: [kedudukan setiap satu](#huluan).
 - Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam
   [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -109,14 +109,14 @@ apa yang berfungsi dan apa yang patah ada dalam [`BUILDING_BLOCKS.md`](BUILDING_
 ## Huluan
 
 Dapatan semasa membina atas OpenMinion, dan kedudukan setiap satu. Disemak dengan carian GitHub pada 16 Disember 2026:
-pengarang projek ini mempunyai 0 isu dan 0 pull request dalam `openminion/openminion`.
+pengarang projek ini mempunyai 4 isu (#1220 hingga #1223, semuanya terbuka) dan 0 pull request dalam `openminion/openminion`.
 
 | Dapatan | Penghasilan semula | Isu | Pull request pembaikan | Status |
 | --- | --- | --- | --- | --- |
-| Pepijat: parameter `@tool` bertaip `datetime` menamatkan giliran sebelum pengendali berjalan | [`tool-datetime-argument`](repro/tool-datetime-argument/README.md) | belum difailkan | belum dibuka | masih ada dalam 0.1.27; laporan dan tampalan disediakan |
-| Pepijat: `cron run` melaporkan ok tanpa daemon, dan larian tidak pernah bermula | [`cron-run-ok-without-daemon`](repro/cron-run-ok-without-daemon/README.md) | belum difailkan | belum dibuka | masih ada dalam 0.1.27; laporan dan tampalan disediakan |
-| Soalan prestasi: ejen dengan alat berhias atas satu runtime bergilir satu demi satu | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | belum difailkan (berkaitan: [#371](https://github.com/openminion/openminion/issues/371), ditutup) | tidak dirancang | masih ada dalam 0.1.27; soalan disediakan |
-| Soalan prestasi: giliran pertama serentak atas fail SQLite baharu berlumba pada migrasi | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | belum difailkan | tidak dirancang | masih ada dalam 0.1.27; soalan disediakan |
+| Pepijat: parameter `@tool` bertaip `datetime` menamatkan giliran sebelum pengendali berjalan | [`tool-datetime-argument`](repro/tool-datetime-argument/README.md) | [#1220](https://github.com/openminion/openminion/issues/1220), terbuka | belum dibuka | masih ada dalam 0.1.27; laporan dan tampalan disediakan |
+| Pepijat: `cron run` melaporkan ok tanpa daemon, dan larian tidak pernah bermula | [`cron-run-ok-without-daemon`](repro/cron-run-ok-without-daemon/README.md) | [#1221](https://github.com/openminion/openminion/issues/1221), terbuka | belum dibuka | masih ada dalam 0.1.27; laporan dan tampalan disediakan |
+| Soalan prestasi: ejen dengan alat berhias atas satu runtime bergilir satu demi satu | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | [#1222](https://github.com/openminion/openminion/issues/1222), terbuka (berkaitan: [#371](https://github.com/openminion/openminion/issues/371), ditutup) | tidak dirancang | masih ada dalam 0.1.27; soalan disediakan |
+| Soalan prestasi: giliran pertama serentak atas fail SQLite baharu berlumba pada migrasi | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | [#1223](https://github.com/openminion/openminion/issues/1223), terbuka | tidak dirancang | masih ada dalam 0.1.27; soalan disediakan |
 
 ## Ujian dan hasil yang diukur
 
@@ -135,7 +135,7 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 - Tiada sapuan hidup yang membaca semua benang terbuka OpenMinion dalam 20 minit pada hos binaan; larian terakhir membaca 32 daripada 134.
 - Persetujuan dengan label status ialah 0.171, 0.204 dan 0.195 (tiga larian ujian), jauh di bawah sasaran 0.80.
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
-- Empat dapatan OpenMinion masih draf; tiada isu atau pull request pembaikan di huluan lagi ([Huluan](#huluan)).
+- Tiada pull request pembaikan di huluan lagi. Empat dapatan OpenMinion sudah difailkan sebagai isu #1220 hingga #1223, semuanya terbuka tanpa balasan pada 16 Disember ([Huluan](#huluan)).
 - Video demo belum diterbitkan.
 - Rangkaian inferens Cortensor tidak dipakai; ejen memanggil model Anthropic melalui penyedia terbina OpenMinion.
 - OpenMinion dipin pada 0.1.27. Empat dapatan dan demo diukur semula pada 0.1.27; sapuan hidup dan larian persetujuan

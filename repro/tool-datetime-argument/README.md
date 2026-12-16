@@ -2,6 +2,8 @@
 
 **Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
 
+**Upstream:** [#1220](https://github.com/openminion/openminion/issues/1220) (filed 16 December 2026; open, no reply yet on 16 December)
+
 ## Steps
 
 1. Decorate a function with `@tool(...)` whose parameter is typed `datetime` (`due_at: datetime`).

@@ -23,11 +23,11 @@ Status of **Follow-Through** for Cortensor Hackathon #5. Every number here is fr
 - [x] Tagged releases `v1.0.0` (with a demo guide) and `v1.1.0` (SDK 0.1.27, label first, coverage)
 - [x] November measurements on openminion 0.1.23, the newest release on 2026-11-21
 - [x] Upgrade to openminion 0.1.27: demo, approval gate and the four findings measured again (2026-12-16)
+- [x] The four findings filed upstream as issues #1220 to #1223 (2026-12-16; all open)
 
 ## Not done, or not met
 
 - [ ] One live sweep of all open OpenMinion threads within 20 minutes (not met on the build host)
 - [ ] Label agreement of at least 0.80 (measured 0.171, 0.204 and 0.195 after the quote check in the three test runs)
-- [ ] Upstream issues for the findings (drafted, not filed)
 - [ ] Fix pull request upstream
 - [ ] Demo video published (cut on 16 December from recorded real runs, not published yet)

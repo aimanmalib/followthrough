@@ -13,7 +13,7 @@ Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests
 ## Judges in 2 minutes
 
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline.
-- Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script: [where each one stands](#upstream).
+- Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script, filed upstream as #1220 to #1223: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in
   [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -162,14 +162,14 @@ Feedback for the OpenMinion team: [`LEARNED.md`](LEARNED.md).
 ## Upstream
 
 What building on OpenMinion turned up, and where each finding stands. Checked with GitHub search on 16 December 2026:
-this project's author has 0 issues and 0 pull requests in `openminion/openminion`.
+this project's author has 4 issues (#1220 to #1223, all open) and 0 pull requests in `openminion/openminion`.
 
 | Finding | Reproduction | Issue | Fix pull request | Status |
 | --- | --- | --- | --- | --- |
-| Bug: a `@tool` parameter typed `datetime` ends the turn before the handler runs | [`tool-datetime-argument`](repro/tool-datetime-argument/README.md) | not filed yet | not opened yet | still present in 0.1.27; report and patch prepared |
-| Bug: `cron run` reports ok without a daemon, and the run never starts | [`cron-run-ok-without-daemon`](repro/cron-run-ok-without-daemon/README.md) | not filed yet | not opened yet | still present in 0.1.27; report and patch prepared |
-| Performance question: agents with decorated tools on one runtime take turns one at a time | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | not filed yet (related: [#371](https://github.com/openminion/openminion/issues/371), closed) | none planned | still present in 0.1.27; question prepared |
-| Performance question: concurrent first turns on a new SQLite file race on migrations | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | not filed yet | none planned | still present in 0.1.27; question prepared |
+| Bug: a `@tool` parameter typed `datetime` ends the turn before the handler runs | [`tool-datetime-argument`](repro/tool-datetime-argument/README.md) | [#1220](https://github.com/openminion/openminion/issues/1220), open | not opened yet | still present in 0.1.27; report and patch prepared |
+| Bug: `cron run` reports ok without a daemon, and the run never starts | [`cron-run-ok-without-daemon`](repro/cron-run-ok-without-daemon/README.md) | [#1221](https://github.com/openminion/openminion/issues/1221), open | not opened yet | still present in 0.1.27; report and patch prepared |
+| Performance question: agents with decorated tools on one runtime take turns one at a time | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | [#1222](https://github.com/openminion/openminion/issues/1222), open (related: [#371](https://github.com/openminion/openminion/issues/371), closed) | none planned | still present in 0.1.27; question prepared |
+| Performance question: concurrent first turns on a new SQLite file race on migrations | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | [#1223](https://github.com/openminion/openminion/issues/1223), open | none planned | still present in 0.1.27; question prepared |
 
 ## The problem, in the numbers
 
@@ -235,7 +235,7 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
   labelled `status:maintainer-investigation` whose newest open request is a maintainer's question to the reporter.
 - **The quote check rejects about half of fresh live readings.** That is the guard doing its job, but it means many
   threads end up unclear.
-- **The four OpenMinion findings are drafted, not filed.** No upstream issue or fix pull request exists yet ([Upstream](#upstream)).
+- **No upstream fix pull request exists yet.** The four OpenMinion findings are filed as issues #1220 to #1223, all open with no reply on 16 December ([Upstream](#upstream)).
 - **The demo video is not published yet**, and this repository is private until the entry is ready.
 - **Cortensor's own inference network is not used.** The agent calls Anthropic models through OpenMinion's built-in
   provider; the optional Cortensor Portal path needs access this project does not have.

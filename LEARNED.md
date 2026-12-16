@@ -24,24 +24,24 @@ repository; measured numbers are in `docs/TEST-RESULTS.md`, the building blocks 
    *Suggestion:* send the `output_type` schema to the model, or offer a built-in "submit result" tool.
 2. **Parallel children on one runtime are serial.** With decorated tools, `Agent.run` holds the
    registry lock for the whole turn; one runtime per worker cut a live sweep from 305 s to 94.5 s
-   (Live sweep; `repro/shared-runtime-turns-run-one-at-a-time`).
+   (Live sweep; `repro/shared-runtime-turns-run-one-at-a-time`; asked upstream as [#1222](https://github.com/openminion/openminion/issues/1222)).
    *Suggestion:* hold the lock for registration and unregistration only, or document "one runtime per
    thread" next to `subagent()`.
 3. **Concurrent start-up races on SQLite migrations.** Several runtimes built at once on one file
    failed with `duplicate column name: canonical_event_id` (ADR 0004); concurrent first turns on one
    fresh runtime failed with `UNIQUE constraint failed: migrations.version`. Building runtimes one after
    another and one warm-up turn avoid both
-   (`repro/concurrent-first-turns-race-on-migrations`).
+   (`repro/concurrent-first-turns-race-on-migrations`; asked upstream as [#1223](https://github.com/openminion/openminion/issues/1223)).
    *Suggestion:* migrate under a lock when the runtime is built, not on first turn.
 4. **Unsupported tool argument types fail at run time.** A `datetime` parameter ends the turn before the
-   handler runs (`repro/tool-datetime-argument`). *Suggestion:* serialise with a `default=` for dates, or
+   handler runs (`repro/tool-datetime-argument`; filed as [#1220](https://github.com/openminion/openminion/issues/1220)). *Suggestion:* serialise with a `default=` for dates, or
    reject the type when the function is decorated.
 5. **The freshness classifier can swallow a tool request.** A plain request whose payload contains dates
    was answered by the runtime itself with 0 tool calls; an explicit tool request avoids it (Sandbox approval
    demo). The accepted form changed in 0.1.24, see the next section. *Suggestion:* skip the freshness check when the turn's tools can answer it,
    or make it a per-agent setting.
 6. **Scheduling needs a daemon, and the CLI does not say so.** `cron run` reports ok and `queued` with no
-   daemon, and the run never starts (`repro/cron-run-ok-without-daemon`). Every home also defaults to the
+   daemon, and the run never starts (`repro/cron-run-ok-without-daemon`; filed as [#1221](https://github.com/openminion/openminion/issues/1221)). Every home also defaults to the
    same daemon port, so a second home on one host needs its own `runtime.ipc_port` (Scheduling).
    *Suggestion:* warn in `cron run` when no daemon answers; pick a free port or name the port clash.
 7. **Memory could not answer "is this reminder still valid?" on 0.1.23.** `list` and the key lookup returned expired
