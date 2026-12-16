@@ -74,7 +74,8 @@ REQUIRED: dict[str, tuple[str, ...]] = {
             "schedule.file", "schedule.task_name", "schedule.instruction", "schedule.tz",
             "schedule.poll_every_s", "schedule.poll_max", "schedule.pending_states", "schedule.cron_line",
             "agreement.dev_parity", "agreement.max_test_runs", "agreement.max_minutes", "agreement.runs_log",
-            "agreement.file", "agreement.private_dir"),
+            "agreement.file", "agreement.private_dir",
+            "audit.max_threads", "audit.maintainer_associations", "audit.review_states"),
     "replay": ("dir", "upstream", "forbidden_upstream_hosts", "host", "port", "base_url_env", "placeholder_key", "miss_status", "diff_lines", "diff_width",
                "upstream_timeout_s", "save_errors_below", "never_save", "forward_headers", "drop_keys", "normalize"),
 }

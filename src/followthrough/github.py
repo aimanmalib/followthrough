@@ -157,6 +157,10 @@ class GitHub:
         """Open issues and pull requests (the issues endpoint returns both)."""
         return self._get_all(f"/repos/{owner}/{repo}/issues", state="open")
 
+    def issue(self, owner: str, repo: str, number: int) -> dict[str, Any]:
+        """One issue or pull request (author, author_association, created_at)."""
+        return self._get(f"/repos/{owner}/{repo}/issues/{number}") or {}
+
     def comments(self, owner: str, repo: str, number: int) -> list[dict[str, Any]]:
         return self._get_all(f"/repos/{owner}/{repo}/issues/{number}/comments")
 

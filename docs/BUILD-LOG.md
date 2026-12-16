@@ -23,3 +23,4 @@ One line per working day.
 - 2026-12-16: offline test count 425 (Depot, 84fff88) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-16: demo video cut again so the real live-sweep terminal is on screen from 4 s (was 20 s); the opening numbers and the title now sit under the terminal. Same voice, script and subtitles, 156.3 s, -16.5 LUFS. No model spend.
 - 2026-12-16: two OpenMinion findings re-run on 0.1.27 and drafted as performance questions (shared-runtime lock, start-up migration race); new repro/concurrent-first-turns-race-on-migrations with controls; duplicate search found no open issue. No model spend.
+- 2026-12-16: follow-up audit script (ADR 0025): FOLLOW_UP_DUE items of a live digest re-checked against the GitHub timeline up to the digest's as_of, GET only, counts only; 8 offline tests. Not yet run on a live digest. No model spend.

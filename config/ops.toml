@@ -71,3 +71,11 @@ dangerous_tool_approval = "Dangerous tool + approval callback (explicit tool req
 freshness_classifier = "Freshness classifier (plain request with a date in the payload)"
 typed_output = "Typed output (`output_type=` on `subagent`)"
 closure_judge = "Closure judge (plain turn)"
+
+[audit]
+# scripts/follow_up_audit.py (ADR 0025): re-checks FOLLOW_UP_DUE items of one live digest against the GitHub timeline.
+# GET only; the window is policy.toml [windows] follow_up_days. The audit keeps its own maintainer set so it does not
+# share the setting it is checking (policy.toml [roles]).
+max_threads = 30             # FOLLOW_UP_DUE items audited per run, in digest order
+maintainer_associations = ["OWNER", "MEMBER", "COLLABORATOR"]
+review_states = ["changes_requested", "commented"]  # a review in these states counts as a maintainer request; "approved" does not
