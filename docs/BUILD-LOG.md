@@ -32,3 +32,4 @@ One line per working day.
 - 2026-12-16: the four OpenMinion findings are filed upstream as #1220 to #1223 (all open); issue numbers and links in both readmes, the status page, the release notes, the building blocks and feedback notes and every repro folder, with a test that keeps each status table on the issue its repro names.
 - 2026-12-16: offline test count 439 (Depot, 34f9fac) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-16: the 2:36 demo video is published unlisted on YouTube (https://youtu.be/8ccccZDRquY, same file as the final cut); the page plays it from config/pages.toml, both readmes open the judge block and the link line with it, and a test fails if a status document still calls it unpublished.
+- 2026-12-16: offline test count 440 (Depot, 349d61c) in README, README.ms, TEST-RESULTS and the page text.
