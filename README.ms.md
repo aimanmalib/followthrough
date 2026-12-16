@@ -110,10 +110,11 @@ apa yang berfungsi dan apa yang patah ada dalam [`BUILDING_BLOCKS.md`](BUILDING_
 
 Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 
-- 425 ujian luar talian lulus dalam CI pada 16 Disember 2026, tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
+- 436 ujian luar talian lulus dalam CI pada 16 Disember 2026, tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
 - Kotak pasir: `deny` tidak mengepos apa-apa, `allow_once` mengepos tepat 1 komen, fail henti menamatkan larian dengan kod keluar 5.
 - Sapuan kedua tanpa perubahan menghasilkan 0 draf; satu benang berubah menghasilkan tepat 1.
 - Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET` (225 setiap snapshot dalam larian 1 hingga 4, 347 dalam larian terakhir), 0 tulis, setiap larian di bawah USD 1.00.
+- Audit susulan: skrip menyemak semua 29 benang "perlu susulan" daripada sapuan hidup 16 Disember dengan garis masa GitHub: 23 melepasi had 7 hari dengan pos penyelenggara sebagai yang terakhir, 2 awal beberapa jam, dan 4 tiada permintaan penyelenggara kepada orang lain. 28 daripada 29 datang dari label status, jadi ini tidak banyak memberitahu tentang bacaan model.
 - Persetujuan label: 0.171 dan 0.204 selepas semakan petikan dalam dua larian ujian November, dan 0.195 (0.293 seperti dibaca) dalam larian ketiga Disember atas 41 isu yang sama dengan larian pertama, dibaca kali kedua selepas penalaan pada set dev sahaja (ADR 0020). Sasaran 0.80, tidak dicapai.
 - Main semula tanpa kunci: 82 pertukaran dijawab, 0 terlepas.
 

@@ -53,7 +53,7 @@ and the token counts OpenMinion reports.
 ## Offline tests
 
 Latest: Depot CI on 2026-12-16 (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q` reported
-**425 passed** (commit 84fff88), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
+**436 passed** (commit 7e357b4), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
 under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes.
 
 First public run: GitHub Actions run 44279632622 (2026-11-18, commit 564e987, openminion 0.1.23) reported
@@ -837,3 +837,41 @@ Duplicate search the same day (`gh search issues --repo openminion/openminion --
 such as `tool-registry lock`, `migrations.version`, `sqlite migration race`): 0 open issues on either topic. The
 closed shared-runtime handoff issue (#371) is referenced, not repeated; one merged pull request on competing schema
 starts is named in the migration question. The race counts vary between runs because they depend on timing.
+
+## Follow-up due audit (2026-12-16)
+
+Were the "follow-up due" items of a live digest right? `scripts/follow_up_audit.py` (ADR 0025) reads each thread's GitHub
+timeline and checks it without a model. Digest: the live read-only sweep of `openminion/openminion` on 2026-12-16, 06:22 UTC.
+Audit run the same day, commit 7e357b4; events after the digest's own time are ignored.
+
+```sh
+uv run python scripts/follow_up_audit.py out/<date>/digest.json --detail out/audit-<date>.json
+```
+
+| Verdict | All | Decided by a label | Decided by a model reading |
+|---|---:|---:|---:|
+| `due`: a maintainer had the last word, at least 7 full days before the sweep | 23 | 22 | 1 |
+| `early`: a maintainer had the last word, less than 7 full days before | 2 | 2 | 0 |
+| `replied`: the contributor had already answered | 0 | 0 | 0 |
+| `no_request`: no maintainer comment or review to someone else | 4 | 4 | 0 |
+| `error`: GitHub did not answer | 0 | 0 | 0 |
+| **Audited** | **29** | **28** | **1** |
+
+**23 of 29 (0.793) were confirmed.** All 29 follow-up items of the digest were audited. In all 23 the last maintainer
+post is on the day the digest names. The audit made 59 requests, all `GET`, and cost no model money.
+
+The six that were not confirmed:
+
+- The 4 `no_request` threads were opened by a maintainer and carry the label `status:contributor-in-progress`. The digest took the
+  maintainer's own opening post or later comment as the request. Nobody else was asked in a comment, so a follow-up has no clear addressee.
+- The 2 `early` threads were 6 days 21 hours and 6 days 16 hours old. The digest counts calendar days; the audit counts
+  full 24-hour days.
+
+What this does not show:
+
+- 28 of the 29 items came from a status label, so this measures the label-first path (ADR 0019). One item says nothing about
+  the model's readings; for those see the label agreement.
+- The audit sees who wrote last and when. It does not judge whether the maintainer's comment asked for anything.
+- A pull request opened in answer to an issue is not counted as a reply. Some of these issues have one, so a person should
+  look before following up.
+- It checks the items that were reported. It does not look for follow-ups the digest missed.
