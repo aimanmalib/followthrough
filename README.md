@@ -5,17 +5,17 @@
 <p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Latest release"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Licence: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.27/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.27-1c1f26" alt="Built on the OpenMinion SDK 0.1.27"></a></p>
 
 <p align="center"><b>Your CONTRIBUTING follow-up rules, applied every day, with a human approving every comment.</b> · <i>Peraturan susulan CONTRIBUTING anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen.</i><br>
-<a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://youtu.be/8ccccZDRquY">▶︎ demo video, 2:36</a> · <a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests, all `GET`, and 0 writes ([test results](docs/TEST-RESULTS.md)).
 
 ## Judges in 2 minutes
 
+- ▶︎ [Demo video, 156 s](https://youtu.be/8ccccZDRquY): a real read-only sweep of openminion/openminion, then the approval gate on a sandbox repository.
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline.
 - Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script, filed upstream as #1220 to #1223: [where each one stands](#upstream).
-- What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in
-  [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
+- What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
 <p align="center"><img src="docs/images/digest-desktop.png" width="660" alt="The digest page for the synthetic sample repository: 2 follow-ups due, 1 take-over allowed, 1 maintainer reply pending, 1 ready to verify, 1 with no action, each thread with its number, the date that drives it and a one-line reason"></p>
 
@@ -195,7 +195,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 | Building Blocks Tested note | [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md), 14 blocks |
 | What We Learned note | [`LEARNED.md`](LEARNED.md) |
 | Bugs with reproduction steps, expected and actual results, safe evidence | [`repro/`](repro/README.md), 4 key-free scripts that talk only to 127.0.0.1 |
-| 1 to 5 minute demo video | not published yet (see [Limits](#limits-and-honest-notes)) |
+| 1 to 5 minute demo video | [2:36 on YouTube](https://youtu.be/8ccccZDRquY), a real model-backed run |
 
 ## Tests and measured results
 
@@ -236,7 +236,6 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
 - **The quote check rejects about half of fresh live readings.** That is the guard doing its job, but it means many
   threads end up unclear.
 - **No upstream fix pull request exists yet.** The four OpenMinion findings are filed as issues #1220 to #1223, all open with no reply on 16 December ([Upstream](#upstream)).
-- **The demo video is not published yet**, and this repository is private until the entry is ready.
 - **Cortensor's own inference network is not used.** The agent calls Anthropic models through OpenMinion's built-in
   provider; the optional Cortensor Portal path needs access this project does not have.
 - **The sandbox demo uses one account** for every seeded post, and the rules' clock is moved with `--now` instead of

@@ -26,9 +26,9 @@ demo_url = "#demo"
 demo_guide_url = "https://github.com/aimanmalib/followthrough/blob/main/demo/README.md"
 results_url = "https://github.com/aimanmalib/followthrough/blob/main/docs/TEST-RESULTS.md"
 # Demo video: any YouTube address of the video; empty = no video link or player on the page.
-video_url = ""
+video_url = "https://youtu.be/8ccccZDRquY"
 # Length in seconds, shown on the play button as m:ss; 0 = not shown.
-video_seconds = 0
+video_seconds = 156
 # The player is a local poster until the visitor presses play; only then is this privacy-mode embed loaded (+ video id).
 video_embed = "https://www.youtube-nocookie.com/embed/"
 # Poster image under source_dir and its size in pixels: the digest of a real live sweep, made by scripts/poster.py

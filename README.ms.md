@@ -5,17 +5,17 @@
 <p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Keluaran terkini"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Lesen: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.27/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.27-1c1f26" alt="Dibina atas OpenMinion SDK 0.1.27"></a></p>
 
 <p align="center"><b>Your CONTRIBUTING follow-up rules, applied every day, with a human approving every comment.</b> · <i>Peraturan susulan CONTRIBUTING anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen.</i><br>
-<a href="https://aimanmalib.github.io/followthrough/ms/">halaman demo</a> · <a href="#cuba-tanpa-kunci-satu-arahan">demo satu arahan</a> · <a href="#jalankan-pada-repositori-anda-dua-langkah">jalankan pada repo anda</a> · <a href="#cara-follow-through-memakai-openminion-sdk">cara ia memakai OpenMinion</a> · <a href="README.md">English</a> · <a href="CHANGELOG.md">changelog</a><br>
+<a href="https://youtu.be/8ccccZDRquY">▶︎ video demo, 2:36</a> · <a href="https://aimanmalib.github.io/followthrough/ms/">halaman demo</a> · <a href="#cuba-tanpa-kunci-satu-arahan">demo satu arahan</a> · <a href="#jalankan-pada-repositori-anda-dua-langkah">jalankan pada repo anda</a> · <a href="#cara-follow-through-memakai-openminion-sdk">cara ia memakai OpenMinion</a> · <a href="README.md">English</a> · <a href="CHANGELOG.md">changelog</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan GitHub, semuanya `GET`, dan 0 tulisan ([keputusan ujian](docs/TEST-RESULTS.md)).
 
 ## Juri dalam 2 minit
 
+- ▶︎ [Video demo, 156 s](https://youtu.be/8ccccZDRquY) (Inggeris): sapuan baca-sahaja sebenar atas openminion/openminion, kemudian pintu kelulusan pada repositori kotak pasir.
 - Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian.
 - Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci, difailkan di huluan sebagai #1220 hingga #1223: [kedudukan setiap satu](#huluan).
-- Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam
-  [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
+- Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
 <p align="center"><img src="docs/images/digest-phone-ms-dark.png" width="300" alt="Ringkasan dalam Bahasa Melayu pada iPhone 13, skema gelap: 2 susulan perlu dihantar, 1 boleh diambil alih, 1 menunggu jawapan penyelenggara, 1 sedia untuk disahkan, 1 tiada tindakan"></p>
 
@@ -136,7 +136,6 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 - Persetujuan dengan label status ialah 0.171, 0.204 dan 0.195 (tiga larian ujian), jauh di bawah sasaran 0.80.
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
 - Tiada pull request pembaikan di huluan lagi. Empat dapatan OpenMinion sudah difailkan sebagai isu #1220 hingga #1223, semuanya terbuka tanpa balasan pada 16 Disember ([Huluan](#huluan)).
-- Video demo belum diterbitkan.
 - Rangkaian inferens Cortensor tidak dipakai; ejen memanggil model Anthropic melalui penyedia terbina OpenMinion.
 - OpenMinion dipin pada 0.1.27. Empat dapatan dan demo diukur semula pada 0.1.27; sapuan hidup dan larian persetujuan
   label bulan November memakai 0.1.23.

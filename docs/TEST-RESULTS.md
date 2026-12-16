@@ -472,7 +472,7 @@ How the recordings are shown:
   by the recording script.
 
 The first cut (2026-11-18, shortened 2026-12-09, 115.3 s) is replaced: it showed recorded readings and captures, but no
-model-backed run. The video is not published yet.
+model-backed run. The new cut (156 s) is published, unlisted: https://youtu.be/8ccccZDRquY.
 
 ## Release
 
