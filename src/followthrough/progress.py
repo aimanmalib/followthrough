@@ -14,6 +14,7 @@ from collections.abc import Callable, Mapping
 from typing import IO, Any
 
 from followthrough import config
+from followthrough.ledger import ALLOW
 
 
 class Progress:
@@ -47,6 +48,12 @@ class Progress:
     def plan(self, *, to_read: int, cached: int, decided: int, model: str) -> None:
         self.total = to_read
         self._say("plan", to_read=to_read, cached=cached, decided=decided, model=model)
+
+    def drafts(self, counts: Mapping[str, Any]) -> None:
+        """After `--draft`: what was saved, and what the reminder ledger held back as already drafted."""
+        ledger = counts["ledger"]
+        self._say("drafts", saved=counts["saved"], not_saved=counts["not_saved"],
+                  held=sum(n for verdict, n in ledger.items() if verdict not in ALLOW))
 
     def turn(self, outcome: Any) -> None:
         """One finished turn. A thread that was never started (budget or time limit) is not a turn."""

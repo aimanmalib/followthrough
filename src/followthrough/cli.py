@@ -141,6 +141,7 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
     drafted: list[object] = []
     if args.draft:
         extra["drafts"], drafted = sw.run_drafts(snapshot, rows, now, ROOT, policy, models, out_root=out_root)
+        progress.drafts(extra["drafts"])
     built = digest.build(snapshot["repo"], now, "live" if args.live else "fixture", reader, rows,
                          stopped=report.stopped, extra=extra)
     markdown = digest.render_md(built, lang, policy["digest"]["list_actions"])

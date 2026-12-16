@@ -41,6 +41,7 @@ fetching = "Membaca benang terbuka {repo} dari GitHub ..."
 fetched = "{threads} benang terbuka. Permintaan GitHub: {requests}, bukan GET: {non_get}."
 plan = "Diputuskan oleh label atau keluaran: {decided}. Tidak berubah, dari cache: {cached}. Dibaca sekarang: {to_read}, satu ejen {model} setiap benang."
 turn = "[{done}/{total}] sah {read} · ditolak semakan petikan {rejected} · gagal {failed} · USD {usd} · {elapsed}"
+drafts = "Draf disimpan: {saved}. Gagal semakan draf: {not_saved}. Ditahan, sudah didraf dan tiada yang baharu: {held}."
 
 [digest]
 title = "Ringkasan Follow-Through: {repo}"

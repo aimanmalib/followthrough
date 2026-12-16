@@ -54,6 +54,12 @@ def test_progress_every_sets_how_often_a_line_is_printed(every, lines):
     assert len(out.getvalue().splitlines()) == lines
 
 
+def test_drafts_line_counts_what_the_ledger_held_back():
+    out = io.StringIO()
+    Progress(1, "en", out).drafts({"ledger": {"changed": 1, "new": 1, "unchanged": 4}, "saved": 1, "not_saved": 1})
+    assert out.getvalue() == config.t("progress.drafts", "en", saved=1, not_saved=1, held=4) + "\n"
+
+
 def test_negative_progress_every_is_refused():
     with pytest.raises(ValueError, match="progress_every"):
         Progress(-1)

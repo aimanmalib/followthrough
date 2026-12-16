@@ -41,6 +41,7 @@ fetching = "Reading the open threads of {repo} from GitHub ..."
 fetched = "{threads} open threads. GitHub requests: {requests}, of which not GET: {non_get}."
 plan = "Decided by label or release: {decided}. Unchanged, from cache: {cached}. To read now: {to_read}, one {model} agent each."
 turn = "[{done}/{total}] valid {read} · rejected by the quote check {rejected} · failed {failed} · USD {usd} · {elapsed}"
+drafts = "Drafts saved: {saved}. Failed the draft checks: {not_saved}. Held back, already drafted and nothing new: {held}."
 
 [digest]
 title = "Follow-Through digest: {repo}"
