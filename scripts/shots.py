@@ -5,7 +5,8 @@ Host tool, not a project dependency: needs Playwright (WebKit) and Pillow.
 SITE_DIR is the output of scripts/build_pages.py. The script serves it over http on 127.0.0.1, photographs the
 English fixture digest in the light and dark schemes for every hero frame in config/pages.toml [landing.shots]
 (capture settings in [shots]), writes WebP files under [landing] source_dir no larger than [shots] max_kb, then
-renders the card template ([shots.og]) at image_width x image_height and writes the PNG named by `image`.
+renders the card template ([shots.og]) at image_width x image_height and writes the PNG named by `image`. The README
+digest screenshots ([[shots.readme]]) come from the same built site.
 """
 
 from __future__ import annotations
@@ -96,6 +97,25 @@ def take_frames(browser: Any, p: Any, cfg: dict[str, Any], base: str, root: Path
     return written
 
 
+def take_readme(browser: Any, p: Any, cfg: dict[str, Any], base: str, root: Path) -> list[Path]:
+    """The README screenshots ([[shots.readme]]): the first screen of the built digest, as a PNG of width x height."""
+    written = []
+    for shot in cfg["shots"]["readme"]:
+        context = browser.new_context(**context_args(p, shot, shot["scheme"]))
+        page = context.new_page()
+        page.goto(base + cfg["digest_paths"][shot["lang"]], wait_until="load")
+        page.evaluate(SETTLE_JS)
+        png = page.screenshot()
+        context.close()
+        image = Image.open(io.BytesIO(png)).convert("RGB").resize((shot["width"], shot["height"]), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        image.save(buf, "PNG", optimize=True)
+        target = root / shot["file"]
+        target.write_bytes(small_png(buf.getvalue(), shot["max_kb"]))
+        written.append(target)
+    return written
+
+
 def card_html(cfg: dict[str, Any], root: Path) -> str:
     """The social card page, from the template in source_dir; text from the English [landing] locale."""
     land, og = cfg["landing"], cfg["shots"]["og"]
@@ -136,6 +156,7 @@ def main(argv: list[str]) -> int:
             browser = p.webkit.launch()
             try:
                 written = take_frames(browser, p, cfg, base, ROOT)
+                written += take_readme(browser, p, cfg, base, ROOT)
                 written.append(take_card(browser, cfg, base, site, ROOT))
             finally:
                 browser.close()

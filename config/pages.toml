@@ -62,6 +62,27 @@ scale = 2
 [shots.phone]
 device = "iPhone 13"
 
+# The digest screenshots in the READMEs: the first screen of the built digest in `lang` and `scheme`, captured on
+# `device` or at `viewport` x `scale`, scaled to width x height and saved as a PNG within max_kb.
+[[shots.readme]]
+file = "docs/images/digest-desktop.png"
+lang = "en"
+scheme = "light"
+viewport = { width = 880, height = 932 }
+scale = 1
+width = 880
+height = 932
+max_kb = 250
+
+[[shots.readme]]
+file = "docs/images/digest-phone-ms-dark.png"
+lang = "ms"
+scheme = "dark"
+device = "iPhone 13"
+width = 390
+height = 844
+max_kb = 250
+
 # The social card: a page rendered from `template` (under source_dir) at image_width x image_height, saved as `image`.
 [shots.og]
 template = "og.html"

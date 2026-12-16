@@ -3,7 +3,7 @@
 Status of **Follow-Through** for Cortensor Hackathon #5. Every number here is from
 [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
-**Version:** [1.0.0](RELEASE.md) · **OpenMinion:** 0.1.27 (pinned) · **Last updated:** 16 December 2026
+**Version:** [1.1.0](RELEASE.md) · **OpenMinion:** 0.1.27 (pinned) · **Last updated:** 16 December 2026
 
 ## Done
 
@@ -19,7 +19,7 @@ Status of **Follow-Through** for Cortensor Hackathon #5. Every number here is fr
 - [x] Key-free demo from recorded model answers, run in public CI
 - [x] `demo/run.sh` tested under bash 3.2 (the macOS shell) in CI; CI can be started by hand
 - [x] Three OpenMinion findings with key-free reproduction scripts
-- [x] Tagged release `v1.0.0`, with a demo guide
+- [x] Tagged releases `v1.0.0` (with a demo guide) and `v1.1.0` (SDK 0.1.27, label first, coverage)
 - [x] November measurements on openminion 0.1.23, the newest release on 2026-11-21
 - [x] Upgrade to openminion 0.1.27: demo, approval gate and the three findings measured again (2026-12-16)
 

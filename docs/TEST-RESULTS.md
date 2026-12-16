@@ -53,7 +53,7 @@ and the token counts OpenMinion reports.
 ## Offline tests
 
 Latest: Depot CI on 2026-12-16 (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q` reported
-**387 passed** in 40.15 s, with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
+**391 passed** in 41.46 s, with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
 under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes.
 
 First public run: GitHub Actions run 44279632622 (2026-11-18, commit 564e987, openminion 0.1.23) reported
@@ -478,6 +478,13 @@ The video is not published yet.
 The demo guide `demo/README.md` budgets about 3 minutes for steps 1 to 3 (run, digest, drafts) and about 2 minutes
 for step 4 (approval on your own repository), which is not part of the offline demo; the measured approval run is
 in "Sandbox approval demo" above.
+
+`v1.1.0`, tagged on 2026-12-16 on the commit that adds this paragraph (notes: `RELEASE.md`; changes: `CHANGELOG.md`).
+Depot CI on that change: **391 passed** in 41.46 s, offline. `followthrough --version` prints `followthrough 1.1.0`, and
+the fixture digest footer reads "followthrough 1.1.0 · built on the OpenMinion SDK" (English) and "followthrough 1.1.0 ·
+dibina atas SDK OpenMinion" (Malay). `scripts/shots.py` took the hero screenshots, the preview card and, new in this
+release, the two README screenshots again from the built fixture site in WebKit; the hero WebP files and the card came
+out byte-identical to the committed ones, the two README images changed.
 
 ## Feature freeze measurement
 

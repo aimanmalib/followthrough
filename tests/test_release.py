@@ -34,3 +34,32 @@ def test_demo_guide_is_linked_from_both_readmes() -> None:
     assert (ROOT / "demo" / "README.md").is_file()
     for name in ("README.md", "README.ms.md"):
         assert "(demo/README.md)" in (ROOT / name).read_text(encoding="utf-8")
+
+
+PIN = next(
+    dep.split("==", 1)[1]
+    for dep in tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+    if dep.startswith("openminion==")
+)
+
+
+def _newest_release_notes() -> str:
+    text = (ROOT / "RELEASE.md").read_text(encoding="utf-8")
+    sections = re.split(r"^## (?=v\d)", text, flags=re.MULTILINE)
+    return sections[1]
+
+
+def test_newest_release_notes_name_the_pinned_sdk() -> None:
+    notes = _newest_release_notes()
+    assert f"OpenMinion SDK {PIN} (pinned)" in notes
+
+
+def test_every_surface_names_the_same_sdk_pin() -> None:
+    surfaces = {
+        "STATUS.md": f"**OpenMinion:** {PIN} (pinned)",
+        "README.md": f"openminion {PIN} (pinned)",
+        "README.ms.md": f"OpenMinion dipin pada {PIN}",
+        "BUILDING_BLOCKS.md": f"pinned version (openminion {PIN})",
+    }
+    for name, phrase in surfaces.items():
+        assert phrase in (ROOT / name).read_text(encoding="utf-8"), name

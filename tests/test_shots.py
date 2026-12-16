@@ -93,3 +93,15 @@ def test_hero_screenshots_load_eagerly_with_alt_text_in_both_schemes() -> None:
     for tag in images:
         assert 'loading="lazy"' not in tag
         assert re.search(r'alt="\{\{alt_(browser|phone)\}\}"', tag), tag
+
+
+README_SHOTS = _cfg()["shots"]["readme"]
+
+
+@pytest.mark.parametrize("shot", README_SHOTS, ids=[s["file"] for s in README_SHOTS])
+def test_readme_screenshots_are_pngs_of_the_configured_size_and_linked(shot: dict) -> None:
+    data = (ROOT / shot["file"]).read_bytes()
+    assert png_size(data) == (shot["width"], shot["height"])
+    assert len(data) <= shot["max_kb"] * 1024
+    assert shot["lang"] in _cfg()["digest_paths"] and shot["scheme"] in ("light", "dark")
+    assert any(f'src="{shot["file"]}"' in (ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "README.ms.md"))

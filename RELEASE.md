@@ -1,5 +1,47 @@
 # Release notes
 
+## v1.1.0 (16 December 2026)
+
+Second release of Follow-Through, on the OpenMinion SDK 0.1.27 (pinned). Every number below is from
+[`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); the full list of changes is in [`CHANGELOG.md`](CHANGELOG.md).
+
+### What changed
+
+- **SDK 0.1.27** (ADR 0018). The publisher now sends the explicit tool request `tool post_comment <JSON>`, so the
+  posted comment is the approved draft, byte for byte. The key-free demo was recorded again.
+- **The follow-up time comes from the post, not the model** (ADR 0019). The reader quotes the maintainer's follow-up;
+  the code finds that post and takes its time. A quote from someone who is not a maintainer is rejected.
+- **Label first** (ADR 0019). A thread with exactly one mapped status label is decided from the label, and the digest
+  says so (`source: label`). Label agreement (`followthrough agree`) still never shows labels to the reader.
+- **Coverage** (ADR 0021). The model only reads threads the rules cannot decide, oldest first, and `metrics.json`
+  reports what share of open threads a sweep covered and how.
+- `sweep --draft --out DIR` writes drafts under `DIR`. CI can be started by hand and runs `demo/run.sh` under bash 3.2.
+
+### Measured
+
+- Offline suite: 391 tests passed in CI (Depot) on 16 December 2026, with no key and no network.
+- Key-free demo: 86 recorded model answers used, 0 missed; the same digest and 4 drafts; booked USD 0.031594.
+- Approval gate on 0.1.27, on the project's sandbox repository: `deny` posted 0 comments, `allow_once` posted exactly 1,
+  byte-identical to the draft.
+- The three repro scripts still show their findings on 0.1.27 (exit 0 each).
+- Label agreement, third and last test run on the same 41 issues: 0.195 after the quote check (0.171 in the first run),
+  0.293 as read in both. Target 0.80, not met.
+- Daily live sweep, 2026-12-16 (before the coverage change): 34 of 403 open threads with a valid reading, 0 write
+  requests, USD 0.448406.
+
+### Upgrade from v1.0.0
+
+```sh
+git pull && uv sync
+```
+
+- The `[sweep]` table in `config/policy.toml` gains `skip_model`, `read_before` and `read_order`. To get the v1.0.0 reading
+  order back, set `skip_model = []` and `read_order = "snapshot"`.
+- Readings cached by v1.0.0 have no follow-up quote. They still load and are used as before.
+- Drafts made with `--out DIR` now land in `DIR/<date>/drafts`. Without `--out` nothing moves.
+- If you build on the SDK yourself: write explicit tool requests as `tool <name> <JSON arguments>`, and see
+  [`LEARNED.md`](LEARNED.md) "Moving from 0.1.23 to 0.1.27" for what else broke.
+
 ## v1.0.0 (18 November 2026)
 
 First tagged release of Follow-Through, built for Cortensor Hackathon #5 on the OpenMinion SDK 0.1.23 (pinned).

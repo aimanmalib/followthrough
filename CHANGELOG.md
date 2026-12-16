@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
 ### Changed
 
 - OpenMinion raised from 0.1.23 to 0.1.27 (ADR 0018). The publisher uses the explicit tool request
@@ -13,11 +15,21 @@ All notable changes to this project are documented here. The format follows
 - A sweep no longer sends the model the threads the rules already decide: a fix in the latest release, or one
   mapped status label (`[sweep] skip_model`). A labelled thread that would get a follow-up is still read first, so a
   date the contributor promised is kept (`[sweep] read_before`). The rest go oldest first (`[sweep] read_order`). ADR 0021.
+- The reader quotes the maintainer's follow-up post, and the code takes the time from that post. A quote that is not in
+  a maintainer post is rejected (ADR 0019).
+- A thread with exactly one mapped status label is decided from the label first, marked `source: label` in the digest.
+  `followthrough agree` never sees labels and never takes this path (ADR 0019).
+- `followthrough agree` allows three runs on the test set (ADR 0020).
+- `sweep --draft --out DIR` writes drafts under `DIR`, not under the config folder.
 
 ### Added
 
 - `metrics.json` reports a coverage share with every part named (new readings, cache, label, release, rejected,
   failed, not reached). `scripts/turn_profile.py` profiles reader turns on the replayed fixture, no key needed.
+- A landing page on GitHub Pages with the fixture digest in phone and browser frames, light and dark screenshots and a
+  preview card (ADR 0016, ADR 0017).
+- CI can be started by hand, and runs `demo/run.sh` under bash 3.2 against a stand-in `docker`.
+- Both READMEs open with a short "Judges in 2 minutes" block.
 
 ### Fixed
 
@@ -51,5 +63,6 @@ All notable changes to this project are documented here. The format follows
 - Community files, README in English and Malay, logo.
 - `demo/README.md`: a guide from sweep to digest to draft to approval.
 
-[Unreleased]: https://github.com/aimanmalib/followthrough/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/followthrough/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/aimanmalib/followthrough/releases/tag/v1.1.0
 [1.0.0]: https://github.com/aimanmalib/followthrough/releases/tag/v1.0.0
