@@ -89,6 +89,35 @@ def test_events_after_as_of_are_ignored():
     assert audit["verdicts"]["due"] == 1 and audit["verdicts"]["no_request"] == 1
 
 
+def _ts(text):
+    return _script().parse_ts(text)
+
+
+def test_due_exactly_at_follow_up_days_and_early_one_second_before():
+    verdict = _script().verdict
+    request = [(_ts("2026-12-09T00:00:00Z"), "maintainer")]
+    assert verdict(request, _ts("2026-12-16T00:00:00Z"), 7) == ("due", request[0][0])
+    assert verdict(request, _ts("2026-12-15T23:59:59Z"), 7) == ("early", request[0][0])
+    late = [(_ts("2026-12-09T00:00:01Z"), "maintainer")]
+    assert verdict(late, _ts("2026-12-16T00:00:00Z"), 7)[0] == "early"
+
+
+def test_reply_must_come_after_the_request_not_at_the_same_instant():
+    verdict = _script().verdict
+    asked = _ts("2026-12-09T00:00:00Z")
+    as_of = _ts("2026-12-16T00:00:00Z")
+    assert verdict([(asked, "maintainer"), (asked, "contributor")], as_of, 7)[0] == "due"
+    later = _ts("2026-12-09T00:00:01Z")
+    assert verdict([(asked, "maintainer"), (later, "contributor")], as_of, 7)[0] == "replied"
+
+
+def test_events_exactly_at_as_of_count():
+    verdict = _script().verdict
+    as_of = _ts("2026-12-16T00:00:00Z")
+    events = [(_ts("2026-12-01T00:00:00Z"), "maintainer"), (as_of, "contributor")]
+    assert verdict(events, as_of, 7)[0] == "replied"
+
+
 def test_window_and_associations_come_from_config():
     policy, ops = config.load("policy"), config.load("ops")
     module = _script()
