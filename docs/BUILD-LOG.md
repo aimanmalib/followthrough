@@ -22,3 +22,4 @@ One line per working day.
 - 2026-12-16: provider matrix (ADR 0024): scripts/provider_matrix.py runs five block probes three times each on echo, the anthropic adapter against a scripted local endpoint, and the live API; table in BUILDING_BLOCKS.md from docs/provider-matrix.json, checked by a test. USD 0.12 (two live passes and one debug pass).
 - 2026-12-16: offline test count 425 (Depot, 84fff88) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-16: demo video cut again so the real live-sweep terminal is on screen from 4 s (was 20 s); the opening numbers and the title now sit under the terminal. Same voice, script and subtitles, 156.3 s, -16.5 LUFS. No model spend.
+- 2026-12-16: two OpenMinion findings re-run on 0.1.27 and drafted as performance questions (shared-runtime lock, start-up migration race); new repro/concurrent-first-turns-race-on-migrations with controls; duplicate search found no open issue. No model spend.

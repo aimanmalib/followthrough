@@ -30,7 +30,8 @@ repository; measured numbers are in `docs/TEST-RESULTS.md`, the building blocks 
 3. **Concurrent start-up races on SQLite migrations.** Several runtimes built at once on one file
    failed with `duplicate column name: canonical_event_id` (ADR 0004); concurrent first turns on one
    fresh runtime failed with `UNIQUE constraint failed: migrations.version`. Building runtimes one after
-   another and one warm-up turn avoid both.
+   another and one warm-up turn avoid both
+   (`repro/concurrent-first-turns-race-on-migrations`).
    *Suggestion:* migrate under a lock when the runtime is built, not on first turn.
 4. **Unsupported tool argument types fail at run time.** A `datetime` parameter ends the turn before the
    handler runs (`repro/tool-datetime-argument`). *Suggestion:* serialise with a `default=` for dates, or

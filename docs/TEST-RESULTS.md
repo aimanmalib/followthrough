@@ -822,3 +822,18 @@ What to know when watching:
 - The answers `deny` and `allow_once` were typed by the recording script after the prompt appeared.
 - The recorded digest said "405 open threads read". That was wrong, and the line is fixed in the commit after the
   recording; the counts did not change.
+
+## Upstream performance questions (2026-12-16)
+
+Two findings rewritten as questions for OpenMinion (not bug reports), re-run on 0.1.27 before drafting. Build host,
+load average 26 to 31 on 16 cores, no model key, only 127.0.0.1 reached. Exit 0 = the finding is still there.
+
+| Script | Output on 0.1.27 | Exit | Wall time |
+|---|---|---:|---:|
+| `shared-runtime-turns-run-one-at-a-time` | 4 threads, 16 requests each: no tools = at most 4 in flight, 7.7 s; one decorated tool = at most 1 in flight, 15.0 s; all 8 turns `completed` | 0 | 55.5 s |
+| `concurrent-first-turns-race-on-migrations` | 3 rounds × 4 threads. One runtime, first turns at once: 7 of 12 `completed`, 3 `UNIQUE constraint failed: migrations.version`, 2 `duplicate column name`. Four runtimes built at once on one file: 3 of 12 `completed`, 7 `MigrationError` (`duplicate column name` or `table … already exists`), 2 `UNIQUE constraint failed: migrations.version`. Both controls (warm-up turn; runtimes built one after another): 12 of 12 `completed` | 0 | 128.3 s |
+
+Duplicate search the same day (`gh search issues --repo openminion/openminion --include-prs`, read-only, 10 phrases
+such as `tool-registry lock`, `migrations.version`, `sqlite migration race`): 0 open issues on either topic. The
+closed shared-runtime handoff issue (#371) is referenced, not repeated; one merged pull request on competing schema
+starts is named in the migration question. The race counts vary between runs because they depend on timing.

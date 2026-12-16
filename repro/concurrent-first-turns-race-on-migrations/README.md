@@ -1,0 +1,37 @@
+# Concurrent first turns on a fresh SQLite home race on its migrations
+
+**Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
+
+## Steps
+
+Each round uses a fresh OpenMinion home; three rounds of four threads per case.
+
+1. One new `APIRuntime`, four `Agent`s on it, four first turns at once.
+2. Four threads each build an `APIRuntime` on the same new SQLite file at once, then run one turn.
+3. Controls: case 1 after one warm-up turn; case 2 with the runtimes built one after another.
+
+`uv run python repro/concurrent-first-turns-race-on-migrations/repro.py` runs all four against a
+local stand-in for the Messages API that answers at once.
+
+## Expected
+
+All turns complete, or a second starter waits for the first one's migrations.
+
+## Actual
+
+Some turns and builds fail with `sqlite3.IntegrityError: UNIQUE constraint failed: migrations.version`,
+`duplicate column name: ...`, or `MigrationError: Migration vN (...) failed`. Both controls complete
+every turn. The race is timing-dependent, so the counts change from run to run; the numbers from the
+last run are in `docs/TEST-RESULTS.md`.
+
+This is a start-up question, not the shared-runtime lock in
+[`shared-runtime-turns-run-one-at-a-time`](../shared-runtime-turns-run-one-at-a-time/README.md).
+
+## Safe evidence
+
+No key, no network beyond 127.0.0.1; every temporary home is deleted on exit.
+
+## In Follow-Through
+
+Reader runtimes are built one after another, and each has its own SQLite file
+(`src/followthrough/agents.py`, ADR 0004 and ADR 0010), so a sweep never starts on a shared fresh file.
