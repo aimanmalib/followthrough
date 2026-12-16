@@ -629,7 +629,7 @@ How to read the columns:
 
 2026-12-16 is the baseline, on the v1.0.0 sweep code. 34 of 403 open threads (8.4%) had a valid reading, so a complete
 sweep was **not met**. 45 model turns ran before the sweep stopped starting new ones at minute 16 (exit code 3, digest
-written). All 13 guard rejections were `follow_up_time_not_found` (one also `open_request_quote_not_found`), and all
+written). The quote check rejected 13 of 36 fresh readings (23 valid + 13 rejected). All 13 guard rejections were `follow_up_time_not_found` (one also `open_request_quote_not_found`), and all
 9 failed turns were invalid replies. 63 threads that the label rule could already decide were missing from the digest.
 All 693 GitHub requests were `GET`. Spend ledger total after this run: USD 6.07 of the USD 20.00 limit.
 

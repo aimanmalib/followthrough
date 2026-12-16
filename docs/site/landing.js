@@ -71,3 +71,24 @@
     });
   });
 })();
+
+/* The demo video: .watch[data-video] shows a local poster; pressing play replaces it with the embed address in
+   data-video (config/pages.toml video_embed + id), so nothing is fetched from the video host before that. */
+(function () {
+  "use strict";
+  document.querySelectorAll(".watch[data-video]").forEach(function (watch) {
+    var play = watch.querySelector(".play");
+    if (!play) return;
+    play.addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.src = watch.dataset.video + "?autoplay=1&rel=0&playsinline=1";
+      frame.title = watch.dataset.title;
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      play.replaceWith(frame);
+      watch.classList.add("playing");
+      frame.focus();
+    });
+  });
+})();

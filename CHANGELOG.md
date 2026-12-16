@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Demo video player on the landing page (ADR 0022): a local poster until the visitor presses play, then the
+  privacy-mode embed. Set by `video_url` and `video_seconds` in `config/pages.toml`; the page check proves that no
+  request goes to the video host before play.
+
+### Changed
+
+- The measured numbers on the landing page now include the 16 December sweep (34 of 403 open threads with a valid
+  reading; the quote check rejected 13 of 36 fresh readings).
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed

@@ -204,6 +204,9 @@ problem_rules_label = "Peraturan CONTRIBUTING dan tindakan yang terhasil"
 results_title = "Diukur pada repositori sebenar, termasuk kegagalan."
 results_lede = "Disalin daripada keputusan ujian: suite tanpa rangkaian, demo kotak pasir dan sapuan langsung baca-sahaja pada openminion/openminion."
 demo_video = "Tonton video demo"
+video_play = "Tonton larian sebenar"
+video_title = "Video demo Follow-Through"
+video_note = "Larian model sebenar, dirakam dari terminal, dari sapuan baca-sahaja hingga langkah kelulusan. Pemain dimuat dari youtube-nocookie.com hanya selepas anda menekan main."
 
 [landing.how_steps.1]
 title = "Baca benang yang berubah"
@@ -239,11 +242,11 @@ text = "Tanpa perubahan, lejar peringatan menahan setiap draf; satu benang yang 
 
 [landing.proof_measured.4]
 lead = "Hanya permintaan GET pada openminion/openminion."
-text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah USD 1.00. Larian terakhir membaca 32 daripada 134 benang terbuka sebelum had masanya."
+text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah USD 1.00. Sapuan 16 Disember mendapat bacaan sah bagi 34 daripada 403 benang terbuka sebelum had masanya; larian terakhir November membaca 32 daripada 134."
 
 [landing.proof_measured.5]
-lead = "Semakan petikan menolak 29 daripada 64 bacaan baharu."
-text = "Hampir semuanya kerana model memberi masa susulan yang tidak sepadan dengan mana-mana pos penyelenggara. Benang itu ditanda tidak jelas, bukan diteka."
+lead = "Semakan petikan menolak 29 daripada 64 bacaan baharu pada November."
+text = "Hampir semuanya kerana model memberi masa susulan yang tidak sepadan dengan mana-mana pos penyelenggara. Pada 16 Disember ia menolak 13 daripada 36 atas sebab yang sama. Benang itu ditanda tidak jelas, bukan diteka."
 
 [landing.problem_rules.1]
 rule = "Buat susulan selepas 7 hari kalendar tanpa jawapan."

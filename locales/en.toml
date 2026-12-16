@@ -204,6 +204,9 @@ problem_rules_label = "CONTRIBUTING rule and the action it becomes"
 results_title = "Measured on a real repository, failures included."
 results_lede = "Copied from the test results: the offline suite, the sandbox demo and the read-only live sweeps on openminion/openminion."
 demo_video = "Watch the demo video"
+video_play = "Watch a real run"
+video_title = "Follow-Through demo video"
+video_note = "A real model run, recorded from the terminal, from the read-only sweep to the approval step. The player loads from youtube-nocookie.com only after you press play."
 
 [landing.how_steps.1]
 title = "Read the changed threads"
@@ -239,11 +242,11 @@ text = "With nothing changed, the reminder ledger holds every draft back; one ch
 
 [landing.proof_measured.4]
 lead = "Only GET requests on openminion/openminion."
-text = "0 writes in every read-only live sweep, each under USD 1.00. The final run read 32 of 134 open threads before its time limit."
+text = "0 writes in every read-only live sweep, each under USD 1.00. The 16 December sweep had a valid reading for 34 of 403 open threads before its time limit; the last November run read 32 of 134."
 
 [landing.proof_measured.5]
-lead = "The quote check rejected 29 of 64 fresh readings."
-text = "Almost all because the model gave a follow-up time that matches no maintainer post. Those threads are marked unclear instead of guessed."
+lead = "The quote check rejected 29 of 64 fresh readings in November."
+text = "Almost all because the model gave a follow-up time that matches no maintainer post. On 16 December it rejected 13 of 36 for the same reason. Those threads are marked unclear instead of guessed."
 
 [landing.problem_rules.1]
 rule = "Follow up after 7 calendar days without a reply."

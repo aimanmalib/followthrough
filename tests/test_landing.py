@@ -256,3 +256,68 @@ def test_demo_section_links_and_video_only_when_set(site: Path) -> None:
     assert cfg["demo_url"] in hrefs and cfg["demo_guide_url"] in hrefs and cfg["results_url"] in hrefs
     assert bool("<video" in html or (cfg["video_url"] and cfg["video_url"] in hrefs)) == bool(cfg["video_url"])
     assert build_landing.escape(build_landing.locale("en")["demo_command"]) in html
+
+
+# --- demo video (click to load) and the measured numbers -------------------------------------------------------------
+
+VIDEO_ID = "AbC_d-12345"
+
+
+def _video_cfg(url: str = f"https://youtu.be/{VIDEO_ID}", seconds: int = 165) -> dict:
+    cfg = _cfg()
+    cfg["landing"] = {**cfg["landing"], "video_url": url, "video_seconds": seconds}
+    return cfg
+
+
+@pytest.mark.parametrize("url", [f"https://youtu.be/{VIDEO_ID}", f"https://www.youtube.com/watch?v={VIDEO_ID}&t=3",
+                                 f"https://youtube.com/embed/{VIDEO_ID}", f"https://youtu.be/{VIDEO_ID}?si=x"])
+def test_video_id_comes_from_any_youtube_address(url: str) -> None:
+    assert build_landing.video_id(url) == VIDEO_ID
+
+
+@pytest.mark.parametrize("url", ["https://vimeo.com/123", "https://youtu.be/", "not a url"])
+def test_video_id_refuses_other_addresses(url: str) -> None:
+    with pytest.raises(ValueError):
+        build_landing.video_id(url)
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_video_player_loads_nothing_from_youtube_before_play(lang: str) -> None:
+    cfg = _video_cfg()
+    land = cfg["landing"]
+    html = build_landing.page(cfg, lang, "")
+    parser = _Links()
+    parser.feed(html)
+    assert "<iframe" not in html
+    assert not [r for r in parser.refs if "youtube" in r and not r.startswith(land["video_url"])]  # only the plain link
+    watch = [a for tag, a in parser.tags if a.get("data-video")]
+    assert len(watch) == 1 and watch[0]["data-video"] == land["video_embed"] + VIDEO_ID
+    assert land["video_embed"].startswith("https://www.youtube-nocookie.com/")
+    poster = [a for tag, a in parser.tags if tag == "img" and a.get("loading") == "lazy"
+              and a.get("src", "").endswith(land["video_poster"])]
+    assert len(poster) == 1 and poster[0]["width"] and poster[0]["height"]
+    assert (SITE_SRC / land["video_poster"]).is_file()
+    assert build_landing.locale(lang)["video_play"] in html and "2:45" in html
+
+
+def test_video_length_is_optional() -> None:
+    html = build_landing.page(_video_cfg(seconds=0), "en", "")
+    assert re.search(r'<b class="length">\s*</b>', html)
+
+
+def test_no_player_without_a_video_address(site: Path) -> None:
+    assert _cfg()["landing"]["video_url"] or "data-video" not in (site / "index.html").read_text(encoding="utf-8")
+
+
+def test_player_script_takes_the_address_from_the_page() -> None:
+    script = (SITE_SRC / "landing.js").read_text(encoding="utf-8")
+    assert "data-video" in script or "dataset.video" in script
+    assert "youtube" not in script.lower()
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_measured_numbers_on_the_page_are_in_the_test_results(lang: str) -> None:
+    results = (ROOT / "docs" / "TEST-RESULTS.md").read_text(encoding="utf-8")
+    for item in build_landing.locale(lang)["proof_measured"]:
+        for number in re.findall(r"\d[\d,.]*\d|\d", item["lead"] + " " + item["text"]):
+            assert re.search(rf"(?<![\d.]){re.escape(number.replace(',', ''))}(?![\d])", results.replace(",", "")), number

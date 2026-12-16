@@ -5,7 +5,9 @@ Needs Playwright with Chromium and WebKit installed (not a project dependency):
     python3 scripts/check_page.py OUT_DIR PAGE [PAGE ...]
 PAGE is a file path or an http(s) URL; serve the built site over http so the landing page can load its summary.
 On pages with a live panel ([data-hidup]) the check waits for it to settle, opens every <details>, and also loads
-the page with ?keadaan=kosong and ?keadaan=ralat. Exit 0 = every page passed in every browser, width and scheme;
+the page with ?keadaan=kosong and ?keadaan=ralat. On pages with a demo video (.watch[data-video]) it checks that no request
+goes to the video host before play, then presses play and checks that the embed from data-video replaced the poster
+(requests to the video host are blocked, so the check needs no network). Exit 0 = every page passed in every browser, width and scheme;
 the report is OUT_DIR/page-check.json.
 """
 
@@ -64,12 +66,32 @@ def label_of(page: str) -> str:
     return re.sub(r"[^\w]+", "_", tail.replace("index.html", "")).strip("_") or "root"
 
 
+VIDEO_JS = "() => { const w = document.querySelector('.watch[data-video]'); return w ? w.dataset.video : null; }"
+FRAME_JS = "() => { const f = document.querySelector('.watch iframe'); return f ? f.src : null; }"
+
+
+def check_video(tab, video_requests: list[str]) -> dict:
+    """Before play: no request to the video host. After a press on play: an iframe whose address starts with data-video."""
+    embed = tab.evaluate(VIDEO_JS)
+    if not embed:
+        return {}
+    before = list(video_requests)
+    tab.locator(".watch .play").scroll_into_view_if_needed()
+    tab.locator(".watch .play").click()
+    tab.wait_for_selector(".watch iframe", timeout=5000)
+    src = tab.evaluate(FRAME_JS) or ""
+    return {"requests_before_play": before, "iframe": src, "ok": not before and src.startswith(embed)}
+
+
 def check(browser, name: str, context_args: dict, page: str, scheme: str, shots: Path, state: str = "") -> dict:
     context = browser.new_context(**context_args, color_scheme=scheme)
     tab = context.new_page()
     errors: list[str] = []
     tab.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     tab.on("pageerror", lambda e: errors.append(str(e)))
+    video_requests: list[str] = []
+    tab.route(re.compile(r"https?://([\w-]+\.)*(youtube(-nocookie)?\.com|ytimg\.com|youtu\.be|googlevideo\.com)/"),
+              lambda route: (video_requests.append(route.request.url), route.abort()))
     tab.goto(url_of(page) + (f"?keadaan={state}" if state else ""))
     tab.wait_for_load_state("load")
     live = tab.evaluate("() => document.querySelectorAll('[data-hidup]').length") > 0
@@ -86,12 +108,14 @@ def check(browser, name: str, context_args: dict, page: str, scheme: str, shots:
     contrast = tab.evaluate(CONTRAST_JS)
     shot = shots / f"{label_of(page)}-{name}-{scheme}{'-' + state if state else ''}.png"
     tab.screenshot(path=str(shot), full_page=True)
+    video = check_video(tab, video_requests) if not state else {}
     context.close()
     expected = [state or "ada"] * len(status)
     ok = (overflow["scroll"] <= overflow["client"] and not overflow["wide"] and not errors and not contrast["bad"]
-          and status == expected)
+          and status == expected and video.get("ok", True))
     return {"page": page, "view": name, "scheme": scheme, "state": state, "ok": ok, "live": status, "overflow": overflow,
-            "console_errors": errors, "low_contrast": contrast["bad"], "min_contrast": contrast["min"], "screenshot": shot.name}
+            "console_errors": errors, "low_contrast": contrast["bad"], "min_contrast": contrast["min"], "screenshot": shot.name,
+            "video": video}
 
 
 def main(argv: list[str]) -> int:

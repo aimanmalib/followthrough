@@ -224,6 +224,28 @@ p { margin: 0; text-wrap: pretty; }
 .copy:hover { border-color: var(--kertas); }
 .terminal :focus-visible { outline-color: var(--kertas); }
 
+/* Demo video: a local poster in the dark frame of the terminal; the embed replaces the button on play (landing.js). */
+.watch { grid-column: 1 / -1; display: grid; gap: calc(var(--jarak-unit) * 1.5); min-width: 0; }
+.watch > .play, .watch > iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--sempadan);
+  border-radius: var(--jejari); background: var(--bingkai); overflow: hidden;
+  box-shadow: 0 calc(var(--jarak-unit) * 3) calc(var(--jarak-unit) * 6) calc(var(--jarak-unit) * -3) var(--bayang); }
+.play { position: relative; padding: 0; cursor: pointer; color: var(--kertas); font: inherit; text-align: left; }
+.play img { width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: .62; transition: opacity .3s ease-out; }
+.play:hover img { opacity: .5; }
+.play .disc { position: absolute; left: 50%; top: calc(50% - var(--jarak-unit) * 3); display: grid; place-items: center; width: calc(var(--jarak-unit) * 9);
+  aspect-ratio: 1; margin: calc(var(--jarak-unit) * -4.5) 0 0 calc(var(--jarak-unit) * -4.5); border-radius: 50%;
+  background: var(--aksen); color: var(--aksen-teks); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+.play .disc svg { fill: currentColor; margin-left: 3px; }
+.play:hover .disc { transform: scale(1.06); }
+.play .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 0 calc(var(--jarak-unit) * 1.5); padding: calc(var(--jarak-unit) * 1.5) calc(var(--jarak-unit) * 2.5);
+  background: var(--bingkai); font-weight: 700; font-size: 1.05em; }
+.play .length { font: 500 .9em/1 var(--fon-mono); color: color-mix(in oklab, var(--kertas) 74%, var(--bingkai)); }
+.play .length:empty { display: none; }
+.play:focus-visible { outline: 2px solid var(--teks); outline-offset: 3px; }
+.watch figcaption { max-width: 72ch; font-size: .92em; color: var(--teks-redup); }
+@media (max-width: 599px) { .play .disc { width: calc(var(--jarak-unit) * 7); margin: calc(var(--jarak-unit) * -5.5) 0 0 calc(var(--jarak-unit) * -3.5); } }
+
 /* Footer */
 .foot { border-top: 1px solid var(--sempadan); padding-block: calc(var(--jarak-unit) * 5); font-size: .92em; }
 .foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--jarak-unit) * 2); }

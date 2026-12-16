@@ -25,5 +25,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0019](decisions/0019-follow-up-quote-and-label-first.md) | Follow-up time from a quoted post, and the maintainers' status label first | accepted | 2026-12-16 |
 | [0020](decisions/0020-third-label-agreement-test-run.md) | A third label-agreement test run, declared in advance | accepted | 2026-12-16 |
 | [0021](decisions/0021-coverage-skip-decided-threads-read-oldest-first.md) | No model turn for threads the rules already decide, oldest threads first, a coverage share | accepted | 2026-12-16 |
+| [0022](decisions/0022-demo-video-loads-after-play.md) | Demo video on the landing page: a local poster, the player loads only after play | accepted | 2026-12-16 |
 
 A new decision adds a file in `decisions/` and a row here.

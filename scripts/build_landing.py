@@ -117,6 +117,31 @@ def summary(digest: dict[str, Any], metrics: dict[str, Any], order: list[str]) -
     }
 
 
+VIDEO_ID = re.compile(r"^https://(?:www\.)?(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/))([\w-]{11})(?:[?&#].*)?$")
+
+
+def video_id(url: str) -> str:
+    """The 11-character id in a YouTube address (youtu.be/ID, youtube.com/watch?v=ID, /embed/ID, /shorts/ID)."""
+    found = VIDEO_ID.match(url.strip())
+    if not found:
+        raise ValueError(f"not a YouTube video address: {url!r}")
+    return found.group(1)
+
+
+def video(land: dict[str, Any]) -> dict[str, Any]:
+    """The demo player: the privacy-mode embed address (loaded only after play, see landing.js), the local poster and
+    the length as m:ss. An empty video_url gives an empty url, and the template leaves the player out."""
+    url, seconds = land.get("video_url", ""), int(land.get("video_seconds", 0))
+    return {
+        "url": url,
+        "embed": land["video_embed"] + video_id(url) if url else "",
+        "poster": land["video_poster"],
+        "width": land["video_poster_width"],
+        "height": land["video_poster_height"],
+        "length": f"{seconds // 60}:{seconds % 60:02d}" if seconds > 0 else "",
+    }
+
+
 def context(cfg: dict[str, Any], lang: str) -> dict[str, Any]:
     land = cfg["landing"]
     paths, digests = cfg["paths"], cfg["digest_paths"]
@@ -136,6 +161,7 @@ def context(cfg: dict[str, Any], lang: str) -> dict[str, Any]:
         "demo_guide_url": land["demo_guide_url"],
         "results_url": land["results_url"],
         "video_url": land["video_url"],
+        "video": video(land),
         "summary": relative(here, digests[next(iter(digests))]) + land["summary_file"],
         "theme_key": land["theme_storage_key"],
         "browser": land["shots"]["browser"],

@@ -25,8 +25,16 @@ repo_url = "https://github.com/aimanmalib/followthrough"
 demo_url = "#demo"
 demo_guide_url = "https://github.com/aimanmalib/followthrough/blob/main/demo/README.md"
 results_url = "https://github.com/aimanmalib/followthrough/blob/main/docs/TEST-RESULTS.md"
-# Demo video link; empty = no video link or player on the page.
+# Demo video: any YouTube address of the video; empty = no video link or player on the page.
 video_url = ""
+# Length in seconds, shown on the play button as m:ss; 0 = not shown.
+video_seconds = 0
+# The player is a local poster until the visitor presses play; only then is this privacy-mode embed loaded (+ video id).
+video_embed = "https://www.youtube-nocookie.com/embed/"
+# Poster image under source_dir and its size in pixels; replace it with a frame of the video when there is one.
+video_poster = "shots/digest-desktop-dark.webp"
+video_poster_width = 1440
+video_poster_height = 1140
 # Counts of the English fixture sweep, written next to the English digest; the proof panel loads it (no other network).
 summary_file = "summary.json"
 # Order of the actions in the proof panel; labels come from locales/<lang>.toml [actions].
