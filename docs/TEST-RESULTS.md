@@ -53,7 +53,7 @@ and the token counts OpenMinion reports.
 ## Offline tests
 
 Latest: Depot CI on 2026-12-16 (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q` reported
-**405 passed** in 41.86 s (commit 5baf50d), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
+**419 passed** (commit 20c2f6b), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
 under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes.
 
 First public run: GitHub Actions run 44279632622 (2026-11-18, commit 564e987, openminion 0.1.23) reported
@@ -782,3 +782,34 @@ What the numbers say:
   only.
 - The live baseline of 2.8 turns per minute with 4 workers (2026-12-16 daily sweep) is in the same range as these
   replayed runs.
+
+## Recorded runs for the demo video
+
+Recorded on 2026-12-16, 06:17 to 06:44 UTC, at commit 40757fc (v1.1.0 plus the progress lines), openminion 0.1.27, reader
+`claude-haiku-5-5`. Each run is a terminal recording with its real timing. Numbers come from each run's `metrics.json`,
+`digest.json` or printed output.
+
+| Run | Result |
+|---|---|
+| Live read-only sweep of `openminion/openminion` (06:22 to 06:40) | 405 open threads, 705 GitHub requests, 0 not GET; USD 0.246; 17 min 18 s; stopped at the time limit (exit code 3) |
+| Sweep of the private sandbox with `--draft` | 4 threads: 2 read, 2 from cache; 2 drafts saved, 2 held back by the ledger; USD 0.015 for reading |
+| The same sandbox sweep again | 0 model turns, 0 drafts, 4 held back |
+| `followthrough post`, answer `deny` | comments 1 -> 1, 0 write requests |
+| `followthrough post`, answer `allow_once` | comments 1 -> 2, 1 write request; the comment equals the saved draft |
+| A saved reading with one word of its quote edited by hand | rejected by the quote check, no action; the unedited reading gives a follow-up |
+| `repro/tool-datetime-argument` | `str`: handler called once; `datetime`: 0 calls, run failed |
+| `repro/cron-run-ok-without-daemon` | exit code 0, `ok` true, still `queued` after 30 s |
+
+Coverage of the live sweep: **283 of 405 open threads (69.9 %)** had a decision. The parts are 12 new readings, 24 from
+cache and 247 decided by a maintainers' label. The other 122 are 2 readings rejected by the quote check, 1 failed turn
+and 119 threads not reached. Complete coverage was **not met**. Of 20 finished reader turns, 12 were valid, 2 were
+rejected and 6 failed; 5 of those 6 threads had a label that still decided them. This is an extra sweep, not a row of
+the daily table.
+
+What to know when watching:
+
+- Fetching the threads took 8.5 of the 17.3 minutes, on a busy shared host. That left less time for reading.
+- The sandbox threads are invented text, and `--now` moves the rules' clock 8 days forward.
+- The answers `deny` and `allow_once` were typed by the recording script after the prompt appeared.
+- The recorded digest said "405 open threads read". That was wrong, and the line is fixed in the commit after the
+  recording; the counts did not change.
