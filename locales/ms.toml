@@ -278,6 +278,6 @@ a4 = "Tidak selagi tiada perubahan. Lejar yang dikunci pada keadaan setiap benan
 q5 = "Berapa kos satu sapuan?"
 a5 = "Perbelanjaan dihadkan pada USD 1.00 setiap sapuan dan USD 20.00 keseluruhan, ditetapkan dalam config/budget.toml; sapuan yang akan melepasi mana-mana had berhenti dengan mesej. Contoh di halaman ini dibuat daripada bacaan tersimpan, tanpa model langsung."
 q6 = "Sejauh mana ia sepadan dengan label repositori itu sendiri?"
-a6 = "Belum baik. Persetujuan dengan label status OpenMinion ialah 0.171 dan 0.204 selepas semakan petikan dalam dua larian ujian, berbanding sasaran 0.80, dan tiada sapuan langsung membaca setiap benang terbuka dalam 20 minit. Kedua-duanya disenaraikan dalam keputusan ujian."
+a6 = "Belum baik. Persetujuan dengan label status OpenMinion ialah 0.171, 0.204 dan 0.195 selepas semakan petikan dalam tiga larian ujian, berbanding sasaran 0.80, dan tiada sapuan langsung membaca setiap benang terbuka dalam 20 minit. Kedua-duanya disenaraikan dalam keputusan ujian."
 q7 = "Adakah ini projek rasmi OpenMinion atau Cortensor?"
 a7 = "Tidak. Ia penyertaan tidak rasmi untuk Cortensor Hackathon #5, tiada kaitan dengan, tidak disokong dan tidak diiktiraf oleh pasukan OpenMinion atau Cortensor."

@@ -278,6 +278,6 @@ a4 = "Not while nothing changes. A ledger keyed on each thread's state (update t
 q5 = "What does a sweep cost?"
 a5 = "Spend is capped at USD 1.00 per sweep and USD 20.00 in total, set in config/budget.toml; a sweep that would cross either stops with a message. The sample on this page was made from saved readings, with no model at all."
 q6 = "How well does it match a repository's own labels?"
-a6 = "Not well yet. Agreement with OpenMinion's status labels was 0.171 and 0.204 after the quote check in two test runs, against a target of 0.80, and no live sweep read every open thread within 20 minutes. Both are listed in the test results."
+a6 = "Not well yet. Agreement with OpenMinion's status labels was 0.171, 0.204 and 0.195 after the quote check in three test runs, against a target of 0.80, and no live sweep read every open thread within 20 minutes. Both are listed in the test results."
 q7 = "Is this an official OpenMinion or Cortensor project?"
 a7 = "No. It is an unofficial entry to Cortensor Hackathon #5, not affiliated with, endorsed by, or supported by the OpenMinion or Cortensor teams."

@@ -25,7 +25,7 @@ Status of **Follow-Through** for Cortensor Hackathon #5. Every number here is fr
 ## Not done, or not met
 
 - [ ] One live sweep of all open OpenMinion threads within 20 minutes (not met on the build host)
-- [ ] Label agreement of at least 0.80 (measured 0.171 and 0.204 after the quote check in the two test runs)
+- [ ] Label agreement of at least 0.80 (measured 0.171, 0.204 and 0.195 after the quote check in the three test runs)
 - [ ] Upstream issues for the findings (drafted, not filed)
 - [ ] Fix pull request upstream
 - [ ] Demo video published (recorded, not published yet)

@@ -190,8 +190,9 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
   thread; the final run ended in 18 min 21 s with 32 of 134 read (see Limits).
 - **Quote check (H6):** on fresh live readings in November it rejected 29 of 64 (0.45): 22 of 41 in runs 2 to 4 and
   7 of 23 in the final run. In 28 of the 29 the model gave a follow-up time that matches no maintainer post.
-- **Label agreement (H2):** 0.171 and 0.204 after the quote check (0.293 and 0.347 as read) in the two test runs, against
-  a target of 0.80.
+- **Label agreement (H2):** 0.171 and 0.204 after the quote check (0.293 and 0.347 as read) in the two November test runs,
+  and 0.195 (0.293 as read) in a third run in December on the same 41 issues as the first, read a second time after
+  tuning on the dev set only (ADR 0020). Target 0.80.
 - **Key-free replay (H5):** 82 recorded model exchanges answered, 0 missed, digest and drafts byte-identical. On a cold CI
   runner, the replay of the earlier 83-exchange recording finished 32 s after the step started.
 - **Digest page (R4):** 24 of 24 checks passed in Chromium and WebKit (iPhone 13), at 320 px and desktop width, light and
@@ -206,7 +207,7 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
 
 - **H1 is not met.** On a shared, heavily loaded host no live sweep read every open OpenMinion thread in 20 minutes:
   the final run read 32 of 134 before its time limit. Reader turns of 90 to 240 s were common.
-- **H2 is not met.** Agreement with the repository's status labels is 0.171 and 0.204 after the quote check (two test runs). The largest gap: issues
+- **H2 is not met.** Agreement with the repository's status labels is 0.171, 0.204 and 0.195 after the quote check (three test runs). The largest gap: issues
   labelled `status:maintainer-investigation` whose newest open request is a maintainer's question to the reporter.
 - **The quote check rejects about half of fresh live readings.** That is the guard doing its job, but it means many
   threads end up unclear.

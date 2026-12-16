@@ -674,3 +674,43 @@ The fixture's one mapped label (`status:awaiting-release` on #105) now shows as 
 digest and the same 4 draft files; 147 s on the loaded host.
 
 Spend for this section: USD 1.8075 (four dev runs USD 1.6759, recording USD 0.1316).
+
+## Label agreement, third test run
+
+`followthrough agree --set test --snapshot <the 2026-11-18 02:45 UTC snapshot>` on 2026-12-16 (UTC), openminion 0.1.27,
+reader `claude-haiku-5-5`, the code and prompt of ADR 0019 (dev run 5 wording). Status labels hidden. **These are the same
+41 test issues as test run 1, read a second time**, after the prompt was tuned on the dev set only (ADR 0020). Test run 2
+used a newer snapshot with 49 issues. Wall time 862 s; host load (1 minute, 16 cores) 15.8 at the start and 41.7 at the end.
+
+| Run | Code | Issues | Read | Agree after guard | Agree as read | Not read (provider error or timeout / invalid reply) | Guard rejected | USD |
+|---|---|---:|---:|---|---|---|---:|---:|
+| test 1 (2026-11-18) | v1.0.0, openminion 0.1.23 | 41 | 29 | 7 (**0.171**) | 12 (**0.293**) | 12 (9 / 3) | 9 | 0.5474 |
+| test 3 (2026-12-16) | ADR 0019, openminion 0.1.27 | 41 | 26 | 8 (**0.195**) | 12 (**0.293**) | 15 (10 / 5) | 8 | 0.5624 |
+
+Test run 3, confusion table, model's own answer (rows = expected from the label):
+
+| Expected | maintainer | contributor | release | nobody | unclear | not read | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| maintainer | 5 | 7 | 0 | 1 | 1 | 9 | 23 |
+| contributor | 2 | 2 | 0 | 1 | 0 | 3 | 8 |
+| release | 0 | 0 | 5 | 2 | 0 | 3 | 10 |
+
+After the guard the same row totals hold, with the rejected answers moved to `unclear`: maintainer row 2 / 5 / 0 / 1 / 6 / 9,
+contributor row 0 / 2 / 0 / 1 / 2 / 3, release row 0 / 0 / 4 / 2 / 1 / 3.
+
+Guard rejections (8): 4 `follow_up_not_maintainer`, 2 with `follow_up_quote_not_found` (one also
+`open_request_quote_not_found`), 1 `open_request_incomplete`, 1 `eta_incomplete`. None was `follow_up_time_not_found`,
+which caused 8 of the 9 rejections in test run 1. In 4 of the 8 the rejected answer was the label's answer.
+
+What the numbers say:
+
+- **H2 (at least 0.80 on the test set): not met.** After the guard 0.195, up from 0.171; as read 0.293, the same as test
+  run 1. The change is one issue out of 41, smaller than the run-to-run noise of unread issues.
+- Unread issues decide the number. 15 of 41 were not read (10 provider errors or timeouts on a host whose load rose to
+  41.7, 5 invalid replies). On the 22 issues read in both runs, agreement as read went from 9 to 11 and after the guard
+  from 6 to 8.
+- The largest gap is unchanged: issues labelled `status:maintainer-investigation` read as waiting on the contributor
+  (7 of the 14 such issues that were read).
+- Test runs used: 3 of 3. There is no fourth run (ADR 0020).
+
+Spend ledger total after this run: USD 8.67 of the USD 20.00 limit.

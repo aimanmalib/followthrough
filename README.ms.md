@@ -105,13 +105,13 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 - Kotak pasir: `deny` tidak mengepos apa-apa, `allow_once` mengepos tepat 1 komen, fail henti menamatkan larian dengan kod keluar 5.
 - Sapuan kedua tanpa perubahan menghasilkan 0 draf; satu benang berubah menghasilkan tepat 1.
 - Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET` (225 setiap snapshot dalam larian 1 hingga 4, 347 dalam larian terakhir), 0 tulis, setiap larian di bawah USD 1.00.
-- Persetujuan label: 0.171 dan 0.204 selepas semakan petikan dalam dua larian ujian (sasaran 0.80, tidak dicapai).
+- Persetujuan label: 0.171 dan 0.204 selepas semakan petikan dalam dua larian ujian November, dan 0.195 (0.293 seperti dibaca) dalam larian ketiga Disember atas 41 isu yang sama dengan larian pertama, dibaca kali kedua selepas penalaan pada set dev sahaja (ADR 0020). Sasaran 0.80, tidak dicapai.
 - Main semula tanpa kunci: 82 pertukaran dijawab, 0 terlepas.
 
 ## Had dan nota jujur
 
 - Tiada sapuan hidup yang membaca semua benang terbuka OpenMinion dalam 20 minit pada hos binaan; larian terakhir membaca 32 daripada 134.
-- Persetujuan dengan label status ialah 0.171 dan 0.204, jauh di bawah sasaran 0.80.
+- Persetujuan dengan label status ialah 0.171, 0.204 dan 0.195 (tiga larian ujian), jauh di bawah sasaran 0.80.
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
 - Tiga dapatan OpenMinion masih draf; tiada isu atau pull request pembaikan di huluan lagi.
 - Video demo belum diterbitkan.

@@ -149,10 +149,16 @@ def test_run_reads_blind_writes_counts_and_private_list_and_stops_at_the_test_li
     path.write_text(json.dumps({**snap, "threads": threads}))
     cfg = config.load("ops")["agreement"]
     out = tmp_path / "out"
-    for _ in range(int(cfg["max_test_runs"])):
+    limit = int(cfg["max_test_runs"])
+    for _ in range(limit):
         assert agreement.run(which="test", snapshot_path=path, now=None, out_dir=out, root=tmp_path, lang="en") == 0
     assert seen["numbers"] == [2, 4] and not any(label.startswith("status:") for label in seen["labels"])
     written = json.loads(next(out.glob("*/agreement-test.json")).read_text())
-    assert (written["n"], written["agree_guarded"], written["run"]) == (2, 1, 2)
-    assert len(list((tmp_path / cfg["private_dir"]).glob("test-run*.md"))) == 2
+    assert (written["n"], written["agree_guarded"], written["run"]) == (2, 1, limit)
+    assert len(list((tmp_path / cfg["private_dir"]).glob("test-run*.md"))) == limit
     assert agreement.run(which="test", snapshot_path=path, now=None, out_dir=out, root=tmp_path, lang="en") == 2
+
+
+def test_the_test_set_limit_is_the_declared_three_runs():
+    # ADR 0020: one declared third run after dev tuning, and no fourth without a new decision.
+    assert int(config.load("ops")["agreement"]["max_test_runs"]) == 3
