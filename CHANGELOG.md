@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
   request goes to the video host before play.
 - The player has its own section right after the hero (ADR 0023). Its poster is the digest of the live
   15 December 2026 sweep of openminion/openminion, made by `scripts/poster.py`, with the sweep's start time below it.
+- Progress lines on standard error while a sweep reads with the model: how many threads are decided without it, then
+  one counts-only line per finished reader turn (valid, rejected by the quote check, failed, USD, elapsed time), in
+  English or Malay. `progress_every` in `config/policy.toml` sets how often; 0 turns them off.
 
 ### Changed
 

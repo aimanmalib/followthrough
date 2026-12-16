@@ -98,6 +98,7 @@ def _fail(message: str) -> int:
 
 def sweep(args: argparse.Namespace, lang: str) -> int:
     from . import digest, measure, page, sweep as sw, telemetry
+    from .progress import Progress
 
     policy, models = load("policy"), load("models")
     started, started_clock = datetime.now(UTC), time.monotonic()
@@ -108,6 +109,7 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
         return _fail(t("cli.states_live", lang))
     if (reader == "model" or args.draft) and not os.environ.get(models["key_env"]):
         return _fail(t("cli.key_missing", lang, env=models["key_env"]))
+    progress = Progress(policy["sweep"]["progress_every"], lang)
     if args.live:
         if not args.repo or args.repo.count("/") != 1:
             return _fail(t("cli.repo_required", lang))
@@ -116,11 +118,13 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
         now = _now(args.now, None)
         client = GitHub(policy)
         owner, name = args.repo.split("/")
+        progress.fetching(args.repo)
         snapshot = client.snapshot(owner, name, now)
         client.write_snapshot(snapshot, now)
         client.save_cache()
         requests = list(client.requests)
         extra["http"] = {"requests": len(requests), "non_get": sum(1 for m, _, _ in requests if m != "GET")}
+        progress.fetched(len(snapshot["threads"]), extra["http"])
     else:
         snapshot = sw.load_json(_path(args.fixture or policy["sweep"]["fixture"]))
         fixture = snapshot.get("fixture", {})
@@ -130,7 +134,7 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
     else:
         until = sw.deadline(started_clock, load("ops")["measure"]["max_minutes"],
                             float(models["profiles"]["reader"].get("timeout_s") or 0))
-        report = sw.read_with_model(snapshot, now, ROOT, until=until)
+        report = sw.read_with_model(snapshot, now, ROOT, until=until, progress=progress)
         extra["reading"] = report.counts()
     rows = sw.decide_all(snapshot, report, now, policy)
     out_root = _path(args.out or policy["sweep"]["output_dir"])

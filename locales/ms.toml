@@ -36,6 +36,12 @@ port_help = "Port pada 127.0.0.1 (lalai: port yang bebas)."
 replay_dir_help = "Folder pertukaran yang disimpan (lalai: dir dalam config/replay.toml)."
 replay_run_help = "Arahan followthrough yang dijalankan, selepas --, cth -- sweep --fixture --reader model --draft."
 
+[progress]
+fetching = "Membaca benang terbuka {repo} dari GitHub ..."
+fetched = "{threads} benang terbuka. Permintaan GitHub: {requests}, bukan GET: {non_get}."
+plan = "Diputuskan oleh label atau keluaran: {decided}. Tidak berubah, dari cache: {cached}. Dibaca sekarang: {to_read}, satu ejen {model} setiap benang."
+turn = "[{done}/{total}] sah {read} · ditolak semakan petikan {rejected} · gagal {failed} · USD {usd} · {elapsed}"
+
 [digest]
 title = "Ringkasan Follow-Through: {repo}"
 as_of = "Setakat {as_of}, {threads} benang terbuka dibaca."

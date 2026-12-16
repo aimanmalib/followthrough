@@ -209,8 +209,11 @@ class Deadline:
 def read_threads(snapshot: Mapping[str, Any], numbers: Iterable[int], *, config_path: Path, spend: Spend,
                  now: datetime, models: Mapping[str, Any] | None = None,
                  prompts: Mapping[str, Any] | None = None, timeout_s: float | None = None,
-                 deadline: Deadline | None = None) -> ReadReport:
-    """Read each thread in `numbers` with its own subagent; at most `max_concurrency` at once."""
+                 deadline: Deadline | None = None,
+                 on_read: Callable[[ReadOutcome], None] | None = None) -> ReadReport:
+    """Read each thread in `numbers` with its own subagent; at most `max_concurrency` at once.
+
+    `on_read` gets each outcome as it finishes, from the reader threads."""
     models = models or config.load("models")
     if timeout_s is None:
         timeout_s = models["profiles"]["reader"].get("timeout_s")
@@ -235,9 +238,12 @@ def read_threads(snapshot: Mapping[str, Any], numbers: Iterable[int], *, config_
     def read_one(number: int) -> ReadOutcome:
         parent = parents.get()
         try:
-            return read_with(parent, number)
+            outcome = read_with(parent, number)
         finally:
             parents.put(parent)
+        if on_read is not None:
+            on_read(outcome)
+        return outcome
 
     def read_with(parent: Agent[Any, Any], number: int) -> ReadOutcome:
         if report.stopped:

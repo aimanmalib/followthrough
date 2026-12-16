@@ -19,6 +19,7 @@ from typing import Any
 from followthrough import agents, config, coverage, labels
 from followthrough.agents import ReadOutcome, ReadReport
 from followthrough.ledger import ALLOW, Ledger, state_hash
+from followthrough.progress import Progress
 from followthrough.readings import ReadingCache
 from followthrough.rules import Decision, decide, ready_to_verify
 from followthrough.spend import Spend
@@ -48,7 +49,7 @@ def deadline(started: float, max_minutes: float, turn_timeout_s: float) -> agent
 
 def read_with_model(snapshot: Mapping[str, Any], now: datetime, root: Path,
                     cache_cfg: Mapping[str, Any] | None = None, until: agents.Deadline | None = None,
-                    policy: Mapping[str, Any] | None = None) -> ReadReport:
+                    policy: Mapping[str, Any] | None = None, progress: Progress | None = None) -> ReadReport:
     """One subagent per changed thread with the configured reader model; stops at the budget limits.
 
     Threads unchanged since their last good reading reuse it from the reading cache (guard re-run).
@@ -58,13 +59,17 @@ def read_with_model(snapshot: Mapping[str, Any], now: datetime, root: Path,
     cache = ReadingCache(root, snapshot["repo"], cache_cfg or policy["readings"])
     changed, reused = cache.split(snapshot["threads"])
     to_read, skipped = coverage.split(snapshot, policy, changed, now)
+    if progress is not None:
+        progress.plan(to_read=len(to_read), cached=len(reused), decided=len(skipped),
+                      model=models["profiles"]["reader"]["model"])
     reused = [*reused, *skipped]
     sid = agents.session_id(snapshot["repo"], now)
     report = ReadReport(outcomes=[], session_id=sid)
     if to_read:
         path = agents.write_agents_json(root, models)
         report = agents.read_threads(snapshot, to_read, config_path=path, spend=Spend(root, sid), now=now,
-                                     models=models, deadline=until)
+                                     models=models, deadline=until,
+                                     on_read=progress.turn if progress else None)
         cache.update(snapshot["threads"], report.outcomes)
         cache.save()
     order = {t["number"]: i for i, t in enumerate(snapshot["threads"])}

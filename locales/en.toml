@@ -36,6 +36,12 @@ port_help = "Port on 127.0.0.1 (default: a free one)."
 replay_dir_help = "Folder of saved exchanges (default: config/replay.toml dir)."
 replay_run_help = "The followthrough command to run, after --, e.g. -- sweep --fixture --reader model --draft."
 
+[progress]
+fetching = "Reading the open threads of {repo} from GitHub ..."
+fetched = "{threads} open threads. GitHub requests: {requests}, of which not GET: {non_get}."
+plan = "Decided by label or release: {decided}. Unchanged, from cache: {cached}. To read now: {to_read}, one {model} agent each."
+turn = "[{done}/{total}] valid {read} · rejected by the quote check {rejected} · failed {failed} · USD {usd} · {elapsed}"
+
 [digest]
 title = "Follow-Through digest: {repo}"
 as_of = "As of {as_of}, {threads} open threads read."

@@ -45,6 +45,8 @@ read_before = ["FOLLOW_UP_DUE"]
 # Order of the threads sent to the model: "least_recently_updated" (oldest updated_at first, where a waiting
 # window runs out) or "snapshot". When the time or money limit stops a sweep, the newest threads wait a day.
 read_order = "least_recently_updated"
+# Counts-only progress lines on standard error while the model reads: 1 = after every reader turn, 0 = none.
+progress_every = 1
 
 [readings]
 # Reading cache: only threads whose state hash changed since their last reading that passed the quote
