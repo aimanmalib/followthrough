@@ -22,8 +22,11 @@ The reading has exactly these fields (no others):
 - open_request_at: the created_at of the post holding that quote, copied exactly, or null.
 - agreed_eta: a date (YYYY-MM-DD) someone committed to, or null.
 - agreed_eta_quote: the exact words that state that date, or null. Give both agreed_eta and its quote, or neither.
-- last_follow_up_at: created_at of the newest post with role "maintainer" that chases an earlier unanswered
-  request (a reminder, not the first request), copied exactly, or null. Never use a contributor post here.
+- last_follow_up_quote: null unless waiting_on is "contributor" AND a post with role "maintainer" chases an
+  earlier maintainer request that the contributor has not answered (a reminder, not the first request). Then copy
+  words from that maintainer post EXACTLY (at most {quote_max_chars} characters). Everything else is null: a post
+  with role "contributor" is never a follow-up, even when it asks for an update. Its time is taken from that post,
+  so give no timestamp for it.
 - linked_pr: number of a pull request the thread says fixes it, or null.
 - confidence: 0 to 1.
 
@@ -33,7 +36,7 @@ created_at. If you are unsure, use waiting_on "unclear" and a low confidence rat
 message = """
 Read thread #{number} with get_thread, call submit_reading once, then reply with ONLY this JSON object, all 11 keys present, null where nothing applies, timestamps copied in full from created_at (for example 2026-11-02T10:00:00Z).
 Leave the optional task_update field out of every tool call.
-{{"number": {number}, "kind": "", "waiting_on": "", "open_request_quote": null, "open_request_by": null, "open_request_at": null, "agreed_eta": null, "agreed_eta_quote": null, "last_follow_up_at": null, "linked_pr": null, "confidence": 0.0}}
+{{"number": {number}, "kind": "", "waiting_on": "", "open_request_quote": null, "open_request_by": null, "open_request_at": null, "agreed_eta": null, "agreed_eta_quote": null, "last_follow_up_quote": null, "linked_pr": null, "confidence": 0.0}}
 """
 
 [drafter]

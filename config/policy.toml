@@ -9,9 +9,13 @@ maintainer_reply_days = 7   # OURS: CONTRIBUTING sets no window for maintainer r
 [labels]
 awaiting_release = "status:awaiting-release"   # READY_TO_VERIFY candidate label
 status_prefix = "status:"                      # labels used for label-agreement measurement
+# Sweep only: a thread with exactly one status label mapped below takes waiting_on from the label before the
+# reader's answer (marked "source: label" in the digest). `followthrough agree` never uses it (ADR 0019).
+label_first = true
 
 # Map of status label -> expected waiting_on (maintainer | contributor | release | nobody | unclear).
-# Used only by the label-agreement measurement (`followthrough agree`); labels not listed are not measured.
+# Used by the label-agreement measurement (`followthrough agree`) and, when label_first is on, by the sweep.
+# Labels not listed are neither measured nor used.
 [labels.waiting_on]
 "status:maintainer-investigation" = "maintainer"
 "status:contributor-in-progress" = "contributor"

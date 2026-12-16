@@ -133,13 +133,13 @@ def make_submit_reading(captured: dict[int, dict[str, Any]]) -> Callable[..., An
     def submit_reading(number: int, kind: Kind, waiting_on: WaitingOn, confidence: float,
                        open_request_quote: str | None = None, open_request_by: Role | None = None,
                        open_request_at: str | None = None, agreed_eta: str | None = None,
-                       agreed_eta_quote: str | None = None, last_follow_up_at: str | None = None,
+                       agreed_eta_quote: str | None = None, last_follow_up_quote: str | None = None,
                        linked_pr: int | None = None) -> dict[str, Any]:
         """Submit your reading of the thread. Call once, with every field."""
         fields = {"number": number, "kind": kind, "waiting_on": waiting_on, "confidence": confidence,
                   "open_request_quote": open_request_quote, "open_request_by": open_request_by,
                   "open_request_at": open_request_at, "agreed_eta": agreed_eta,
-                  "agreed_eta_quote": agreed_eta_quote, "last_follow_up_at": last_follow_up_at,
+                  "agreed_eta_quote": agreed_eta_quote, "last_follow_up_quote": last_follow_up_quote,
                   "linked_pr": linked_pr}
         captured[int(number)] = fields
         return {"received": True, "next": "reply with the same reading as one JSON object"}
@@ -280,11 +280,15 @@ def read_threads(snapshot: Mapping[str, Any], numbers: Iterable[int], *, config_
     return report
 
 
+NULL_STRINGS = ("", "null", "none")  # the model sometimes sends the word instead of leaving the field empty
+
+
 def _from_tool(fields: Mapping[str, Any] | None) -> ThreadState | None:
     if fields is None:
         return None
+    cleaned = {k: None if isinstance(v, str) and v.strip().lower() in NULL_STRINGS else v for k, v in fields.items()}
     try:
-        return ThreadState.model_validate(dict(fields))
+        return ThreadState.model_validate(cleaned)
     except ValueError:
         return None
 

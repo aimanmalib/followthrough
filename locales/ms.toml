@@ -43,6 +43,7 @@ partial = "Ringkasan separa: {reason}"
 col_action = "Tindakan"
 col_threads = "Benang"
 guard_note = "Bacaan ditolak oleh semakan petikan: {rejected}. Benang yang tidak dapat dibaca: {failed}."
+from_label = "(siapa menunggu: label status penyelenggara)"
 
 [errors]
 config_missing_file = "Fail config tiada: {path}"

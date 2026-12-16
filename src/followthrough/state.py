@@ -3,7 +3,8 @@
 The reader model fills a `ThreadState` for one thread. Nothing in it is trusted until `verify`
 has checked every quote and timestamp against the snapshot the model was given: a quote must be
 an exact substring of exactly one post (the opening post or a comment), and its timestamp must be
-that post's `created_at`. Any failure turns `waiting_on` into "unclear" and is counted, so a live
+that post's `created_at`. The follow-up is the exception: the model quotes it and `verify` takes its
+time from the maintainer post holding the quote (ADR 0019). Any failure turns `waiting_on` into "unclear" and is counted, so a live
 sweep can report how often the model was caught.
 """
 
@@ -39,7 +40,8 @@ class ThreadState(BaseModel):
     open_request_at: datetime | None = None
     agreed_eta: date | None = None
     agreed_eta_quote: str | None = Field(default=None, max_length=QUOTE_MAX)
-    last_follow_up_at: datetime | None = None
+    last_follow_up_quote: str | None = Field(default=None, max_length=QUOTE_MAX)
+    last_follow_up_at: datetime | None = None  # taken from the quoted post by `verify` (ADR 0019)
     linked_pr: int | None = None
     confidence: float = Field(ge=0.0, le=1.0)
 
@@ -122,12 +124,19 @@ def _check_eta(state: ThreadState, all_posts: list[Post]) -> list[str]:
     return [f"eta_{problem}"] if problem else []
 
 
-def _check_follow_up(state: ThreadState, all_posts: list[Post]) -> list[str]:
+def _check_follow_up(state: ThreadState, all_posts: list[Post]) -> tuple[list[str], datetime | None]:
+    """(problems, time of the quoted follow-up). With a quote the time comes from the post that holds it,
+    never from the model; a reading without the quote (cache from before ADR 0019) keeps the time check."""
+    if state.last_follow_up_quote:
+        post, problem = _find(state.last_follow_up_quote, all_posts)
+        if post is None:
+            return [f"follow_up_{problem}"], None
+        return ([], post.created_at) if post.maintainer else (["follow_up_not_maintainer"], None)
     if state.last_follow_up_at is None:
-        return []
+        return [], None
     if any(p.maintainer and _same(state.last_follow_up_at, p.created_at) for p in all_posts):
-        return []
-    return ["follow_up_time_not_found"]
+        return [], None
+    return ["follow_up_time_not_found"], None
 
 
 def _check_linked_pr(state: ThreadState, thread: Mapping[str, Any], all_posts: list[Post]) -> list[str]:
@@ -144,10 +153,13 @@ def verify(state: ThreadState, thread: Mapping[str, Any]) -> Checked:
     if state.number != thread["number"]:
         return Checked(state.model_copy(update={"waiting_on": "unclear"}), ["number_mismatch"], state.waiting_on)
     all_posts = posts(thread)
+    follow_up_problems, follow_up_at = _check_follow_up(state, all_posts)
     problems = (_check_request(state, all_posts) + _check_eta(state, all_posts)
-                + _check_follow_up(state, all_posts) + _check_linked_pr(state, thread, all_posts))
+                + follow_up_problems + _check_linked_pr(state, thread, all_posts))
     if problems:
         return Checked(state.model_copy(update={"waiting_on": "unclear"}), problems, state.waiting_on)
+    if follow_up_at is not None:
+        return Checked(state.model_copy(update={"last_follow_up_at": follow_up_at}))
     return Checked(state)
 
 

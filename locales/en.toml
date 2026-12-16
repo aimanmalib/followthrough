@@ -43,6 +43,7 @@ partial = "Partial digest: {reason}"
 col_action = "Action"
 col_threads = "Threads"
 guard_note = "Readings rejected by the quote check: {rejected}. Threads that could not be read: {failed}."
+from_label = "(who waits: the maintainers' status label)"
 
 [errors]
 config_missing_file = "Config file not found: {path}"

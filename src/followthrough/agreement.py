@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from followthrough.agents import ReadOutcome
+from followthrough.labels import from_labels
 
 SETS = ("dev", "test")
 FAILED = "failed"  # no reading at all (model error, budget or time limit)
@@ -37,9 +38,9 @@ def labelled(snapshot: Mapping[str, Any], mapping: Mapping[str, str], prefix: st
     for thread in snapshot["threads"]:
         if thread.get("is_pr"):
             continue
-        status = [label for label in thread.get("labels", []) if label.startswith(prefix)]
-        if len(status) == 1 and status[0] in mapping:
-            out[thread["number"]] = mapping[status[0]]
+        expected = from_labels(thread.get("labels", []), mapping, prefix)
+        if expected is not None:
+            out[thread["number"]] = expected
     return out
 
 

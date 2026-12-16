@@ -22,5 +22,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0016](decisions/0016-public-demo-page-on-github-pages.md) | Public demo page on GitHub Pages, built by a workflow | accepted | 2026-11-25 |
 | [0017](decisions/0017-landing-page-with-the-digest-in-frames.md) | A landing page in front of the digest, with the real digest in device frames | accepted | 2026-11-27 |
 | [0018](decisions/0018-openminion-0-1-27.md) | Upgrade to openminion 0.1.27 | accepted | 2026-12-16 |
+| [0019](decisions/0019-follow-up-quote-and-label-first.md) | Follow-up time from a quoted post, and the maintainers' status label first | accepted | 2026-12-16 |
 
 A new decision adds a file in `decisions/` and a row here.

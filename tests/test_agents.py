@@ -21,6 +21,11 @@ NOW = datetime(2026, 11, 20, 9, 0, tzinfo=UTC)
 SCOPE = re.compile(r"^(session|agent|project|global):[A-Za-z0-9._:-]+$")
 
 
+
+def tool_args(state):
+    """submit_reading takes the follow-up quote, not its time: the guard dates it (ADR 0019)."""
+    return {k: v for k, v in state.items() if k != "last_follow_up_at"}
+
 def _answer(number: int) -> str:
     return json.dumps(STATES[number])
 
@@ -86,7 +91,7 @@ def test_submit_reading_captures_typed_fields():
     captured: dict = {}
     submit = agents.make_submit_reading(captured)
     assert submit.tool_decl.name == "submit_reading"
-    submit(**STATES[101])
+    submit(**tool_args(STATES[101]))
     assert agents._from_tool(captured[101]).model_dump(mode="json") == STATES[101]
     assert agents._from_tool({"number": 1}) is None and agents._from_tool(None) is None
 
@@ -121,7 +126,7 @@ def test_fake_quote_bad_reply_and_missing_telemetry_in_one_sweep(run):
         return json.dumps(STATES[number])
 
     def submit(number):
-        return json.dumps(STATES[number]) if number == submitted else None
+        return json.dumps(tool_args(STATES[number])) if number == submitted else None
 
     report, _, spend = run([planted, prose, submitted, clean], answer=answer, submit=submit,
                            usage={"input_tokens": 0, "output_tokens": 0})

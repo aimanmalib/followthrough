@@ -21,16 +21,24 @@ from followthrough.rules import ACTIONS, NO_ACTION, Decision
 
 DIGEST_SCHEMA = 1
 READ_FAILED = "read_failed"
+LABEL = "label"  # Decision.source when the maintainers' status label said who waits (ADR 0019)
 
 
 def _item(outcome: ReadOutcome, decision: Decision | None) -> dict[str, Any]:
     if decision is None:
         return {"number": outcome.number, "action": NO_ACTION, "reason": READ_FAILED, "dates": {},
-                "release_tag": None, "guard_rejected": False}
+                "release_tag": None, "guard_rejected": False, "source": None, "waiting_on": None}
     dates = {k: v.isoformat() if isinstance(v, date) else str(v) for k, v in decision.dates.items()}
     return {"number": decision.number, "action": decision.action, "reason": decision.reason, "dates": dates,
             "release_tag": decision.release_tag,
-            "guard_rejected": bool(outcome.checked and outcome.checked.rejected)}
+            "guard_rejected": bool(outcome.checked and outcome.checked.rejected),
+            "source": decision.source, "waiting_on": _waiting_on(outcome, decision)}
+
+
+def _waiting_on(outcome: ReadOutcome, decision: Decision) -> str | None:
+    if decision.waiting_on is not None:
+        return decision.waiting_on
+    return outcome.checked.state.waiting_on if outcome.checked else None
 
 
 def build(repo: str, now: datetime, mode: str, reader: str,
@@ -57,7 +65,8 @@ def build(repo: str, now: datetime, mode: str, reader: str,
 
 def line(item: Mapping[str, Any], lang: str) -> str:
     """The neutral one-line explanation for an item, from the locale file."""
-    return t(f"reasons.{item['reason']}", lang, **item["dates"], release_tag=item["release_tag"] or "")
+    text = t(f"reasons.{item['reason']}", lang, **item["dates"], release_tag=item["release_tag"] or "")
+    return f"{text} {t('digest.from_label', lang)}" if item.get("source") == LABEL else text
 
 
 def render_md(digest: Mapping[str, Any], lang: str, list_actions: Sequence[str]) -> str:

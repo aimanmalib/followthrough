@@ -9,7 +9,7 @@ the snapshot, never from the model. No window, label or day count lives in this 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -34,6 +34,8 @@ class Decision:
     reason: str
     dates: dict[str, date] = field(default_factory=dict)
     release_tag: str | None = None
+    source: str = "reading"  # who said who waits: the reading, or the maintainers' status label (labels.py)
+    waiting_on: str | None = None  # set when the label said it
 
 
 @dataclass(frozen=True)
@@ -121,5 +123,4 @@ def decide(state: ThreadState, thread: Mapping[str, Any], now: datetime, policy:
 
 
 def _with(decision: Decision, **extra: date) -> Decision:
-    return Decision(decision.number, decision.action, decision.reason, {**extra, **decision.dates},
-                    decision.release_tag)
+    return replace(decision, dates={**extra, **decision.dates})

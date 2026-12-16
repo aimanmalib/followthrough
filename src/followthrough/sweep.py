@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from followthrough import agents, config
+from followthrough import agents, config, labels
 from followthrough.agents import ReadOutcome, ReadReport
 from followthrough.ledger import ALLOW, Ledger, state_hash
 from followthrough.readings import ReadingCache
@@ -69,11 +69,21 @@ def read_with_model(snapshot: Mapping[str, Any], now: datetime, root: Path,
 
 def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime,
                policy: Mapping[str, Any]) -> list[tuple[ReadOutcome, Decision | None]]:
-    """The rules' decision for every reading; None where the thread could not be read at all."""
+    """The rules' decision for every reading; None where the thread could not be read and has no label.
+
+    A thread with one mapped status label is decided from the label first (ADR 0019)."""
     threads = {t["number"]: t for t in snapshot["threads"]}
     release = snapshot.get("latest_release")
-    return [(o, decide(o.checked.state, threads[o.number], now, policy, release) if o.checked else None)
-            for o in report.outcomes]
+    rows: list[tuple[ReadOutcome, Decision | None]] = []
+    for outcome in report.outcomes:
+        thread, checked = threads[outcome.number], outcome.checked
+        who = labels.waiting_on(thread, policy)
+        if who is not None:
+            reading = checked.state if checked and not checked.rejected else None
+            rows.append((outcome, labels.decide_by_label(thread, who, reading, now, policy, release)))
+        else:
+            rows.append((outcome, decide(checked.state, thread, now, policy, release) if checked else None))
+    return rows
 
 
 @dataclass

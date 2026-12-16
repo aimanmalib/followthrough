@@ -621,3 +621,56 @@ sweep was **not met**. 45 model turns ran before the sweep stopped starting new 
 written). All 13 guard rejections were `follow_up_time_not_found` (one also `open_request_quote_not_found`), and all
 9 failed turns were invalid replies. 63 threads that the label rule could already decide were missing from the digest.
 All 693 GitHub requests were `GET`. Spend ledger total after this run: USD 6.07 of the USD 20.00 limit.
+
+## Follow-up quote and label first (ADR 0019)
+
+**Dev set only.** `followthrough agree --set dev --snapshot <the 2026-11-18 02:45 UTC snapshot>`, the same 35 issues as
+dev run 1 above. Reader `claude-haiku-5-5`, openminion 0.1.27, run on 2026-12-15 and 16 (UTC). The reader never saw the
+status labels. The test set was not read for this change. Run 2 is the code before ADR 0019. Runs 3 to 5 are the new
+code, each with a different wording of the follow-up instruction. Run 5 is the wording that is kept.
+
+| Run | Code and prompt | Read | Agree after guard | Agree as read | Not read (provider error / invalid reply) | Guard rejected (cause) | Host load | USD |
+|---|---|---:|---|---|---|---|---|---:|
+| dev 2 | before: the reader copies the follow-up's `created_at` | 30 | 14 (0.400) | 17 (0.486) | 5 (1 / 4) | 8 (all `follow_up_time_not_found`) | 42.7 then 11.8 | 0.4144 |
+| dev 3 | the reader quotes the follow-up, the code dates it | 26 | 12 (0.343) | 15 (0.429) | 9 (2 / 7) | 8 (all `follow_up_not_maintainer`) | 9.1 then 8.7 | 0.4461 |
+| dev 4 | as 3, and "a contributor post is never a follow-up" | 27 | 11 (0.314) | 14 (0.400) | 8 (2 / 6) | 8 (all `follow_up_not_maintainer`) | 38.7 then 14.1 | 0.4185 |
+| dev 5 | as 4, and a follow-up only when waiting on the contributor | 28 | 13 (0.371) | 17 (0.486) | 7 (2 / 5) | 6 (5 `follow_up_not_maintainer`, 1 `open_request_incomplete`) | 20.1 then 54.7 | 0.3969 |
+
+Agreement counts unread issues as disagreements, as above. Host load is the 1-minute load average on 16 cores at the
+start and the end of the run.
+
+What the numbers say:
+
+- The old rejection is gone. With the time taken from the quoted post, no reading was rejected for a wrong time in
+  runs 3 to 5.
+- A new one took its place. The model quoted a contributor's post as the follow-up, mostly in issues it read as
+  waiting on the maintainer. Each such reading is rejected, as the guard rejects any false claim. Telling the
+  model when a follow-up applies lowered these rejections from 8 to 5.
+- **Agreement did not improve.** Run 5 agrees on 13 issues after the guard, run 2 on 14. Both agree on 17 as read.
+  Between runs, 5 to 9 issues were not read at all, which is larger than the difference. In every run, 3 of the
+  readings rejected only for the follow-up had the label's answer as read.
+- The largest disagreement is unchanged: issues labelled `status:maintainer-investigation` read as waiting on the
+  contributor (6 of 15 in run 5).
+
+**Label first in the sweep** (`scripts/label_first_effect.py`, no model call). The 2026-12-16 live snapshot (403 open
+threads) and the 34 readings in the reading cache, each thread decided with `label_first` off and on:
+
+| `label_first` | Follow up | Take over | Maintainer reply | Ready to verify | No action | Not read | Decided by: label / reading |
+|---|---:|---:|---:|---:|---:|---:|---|
+| off (before) | 4 | 0 | 0 | 5 | 394 | 369 | 0 / 34 |
+| on | 27 | 0 | 25 | 68 | 283 | 121 | 271 / 11 |
+
+271 of the 403 open threads carry exactly one mapped status label. With the label first, the digest lists 120
+threads instead of 9 from the same readings, and threads that could not be read fall from 369 to 121. Each of those
+271 lines says that the label decided who waits. Dates for the label-only threads come from post times in the
+snapshot.
+
+**Recording the demo again** (the prompts and the `submit_reading` tool changed, so the old recordings no longer
+matched; `replay --record -- sweep --fixture --reader model --draft` in a clean copy of the working tree, rc 0, host
+load 23 to 48): 95 exchanges, all 6 threads read, 1 reading rejected by the guard (#106), 4 drafts saved, USD 0.1316.
+The fixture's one mapped label (`status:awaiting-release` on #105) now shows as decided by the label.
+
+**Replay** in the same copy after deleting `state/` and `out/`, with no key: 95 answered, 0 missed, rc 0, the same
+digest and the same 4 draft files; 147 s on the loaded host.
+
+Spend for this section: USD 1.8075 (four dev runs USD 1.6759, recording USD 0.1316).

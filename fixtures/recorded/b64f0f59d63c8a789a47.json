@@ -4,6 +4,6 @@
  "response": {
   "status": 400,
   "content_type": "application/json",
-  "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"tool_choice: type \\\"tool\\\" and \\\"any\\\" are not supported for this model.\"},\"request_id\":\"req_011Ci4HQpTp8SW5h2iw6hZe7\"}"
+  "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"tool_choice: type \\\"tool\\\" and \\\"any\\\" are not supported for this model.\"},\"request_id\":\"req_011Ci4Suh1x42UQ1e7Kii443\"}"
  }
 }
