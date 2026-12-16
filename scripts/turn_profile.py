@@ -4,7 +4,7 @@ Runs the real reader code (`agents.read_threads`, one runtime per worker) on the
 answer served from `fixtures/recorded/` by the replay server. No key, no network, no spend. The server holds each
 answer back for `[profile] latency_ms`, standing in for the provider; with 0 the turn is pure local work.
 Each fixture thread is read `rounds` times, each time in its own session, so there are enough turns to fill
-every worker. Writes one JSON object (counts and seconds only) to stdout.
+every worker. Each worker count runs `repeats` times, interleaved, and the summary gives the range. Writes one JSON object (counts and seconds only) to stdout.
 
     uv run python scripts/turn_profile.py                 # values from config/ops.toml [profile]
     uv run python scripts/turn_profile.py --workers 4 8 --rounds 2 --latency-ms 0
@@ -17,6 +17,8 @@ import itertools
 import json
 import os
 import platform
+import statistics
+import sys
 import tempfile
 import threading
 import time
@@ -69,7 +71,7 @@ def _unique_sessions() -> Any:
 def profile(workers: int, rounds: int, latency_ms: float) -> dict[str, Any]:
     snapshot = json.loads((ROOT / config.load("policy")["sweep"]["fixture"]).read_text(encoding="utf-8"))
     now = datetime.fromisoformat(snapshot["fixture"]["now"].replace("Z", "+00:00"))
-    numbers, _ = coverage.split(snapshot, config.load("policy"), [t["number"] for t in snapshot["threads"]])
+    numbers, _ = coverage.split(snapshot, config.load("policy"), [t["number"] for t in snapshot["threads"]], now)
     cfg = dict(config.load("replay"))
     models = {**config.load("models"), "max_concurrency": workers}
     server = SlowReplay(replay.Store(ROOT / cfg["dir"]), cfg, latency_ms / 1000)
@@ -102,6 +104,7 @@ def profile(workers: int, rounds: int, latency_ms: float) -> dict[str, Any]:
         "replay_misses": len(server.tally.misses), "wall_s": round(wall, 1),
         "model_requests_in_flight": {"max": server.max_in_flight, "mean": round(server.busy_s / wall, 2)},
         "turns_per_min": round(len(turns) / wall * 60, 2),
+        "readings_per_min": round(sum(1 for o in turns if o.checked is not None) / wall * 60, 2),
         "turn_s_median": durations[len(durations) // 2] if durations else None,
         "turn_s_max": durations[-1] if durations else None,
         "per_turn": {"model_wait_s": round(server.busy_s / n, 2), "cpu_s": round(cpu / n, 2),
@@ -109,19 +112,36 @@ def profile(workers: int, rounds: int, latency_ms: float) -> dict[str, Any]:
     }
 
 
+def summary(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Per worker count: lowest, median and highest readings per minute, and failed turns of each run."""
+    out = []
+    for workers in dict.fromkeys(r["workers"] for r in runs):
+        mine = [r for r in runs if r["workers"] == workers]
+        rates = [r["readings_per_min"] for r in mine]
+        out.append({"workers": workers, "runs": len(mine), "readings_per_min": {
+            "min": min(rates), "median": round(statistics.median(rates), 2), "max": max(rates)},
+            "failed_turns": [r["turns"] - r["ok"] for r in mine], "turns_per_run": [r["turns"] for r in mine]})
+    return out
+
+
 def main() -> int:
     cfg = config.load("ops")["profile"]
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--workers", type=int, nargs="+", default=cfg["workers"])
     parser.add_argument("--rounds", type=int, default=cfg["rounds"])
+    parser.add_argument("--repeats", type=int, default=cfg["repeats"])
     parser.add_argument("--latency-ms", type=float, default=cfg["latency_ms"])
     args = parser.parse_args()
-    runs = [profile(w, args.rounds, args.latency_ms) for w in args.workers]
+    runs = []
+    for workers in [w for _ in range(args.repeats) for w in args.workers]:
+        load = round(os.getloadavg()[0], 2)
+        runs.append({**profile(workers, args.rounds, args.latency_ms), "load_1m_before": load})
+        print(json.dumps(runs[-1]), file=sys.stderr, flush=True)
     print(json.dumps({
         "measured_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"),
         "followthrough": version("followthrough"), "openminion": version("openminion"),
-        "python": platform.python_version(), "cpus": len(os.sched_getaffinity(0)), "load_1m_before": round(os.getloadavg()[0], 2),
-        "latency_ms": args.latency_ms, "rounds": args.rounds, "runs": runs}, indent=1))
+        "python": platform.python_version(), "cpus": len(os.sched_getaffinity(0)),
+        "latency_ms": args.latency_ms, "rounds": args.rounds, "summary": summary(runs), "runs": runs}, indent=1))
     return 0
 
 

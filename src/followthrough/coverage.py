@@ -3,6 +3,8 @@
 - Threads the rules can decide without a reading are not sent to the model, when `[sweep] skip_model` names
   their kind: "release" (status:awaiting-release with a merged pull request in the latest release) and
   "label" (exactly one status label mapped in `[labels.waiting_on]`, with `label_first` on, ADR 0019).
+  The label does not show a date the two sides agreed on, so a labelled thread whose label-only action is in
+  `[sweep] read_before` goes to the model after all: a follow-up must not come before a promised date.
   A reading already in the cache is still used for them: it costs nothing and carries the quoted dates.
 - The rest go to the model in `[sweep] read_order`: "least_recently_updated" (oldest `updated_at` first,
   because a thread nobody touched is the one whose waiting window runs out) or "snapshot".
@@ -12,6 +14,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
+from datetime import datetime
 from typing import Any
 
 from followthrough import labels, rules
@@ -25,17 +28,22 @@ COVERED = PARTS[:4]
 
 
 def without_model(thread: Mapping[str, Any], policy: Mapping[str, Any],
-                  release: Mapping[str, Any] | None) -> str | None:
+                  release: Mapping[str, Any] | None, now: datetime) -> str | None:
     """RELEASE or LABEL when the rules decide this thread without a reading and `skip_model` allows it."""
     skip = list(policy["sweep"]["skip_model"])
     unknown = [name for name in skip if name not in NO_MODEL]
     if unknown:
         raise ValueError(f"[sweep] skip_model: unknown {unknown}; known {list(NO_MODEL)}")
+    read_before = list(policy["sweep"]["read_before"])
+    if not set(read_before) <= set(rules.ACTIONS):
+        raise ValueError(f"[sweep] read_before: unknown action in {read_before}; known {list(rules.ACTIONS)}")
     if RELEASE in skip and rules.ready_to_verify(thread, release, policy) is not None:
         return RELEASE
-    if LABEL in skip and labels.waiting_on(thread, policy) is not None:
-        return LABEL
-    return None
+    who = labels.waiting_on(thread, policy)
+    if LABEL not in skip or who is None:
+        return None
+    by_label = labels.decide_by_label(thread, who, None, now, policy, release)
+    return None if by_label.action in read_before else LABEL
 
 
 def read_order(threads: Iterable[Mapping[str, Any]], numbers: Iterable[int], order: str) -> list[int]:
@@ -50,14 +58,14 @@ def read_order(threads: Iterable[Mapping[str, Any]], numbers: Iterable[int], ord
 
 
 def split(snapshot: Mapping[str, Any], policy: Mapping[str, Any],
-          numbers: Iterable[int]) -> tuple[list[int], list[ReadOutcome]]:
+          numbers: Iterable[int], now: datetime) -> tuple[list[int], list[ReadOutcome]]:
     """(numbers for the model in read order, outcomes of the threads decided without it)."""
     release = snapshot.get("latest_release")
     threads = {t["number"]: t for t in snapshot["threads"]}
     to_read: list[int] = []
     skipped: list[ReadOutcome] = []
     for number in numbers:
-        source = without_model(threads[number], policy, release)
+        source = without_model(threads[number], policy, release, now)
         if source is None:
             to_read.append(number)
         else:

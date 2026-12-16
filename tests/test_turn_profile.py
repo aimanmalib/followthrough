@@ -25,3 +25,12 @@ def test_two_rounds_on_two_workers_replay_every_answer(monkeypatch):
     assert run["replay_misses"] == 0 and run["turns"] == run["ok"] == 10  # 5 fixture threads go to the model
     assert run["model_requests_in_flight"]["max"] <= 2
     assert run["per_turn"]["llm_calls"] > 0 and run["per_turn"]["cpu_s"] > 0
+
+
+def test_summary_gives_the_range_over_repeated_runs():
+    runs = [{"workers": w, "readings_per_min": r, "turns": 20, "ok": ok}
+            for w, r, ok in [(4, 2.6, 20), (8, 3.5, 17), (4, 2.4, 19), (8, 2.7, 14), (4, 2.5, 20), (8, 3.0, 16)]]
+    four, eight = _script().summary(runs)
+    assert four == {"workers": 4, "runs": 3, "readings_per_min": {"min": 2.4, "median": 2.5, "max": 2.6},
+                    "failed_turns": [0, 1, 0], "turns_per_run": [20, 20, 20]}
+    assert eight["readings_per_min"] == {"min": 2.7, "median": 3.0, "max": 3.5}

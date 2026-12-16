@@ -49,6 +49,7 @@ private_dir = "dalaman/h2"     # per-issue list (numbers + our one-line verdict)
 
 [profile]
 # scripts/turn_profile.py (ADR 0021): reader turns on the replayed fixture, no key and no spend.
-workers = [4, 6, 8]          # worker counts compared, one run each
+workers = [4, 6, 8]          # worker counts compared
+repeats = 3                  # runs per worker count, interleaved (4 6 8 4 6 8 ...), because one run is mostly noise
 rounds = 4                   # every fixture thread the model would read is read this many times per run
 latency_ms = 4500            # held back before every recorded answer: a live reader turn alone took 27 s for about 6 model calls (TEST-RESULTS, Live sweep)

@@ -11,7 +11,8 @@ All notable changes to this project are documented here. The format follows
   `tool post_comment <JSON>`, so the posted text comes from the approved draft and never from the model.
 - The key-free demo was recorded again on 0.1.27.
 - A sweep no longer sends the model the threads the rules already decide: a fix in the latest release, or one
-  mapped status label (`[sweep] skip_model`). The rest go oldest first (`[sweep] read_order`). ADR 0021.
+  mapped status label (`[sweep] skip_model`). A labelled thread that would get a follow-up is still read first, so a
+  date the contributor promised is kept (`[sweep] read_before`). The rest go oldest first (`[sweep] read_order`). ADR 0021.
 
 ### Added
 

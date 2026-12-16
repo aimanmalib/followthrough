@@ -3,15 +3,21 @@ first, and metrics.json names every part of the coverage share."""
 
 import copy
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
 
 from followthrough import agents, config, coverage, measure, sweep
 from followthrough.agents import ReadOutcome, ReadReport
-from followthrough.rules import FIX_RELEASED, FOLLOW_UP_DUE, NO_ACTION, READY_TO_VERIFY, Decision
-from followthrough.state import Checked, ThreadState
+from followthrough.rules import (
+    FIX_RELEASED,
+    FOLLOW_UP_DUE,
+    NO_ACTION,
+    READY_TO_VERIFY,
+    Decision,
+)
+from followthrough.state import Checked, ThreadState, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = {"enabled": True, "cache_dir": "state/readings"}
@@ -53,10 +59,10 @@ def _labelled(snap, number, label):
 
 
 def test_threads_the_rules_decide_alone_never_reach_the_model(tmp_path, snap, good, monkeypatch):
-    """#105 has its fix in the latest release; #101 carries one mapped status label."""
+    """#105 has its fix in the latest release; #101 carries one mapped status label that asks for no follow-up."""
     calls: list[list[int]] = []
     _fake_reader(monkeypatch, good, calls)
-    snap = _labelled(snap, 101, "status:awaiting-contributor")
+    snap = _labelled(snap, 101, "status:maintainer-investigation")
     report = sweep.read_with_model(snap, NOW, tmp_path, CACHE, policy=_policy(skip_model=["release", "label"]))
     assert 105 not in calls[0] and 101 not in calls[0]
     sources = {o.number: o.source for o in report.outcomes}
@@ -73,6 +79,63 @@ def test_the_oldest_unchanged_threads_go_to_the_model_first(tmp_path, snap, good
     assert calls == [[102, 101, 104, 103, 106]]
     report = sweep.read_with_model(snap, NOW, tmp_path / "b", CACHE, policy=_policy(skip_model=["release"]))
     assert [o.number for o in report.outcomes] == [t["number"] for t in snap["threads"]]  # digest keeps snapshot order
+
+
+def _promised_eta():
+    """Asked on 1 November, the contributor promises 25 November, the maintainer says thanks on 3 November."""
+    def author(login, maintainer):
+        return {"login": login, "association": "MEMBER" if maintainer else "NONE", "maintainer": maintainer}
+
+    def post(i, day, text, maintainer):
+        return {"id": i, "created_at": f"2026-11-{day:02}T09:00:00Z", "body": text,
+                "author": author("maintainer-ana" if maintainer else "contributor-kai", maintainer)}
+
+    thread = {
+        "number": 900, "title": "Add an export option", "is_pr": False, "body": "Please add an export option.",
+        "author": author("contributor-kai", False), "created_at": "2026-10-20T09:00:00Z",
+        "updated_at": "2026-11-03T09:00:00Z", "labels": ["status:awaiting-contributor"], "linked_prs": [],
+        "comments": [post(1, 1, "Could you send a pull request?", True),
+                     post(2, 2, "Yes, I will have it ready by 2026-11-25.", False), post(3, 3, "Thanks", True)]}
+    state = ThreadState(number=900, kind="enhancement", waiting_on="contributor", open_request_by="maintainer",
+                        open_request_at=datetime(2026, 11, 1, 9, tzinfo=UTC),
+                        open_request_quote="Could you send a pull request?", agreed_eta=date(2026, 11, 25),
+                        agreed_eta_quote="I will have it ready by 2026-11-25", confidence=0.9)
+    return {"repo": "o/r", "latest_release": None, "threads": [thread]}, verify(state, thread)
+
+
+@pytest.mark.parametrize("day, action", [(12, NO_ACTION), (20, NO_ACTION), (26, FOLLOW_UP_DUE)])
+def test_a_labelled_thread_is_read_before_a_follow_up_so_a_promised_date_is_kept(tmp_path, monkeypatch, day, action):
+    """The label alone says follow up from 10 November, 15 days before the date the contributor promised."""
+    snap, checked = _promised_eta()
+    assert not checked.rejected
+    now, policy = datetime(2026, 11, day, 9, tzinfo=UTC), _policy()
+    unread = ReadReport(outcomes=[ReadOutcome(900, source=coverage.LABEL)], session_id="s")
+    [(_, label_only)] = sweep.decide_all(snap, unread, now, policy)
+    assert label_only.action == FOLLOW_UP_DUE  # what a sweep without the reading would say
+    calls: list[list[int]] = []
+    _fake_reader(monkeypatch, {900: ReadOutcome(900, checked=checked, source="output_type")}, calls)
+    report = sweep.read_with_model(snap, now, tmp_path, CACHE, policy=policy)
+    [(_, decision)] = sweep.decide_all(snap, report, now, policy)
+    assert calls == [[900]] and decision.action == action and decision.source == coverage.LABEL
+
+
+def test_a_labelled_thread_inside_its_window_is_not_read(tmp_path, monkeypatch):
+    snap, _ = _promised_eta()
+    calls: list[list[int]] = []
+    _fake_reader(monkeypatch, {}, calls)
+    report = sweep.read_with_model(snap, datetime(2026, 11, 5, 9, tzinfo=UTC), tmp_path, CACHE, policy=_policy())
+    assert calls == [] and [o.source for o in report.outcomes] == [coverage.LABEL]
+
+
+def test_without_a_usable_reading_the_label_still_decides(tmp_path, monkeypatch):
+    """Known limit (ADR 0021): the reader failed, so the follow-up rests on the label and may precede a promise."""
+    snap, _ = _promised_eta()
+    _fake_reader(monkeypatch, {900: ReadOutcome(900, error="provider_error")}, [])
+    now = datetime(2026, 11, 12, 9, tzinfo=UTC)
+    report = sweep.read_with_model(snap, now, tmp_path, CACHE, policy=_policy())
+    rows = sweep.decide_all(snap, report, now, _policy())
+    assert rows[0][1].action == FOLLOW_UP_DUE and rows[0][1].source == coverage.LABEL
+    assert coverage.coverage(rows)["parts"]["decided_by_label"] == 1
 
 
 def test_empty_skip_list_and_snapshot_order_restore_the_old_sweep(tmp_path, snap, good, monkeypatch):
@@ -94,7 +157,9 @@ def test_unknown_names_fail_loudly(snap):
     with pytest.raises(ValueError):
         coverage.read_order(snap["threads"], [101], "newest")
     with pytest.raises(ValueError):
-        coverage.split(snap, _policy(skip_model=["model"]), [101])
+        coverage.split(snap, _policy(skip_model=["model"]), [101], NOW)
+    with pytest.raises(ValueError):
+        coverage.split(snap, _policy(read_before=["FOLLOW_UP"]), [101], NOW)
 
 
 def test_an_unread_unlabelled_thread_with_a_released_fix_is_still_ready_to_verify(snap):

@@ -31,6 +31,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
         "sweep.fixture_states",
         "sweep.output_dir",
         "sweep.skip_model",
+        "sweep.read_before",
         "sweep.read_order",
         "digest.list_actions",
         "ledger.path",

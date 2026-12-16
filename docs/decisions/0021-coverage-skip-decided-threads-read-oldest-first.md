@@ -31,10 +31,12 @@ left out the threads nobody had touched for longest, which are the ones whose se
   `config/policy.toml`. "release" = the ready-to-verify rule holds; "label" = exactly one mapped status label with
   `label_first` on. Such a thread is not sent to the model; its outcome is marked `release` or `label`. A cached
   reading is still used for it when there is one (it costs nothing and carries the quoted dates).
+  Exception: `[sweep] read_before = ["FOLLOW_UP_DUE"]`. A labelled thread for which the label alone would give a
+  follow-up goes to the model after all, because only a reading finds a date the contributor promised.
   `decide_all` now also applies the ready-to-verify rule to a thread that was not read and has no label.
 - **(b) Oldest first.** `[sweep] read_order = "least_recently_updated"`: the threads that go to the model are
   sorted by `updated_at`, oldest first. The digest keeps snapshot order.
-- **(c) Workers.** `max_concurrency` stays 4, measured against 6 and 8 (below). The profile settings are in
+- **(c) Workers.** `max_concurrency` stays 4, measured against 6 and 8 (below): no timeouts with 4. The profile settings are in
   `[profile]` of `config/ops.toml`.
 - **(d) Coverage share.** `metrics.json` gets `coverage`: open threads, covered, share, and every part by name:
   new readings, cached readings, decided by label, decided by release (covered), guard rejected, read failed,
@@ -51,19 +53,33 @@ left out the threads nobody had touched for longest, which are the ones whose se
 Measured on 2026-12-16 (openminion 0.1.27, 4.5 s per replayed answer, 20 turns per run):
 
 - One turn alone: 41.1 s, of which 37.8 s waiting for the model, 1.4 s of CPU, 8.4 model calls and 2.8 tool calls.
-- Readings per minute with 4, 6 and 8 workers: 2.64, 2.46 and 2.71. Failed turns (240 s timeout): 0, 3 and 6.
-- On average only 1.7 to 2.3 model requests were in flight whatever the worker count, so more workers add timeouts,
-  not readings. `max_concurrency` stays 4. Coverage comes from (a), (b) and the cache, not from more workers.
+- One run per setting first: 2.64, 2.46 and 2.71 readings per minute with 4, 6 and 8 workers. Then three interleaved
+  runs per setting: medians 2.85, 2.68 and 3.15, ranges 2.62 to 2.86, 2.47 to 2.84 and 2.68 to 3.45. The ranges
+  overlap; three runs do not show whether 8 workers read more than 4.
+- Failed turns (240 s timeout) over the three runs: 0 of 60 with 4 workers, 8 of 60 with 6, 12 of 60 with 8. A failed
+  live turn is booked at the USD 0.02 reserve and leaves the thread unread.
+- `max_concurrency` stays 4 because it had no timeouts, not because more workers are shown to add nothing. Coverage
+  comes mainly from (a), (b) and the cache.
 
 ## Consequences
 
-- At most 132 of the 403 threads in the 2026-12-16 snapshot still need a model turn (403 minus the 271 with one
-  mapped label), fewer as the cache fills. This is a count from the snapshot, not a measured sweep; the next daily
+- At most 159 of the 403 threads in the 2026-12-16 snapshot still need a model turn: 132 without one mapped label
+  and 27 labelled threads that would otherwise get a follow-up. Fewer as the cache fills. This is a count from the snapshot, not a measured sweep; the next daily
   sweep measures it.
 - A thread decided by its label alone has no quoted follow-up, so it can be `FOLLOW_UP_DUE` but never
   `TAKEOVER_ALLOWED`; its dates come from post times in the snapshot (the newest post from the side that asked).
-  A label-only follow-up is therefore later, never earlier, than one from a reading. When the thread already has a
-  cached reading, that reading is used as before.
+  When the thread already has a cached reading, that reading is used as before.
+- **A label alone can be wrong in both directions about a promised date.** Example: a maintainer asks on 1 November,
+  the contributor promises 25 November, the maintainer says thanks on 3 November. The label alone gives a follow-up
+  from 10 November; the reading gives none until the promised date has passed. `read_before` sends such a thread to
+  the model (`tests/test_coverage.py`). Two limits remain:
+  - Too early: when that reading fails, is rejected by the guard, or is not reached before the sweep stops, the
+    label still decides (ADR 0019) and the follow-up may come before a promised date. The digest line says that the
+    label decided, and nothing is posted without a person's approval.
+  - Too late: when no maintainer wrote after the contributor's last post, the label alone gives no action and the
+    thread is not read, so a promised date that passes is not noticed. 39 threads labelled as waiting on the
+    contributor were in this state in that snapshot; how many hold a promise is not known. `skip_model = ["release"]`
+    reads them all, at the cost of more model turns.
 - When a sweep stops early, the newest threads wait for the next run instead of the oldest.
 
 ## Rollback

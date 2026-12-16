@@ -57,7 +57,7 @@ def read_with_model(snapshot: Mapping[str, Any], now: datetime, root: Path,
     policy = policy or config.load("policy")
     cache = ReadingCache(root, snapshot["repo"], cache_cfg or policy["readings"])
     changed, reused = cache.split(snapshot["threads"])
-    to_read, skipped = coverage.split(snapshot, policy, changed)
+    to_read, skipped = coverage.split(snapshot, policy, changed, now)
     reused = [*reused, *skipped]
     sid = agents.session_id(snapshot["repo"], now)
     report = ReadReport(outcomes=[], session_id=sid)

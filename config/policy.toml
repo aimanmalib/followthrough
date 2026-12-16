@@ -39,6 +39,9 @@ output_dir = "out"                              # digest files go to <output_dir
 # with a merged pull request in the latest release; "label" = one status label mapped in [labels.waiting_on]
 # (needs label_first). A cached reading is still used for them. [] = every changed thread goes to the model.
 skip_model = ["release", "label"]
+# Except: a labelled thread goes to the model when the label alone would give one of these actions. Only a reading
+# finds a date the contributor promised, and a follow-up before that date would be wrong.
+read_before = ["FOLLOW_UP_DUE"]
 # Order of the threads sent to the model: "least_recently_updated" (oldest updated_at first, where a waiting
 # window runs out) or "snapshot". When the time or money limit stops a sweep, the newest threads wait a day.
 read_order = "least_recently_updated"
