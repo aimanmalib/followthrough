@@ -13,7 +13,7 @@ Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan Git
 ## Juri dalam 2 minit
 
 - Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian.
-- Tiga dapatan OpenMinion SDK, dua daripadanya pepijat, setiap satu dengan skrip penghasilan semula tanpa kunci: [`repro/`](repro/README.md).
+- Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci: [kedudukan setiap satu](#huluan).
 - Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam
   [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -106,6 +106,18 @@ rangkaian. Draf ditulis oleh subagen pendraf. `post_comment` ditanda `@tool(dang
 dan dijalankan dengan `approval_callback`. Rajah alir penuh ada dalam [README Inggeris](README.md#how-follow-through-uses-the-openminion-sdk);
 apa yang berfungsi dan apa yang patah ada dalam [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md).
 
+## Huluan
+
+Dapatan semasa membina atas OpenMinion, dan kedudukan setiap satu. Disemak dengan carian GitHub pada 16 Disember 2026:
+pengarang projek ini mempunyai 0 isu dan 0 pull request dalam `openminion/openminion`.
+
+| Dapatan | Penghasilan semula | Isu | Pull request pembaikan | Status |
+| --- | --- | --- | --- | --- |
+| Pepijat: parameter `@tool` bertaip `datetime` menamatkan giliran sebelum pengendali berjalan | [`tool-datetime-argument`](repro/tool-datetime-argument/README.md) | belum difailkan | belum dibuka | masih ada dalam 0.1.27; laporan dan tampalan disediakan |
+| Pepijat: `cron run` melaporkan ok tanpa daemon, dan larian tidak pernah bermula | [`cron-run-ok-without-daemon`](repro/cron-run-ok-without-daemon/README.md) | belum difailkan | belum dibuka | masih ada dalam 0.1.27; laporan dan tampalan disediakan |
+| Soalan prestasi: ejen dengan alat berhias atas satu runtime bergilir satu demi satu | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | belum difailkan (berkaitan: [#371](https://github.com/openminion/openminion/issues/371), ditutup) | tidak dirancang | masih ada dalam 0.1.27; soalan disediakan |
+| Soalan prestasi: giliran pertama serentak atas fail SQLite baharu berlumba pada migrasi | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | belum difailkan | tidak dirancang | masih ada dalam 0.1.27; soalan disediakan |
+
 ## Ujian dan hasil yang diukur
 
 Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
@@ -123,11 +135,25 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 - Tiada sapuan hidup yang membaca semua benang terbuka OpenMinion dalam 20 minit pada hos binaan; larian terakhir membaca 32 daripada 134.
 - Persetujuan dengan label status ialah 0.171, 0.204 dan 0.195 (tiga larian ujian), jauh di bawah sasaran 0.80.
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
-- Tiga dapatan OpenMinion masih draf; tiada isu atau pull request pembaikan di huluan lagi.
+- Empat dapatan OpenMinion masih draf; tiada isu atau pull request pembaikan di huluan lagi ([Huluan](#huluan)).
 - Video demo belum diterbitkan.
 - Rangkaian inferens Cortensor tidak dipakai; ejen memanggil model Anthropic melalui penyedia terbina OpenMinion.
-- OpenMinion dipin pada 0.1.27. Tiga dapatan dan demo diukur semula pada 0.1.27; sapuan hidup dan larian persetujuan
+- OpenMinion dipin pada 0.1.27. Empat dapatan dan demo diukur semula pada 0.1.27; sapuan hidup dan larian persetujuan
   label bulan November memakai 0.1.23.
+
+## Kebergantungan luar (External dependencies)
+
+| Kebergantungan | Kegunaan | Terma |
+| --- | --- | --- |
+| [OpenMinion SDK](https://github.com/openminion/openminion) 0.1.27 | ejen, subagen, alat, kelulusan, penjadualan | Apache-2.0 |
+| Anthropic API, melalui penyedia `anthropic` terbina OpenMinion | membaca benang dan menulis draf dalam sapuan hidup | perkhidmatan berbayar, kunci anda sendiri; demo dan ujian tidak memanggilnya |
+| GitHub REST API | membaca isu dan pull request, `GET` sahaja; satu `POST` bagi setiap komen yang diluluskan manusia, ke repositori dalam senarai benar | token anda sendiri |
+| Docker, dengan imej `python:3.12-slim` dan `ghcr.io/astral-sh/uv` | `demo/run.sh` sahaja | tidak diperlukan untuk sapuan hidup |
+| 43 pakej Python, termasuk OpenMinion | dikunci dalam `uv.lock` | setiap pakej dan lesennya: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) |
+| Fon Figtree dan Geist Mono | halaman demo, dihidangkan dari repositori ini | [SIL OFL 1.1](docs/site/fonts/OFL.txt) |
+
+Repositori sampel dalam `fixtures/` ialah data sintetik. `config/models.toml` turut menamakan dua penyedia sandaran; kod
+tidak pernah beralih kepadanya, dan tiada keputusan di sini memakainya.
 
 ## Lesen
 

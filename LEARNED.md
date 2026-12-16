@@ -2,7 +2,7 @@
 
 Feedback on OpenMinion from building Follow-Through on 0.1.23 and moving it to 0.1.27. Each point names its evidence in this
 repository; measured numbers are in `docs/TEST-RESULTS.md`, the building blocks and their gaps in
-`BUILDING_BLOCKS.md`, scripts in `repro/`.
+`BUILDING_BLOCKS.md`, scripts in `repro/`. Issue and fix status of each finding: [README, Upstream](README.md#upstream).
 
 ## What worked well
 

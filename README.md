@@ -13,7 +13,7 @@ Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests
 ## Judges in 2 minutes
 
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline.
-- Three OpenMinion SDK findings, two of them bugs, each with a key-free reproduction script: [`repro/`](repro/README.md).
+- Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in
   [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -159,6 +159,18 @@ flowchart LR
 What worked, what broke and the evidence for each block: [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md).
 Feedback for the OpenMinion team: [`LEARNED.md`](LEARNED.md).
 
+## Upstream
+
+What building on OpenMinion turned up, and where each finding stands. Checked with GitHub search on 16 December 2026:
+this project's author has 0 issues and 0 pull requests in `openminion/openminion`.
+
+| Finding | Reproduction | Issue | Fix pull request | Status |
+| --- | --- | --- | --- | --- |
+| Bug: a `@tool` parameter typed `datetime` ends the turn before the handler runs | [`tool-datetime-argument`](repro/tool-datetime-argument/README.md) | not filed yet | not opened yet | still present in 0.1.27; report and patch prepared |
+| Bug: `cron run` reports ok without a daemon, and the run never starts | [`cron-run-ok-without-daemon`](repro/cron-run-ok-without-daemon/README.md) | not filed yet | not opened yet | still present in 0.1.27; report and patch prepared |
+| Performance question: agents with decorated tools on one runtime take turns one at a time | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | not filed yet (related: [#371](https://github.com/openminion/openminion/issues/371), closed) | none planned | still present in 0.1.27; question prepared |
+| Performance question: concurrent first turns on a new SQLite file race on migrations | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | not filed yet | none planned | still present in 0.1.27; question prepared |
+
 ## The problem, in the numbers
 
 Counted with read-only GitHub searches on 18 November 2026 (details in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md),
@@ -182,7 +194,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 | One working example | [`demo/run.sh`](demo/run.sh) (no key) and `followthrough sweep --live` |
 | Building Blocks Tested note | [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md), 14 blocks |
 | What We Learned note | [`LEARNED.md`](LEARNED.md) |
-| Bugs with reproduction steps, expected and actual results, safe evidence | [`repro/`](repro/README.md), 3 key-free scripts that talk only to 127.0.0.1 |
+| Bugs with reproduction steps, expected and actual results, safe evidence | [`repro/`](repro/README.md), 4 key-free scripts that talk only to 127.0.0.1 |
 | 1 to 5 minute demo video | not published yet (see [Limits](#limits-and-honest-notes)) |
 
 ## Tests and measured results
@@ -223,13 +235,13 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
   labelled `status:maintainer-investigation` whose newest open request is a maintainer's question to the reporter.
 - **The quote check rejects about half of fresh live readings.** That is the guard doing its job, but it means many
   threads end up unclear.
-- **The three OpenMinion findings are drafted, not filed.** No upstream issue or fix pull request exists yet.
+- **The four OpenMinion findings are drafted, not filed.** No upstream issue or fix pull request exists yet ([Upstream](#upstream)).
 - **The demo video is not published yet**, and this repository is private until the entry is ready.
 - **Cortensor's own inference network is not used.** The agent calls Anthropic models through OpenMinion's built-in
   provider; the optional Cortensor Portal path needs access this project does not have.
 - **The sandbox demo uses one account** for every seeded post, and the rules' clock is moved with `--now` instead of
   waiting 8 days.
-- **OpenMinion is pinned to 0.1.27.** The SDK releases every few days. The three findings and the demo were measured
+- **OpenMinion is pinned to 0.1.27.** The SDK releases every few days. The four findings and the demo were measured
   again on 0.1.27; the November live sweeps and label-agreement runs used 0.1.23.
 
 ## How the model is used
@@ -237,6 +249,20 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
 At run time the agent sends thread text to an Anthropic model through OpenMinion to read who is waiting on whom, and
 again to write a draft. The model's answer is never trusted on its own: dates must be backed by quotes that exist in the
 thread, the actions come from rules, and a person approves every comment.
+
+## External dependencies
+
+| Dependency | Used for | Terms |
+| --- | --- | --- |
+| [OpenMinion SDK](https://github.com/openminion/openminion) 0.1.27 | agents, subagents, tools, approval, scheduling | Apache-2.0 |
+| Anthropic API, through OpenMinion's built-in `anthropic` provider | reading threads and writing drafts in a live sweep | paid service, your own key; the demo and the tests do not call it |
+| GitHub REST API | reading issues and pull requests, `GET` only; one `POST` per comment a person approved, to an allow-listed repository | your own token |
+| Docker, with the `python:3.12-slim` and `ghcr.io/astral-sh/uv` images | `demo/run.sh` only | not needed for a live sweep |
+| 43 Python packages, OpenMinion included | locked in `uv.lock` | each package and its licence: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) |
+| Figtree and Geist Mono fonts | the demo page, served from this repository | [SIL OFL 1.1](docs/site/fonts/OFL.txt) |
+
+The sample repository in `fixtures/` is synthetic. `config/models.toml` also names two fallback providers; the code never
+switches to them, and no result here used them.
 
 ## Documentation
 
@@ -247,6 +273,7 @@ thread, the actions come from rules, and a person approves every comment.
 | [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md) | OpenMinion blocks used: where, what worked, what broke, evidence |
 | [`LEARNED.md`](LEARNED.md) | feedback for the OpenMinion team |
 | [`repro/`](repro/README.md) | key-free reproduction scripts for the findings |
+| [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) | the locked Python packages and their licences |
 | [`STATUS.md`](STATUS.md) | what is done and what is not |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | set-up, tests and rules for changes |
 | [`demo/README.md`](demo/README.md) | demo guide: sweep, digest, draft, approval |

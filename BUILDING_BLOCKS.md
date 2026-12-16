@@ -4,7 +4,8 @@ Which OpenMinion building blocks Follow-Through uses, what worked, what did not,
 First measured on 0.1.23. Measured again on the pinned version (openminion 0.1.27) on 2026-12-16: memory, scheduler,
 diagnostics, freshness classifier, closure judge, parallel subagents, typed arguments, provider `base_url`, and
 the approval callback. The other rows are from 0.1.23. Findings with a script are in `repro/` (key-free, local only);
-upstream issue numbers are given with their state on the day of the check.
+upstream issue numbers are given with their state on the day of the check. Issue and fix status of our own findings:
+[README, Upstream](README.md#upstream).
 
 | Block | Where | Works | Gap | Evidence | Upstream |
 |---|---|---|---|---|---|
