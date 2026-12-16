@@ -447,23 +447,32 @@ no model key, only 127.0.0.1 reached). Exit code 0 means the finding is still th
 
 ## Demo video
 
-Cut on 2026-11-18 (closing card and closing line shortened on 2026-12-09) from the real captures (digest page, fixture sweep in a terminal, sandbox issue before
-and after the approved comment) and title cards; every number on screen and in the narration is taken
-from the sections above. Measured on the final file with `ffprobe` and `ffmpeg ebur128`:
+Second cut, 2026-12-16, made from the terminal recordings listed in "Recorded runs for the demo video". The script is
+`video/skrip.json` and the build record, with the SHA-256 of the file, is `video/JANA.json`. Measured on the final file
+with `ffprobe` and `ffmpeg ebur128`:
 
 | Check | Result |
 |---|---|
-| Duration (format / video / audio) | 115.3 s / 115.3 s / 115.3 s |
+| Duration (video / audio) | 156.3 s / 156.3 s |
 | Picture | 1920x1080, 30 fps, H.264 |
 | Integrated loudness | -16.5 LUFS |
-| True peak | -2.5 dBTP |
-| First 15 s | 0.0 s black, 0.0 s frozen; product UI on screen from 13.2 s |
-| Captions | burned in (English), plus a sidecar `.srt` with 51 cues |
+| True peak | -2.8 dBTP |
+| Model-backed run on screen | from 20 s: the live sweep of `openminion/openminion`, with its own clock and counters |
+| Captions | burned in below the picture area (English), plus a sidecar `.srt` with 66 cues |
+| Transcript against the script | 381 words each, match ratio 0.974 |
 | Music | none |
 
-Transcription of the re-cut not run. The closing line now ends after "OpenMinion SDK."; the measured
-audio after it, to the end of the file, peaks at -91 dB (silence).
-The video is not published yet.
+How the recordings are shown:
+
+- The terminal text and its order come from the recordings. Waiting time is shortened, and the current speed ("54x
+  speed", "real speed") is printed on the terminal at every moment.
+- Panels marked "excerpt" leave out some printed lines. The large counters repeat numbers from the same output.
+- The quote scene is a drawing of the saved reading and the sandbox comment, not a screen capture.
+- The screen says when thread text is invented, the clock is moved, a quote is edited by hand, or an answer is typed
+  by the recording script.
+
+The first cut (2026-11-18, shortened 2026-12-09, 115.3 s) is replaced: it showed recorded readings and captures, but no
+model-backed run. The video is not published yet.
 
 ## Release
 

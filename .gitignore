@@ -32,3 +32,8 @@ PASTE-*.md
 # OS / editor
 .DS_Store
 *.log
+
+# demo video: only the script and the build record are tracked
+/video/*
+!/video/JANA.json
+!/video/skrip.json

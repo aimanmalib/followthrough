@@ -1,0 +1,77 @@
+{
+ "_note": "Demo video script. 'sari' is the caption, 'baca' is the same line spelled out for the narration. Every number comes from docs/TEST-RESULTS.md.",
+ "baris": [
+  {
+   "id": "hook",
+   "sari": "The contributing guide says: follow up after seven days without an answer. In 31 days, OpenMinion received 188 issues and 318 pull requests. Nobody can check every thread by hand.",
+   "baca": "The contributing guide says: follow up after seven days without an answer. In thirty-one days, OpenMinion received one hundred eighty-eight issues, and three hundred eighteen pull requests. Nobody can check every thread by hand."
+  },
+  {
+   "id": "reveal",
+   "sari": "Follow-Through is an agent built on the OpenMinion SDK. It makes that check every day, then waits for a person."
+  },
+  {
+   "id": "live",
+   "sari": "This is a real run on OpenMinion's live repository, read-only. The recording is sped up; the clock on screen is the run's own. 405 open threads. 705 requests, every one a GET.",
+   "baca": "This is a real run, on OpenMinion's live repository, read-only. The recording is sped up. The clock on screen is the run's own. Four hundred five open threads. Seven hundred five requests, every one a get."
+  },
+  {
+   "id": "agents",
+   "sari": "Labels and releases settle 232 threads without a model. In the rest, each thread gets its own OpenMinion agent, and every answer is counted as it lands: valid, rejected, or failed.",
+   "baca": "Labels and releases settle two hundred thirty-two threads without a model. In the rest, each thread gets its own OpenMinion agent, and every answer is counted as it lands. Valid, rejected, or failed."
+  },
+  {
+   "id": "digest",
+   "sari": "After 17 minutes it reached its time limit, so the digest says partial. 283 of 405 threads have a decision, for 25 cents of model cost.",
+   "baca": "After seventeen minutes it reached its time limit, so the digest says: partial. Two hundred eighty-three of four hundred five threads have a decision, for twenty-five cents of model cost."
+  },
+  {
+   "id": "quote",
+   "sari": "Take one thread from our sandbox. The model must copy the sentence it relies on, word for word. Code finds that sentence, takes the date from the real comment, and applies the seven-day rule. Follow-up due."
+  },
+  {
+   "id": "edit",
+   "sari": "Now we change one word of that quotation by hand. It is no longer in the thread, so the whole reading is rejected. No action."
+  },
+  {
+   "id": "draft",
+   "sari": "With drafts on, the sweep saves two short comments and posts nothing. Run it again with nothing new: zero drafts."
+  },
+  {
+   "id": "deny",
+   "sari": "Posting needs a person. Deny: one comment before, one comment after, zero write requests."
+  },
+  {
+   "id": "allow",
+   "sari": "Allow once: exactly one comment goes up, the same text that was approved."
+  },
+  {
+   "id": "sdk",
+   "sari": "It all runs on OpenMinion blocks: one subagent per thread, a tool marked dangerous, and an approval callback."
+  },
+  {
+   "id": "bugs",
+   "sari": "Building it exposed two bugs. A tool with a datetime argument is never called, and the run fails. And cron run says OK with no daemon, while the job stays queued. Both scripts are in the repo, and need no key.",
+   "baca": "Building it exposed two bugs. A tool with a date-time argument is never called, and the run fails. And cron run says OK with no daemon, while the job stays queued. Both scripts are in the repo, and need no key."
+  },
+  {
+   "id": "honest",
+   "sari": "What did not work? Agreement with the maintainers' own labels was 0.195. Our target was 0.80. Coverage did improve between two sweeps, from 8% to 70%, mostly because labels now decide first.",
+   "baca": "What did not work? Agreement with the maintainers' own labels was zero point one nine five. Our target was zero point eight. Coverage did improve between two sweeps, from eight percent to seventy, mostly because labels now decide first."
+  },
+  {
+   "id": "replay",
+   "sari": "Judges need no key. One command plays back 86 recorded model answers in Docker, offline.",
+   "baca": "Judges need no key. One command plays back eighty-six recorded model answers in Docker, offline."
+  },
+  {
+   "id": "claim",
+   "sari": "Follow-Through tells you who is waiting, and hands you the words."
+  },
+  {
+   "id": "end",
+   "sari": "Built for the Cortensor Hackathon, number 5. Made with the OpenMinion SDK.",
+   "baca": "Built for the Core-Tensor hackathon, number five. Made with the OpenMinion SDK."
+  }
+ ]
+}

@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
   one counts-only line per finished reader turn (valid, rejected by the quote check, failed, USD, elapsed time), and
   after `--draft` what was saved and what the ledger held back. English or Malay. `progress_every` in `config/policy.toml` sets how often; 0 turns them off.
 
+- Second cut of the demo video (2 min 36 s), made from recorded real runs: the live sweep, the quote check, the approval
+  gate and two repro scripts. Script and build record: `video/skrip.json`, `video/JANA.json`.
+
 ### Changed
 
 - The measured numbers on the landing page now include the 16 December sweep (34 of 403 open threads with a valid

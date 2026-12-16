@@ -29,4 +29,4 @@ Status of **Follow-Through** for Cortensor Hackathon #5. Every number here is fr
 - [ ] Label agreement of at least 0.80 (measured 0.171, 0.204 and 0.195 after the quote check in the three test runs)
 - [ ] Upstream issues for the findings (drafted, not filed)
 - [ ] Fix pull request upstream
-- [ ] Demo video published (recorded, not published yet)
+- [ ] Demo video published (cut on 16 December from recorded real runs, not published yet)
