@@ -52,7 +52,11 @@ and the token counts OpenMinion reports.
 
 ## Offline tests
 
-Public CI, GitHub Actions run 44279632622 (2026-11-18, commit 564e987): `uv run --frozen pytest -q` reported
+Latest: Depot CI on 2026-12-16 (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q` reported
+**387 passed** in 40.15 s, with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
+under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes.
+
+First public run: GitHub Actions run 44279632622 (2026-11-18, commit 564e987, openminion 0.1.23) reported
 **282 passed** in 46.9 s, with no key and no network.
 
 `tests/test_agents.py` runs the same code against a local fake of the Anthropic Messages API
@@ -145,7 +149,7 @@ need a draft.
 Sabotage check: making the ledger forget rows, recording failed drafts, ignoring expiry, or dropping
 labels from the state hash each turns at least one of these tests red (6, 1, 1 and 12 tests).
 
-OpenMinion memory, measured for ADR 0007 (`tests/test_memory_gap.py`, 6 tests pass on 0.1.23):
+OpenMinion memory, measured for ADR 0007 (`tests/test_memory_gap.py`, six tests, all passing on 0.1.23):
 `list` returns records past `expires_at` (also with `valid_at` / `as_of`); `search` by a full key
 also returns another key; a namespace with `/` is rejected; upsert by key keeps one live record.
 

@@ -112,3 +112,34 @@ def test_typed_submit_rescues_a_reply_that_does_not_validate(run):
 def test_no_reply_and_no_submit_is_counted_not_saved(run):
     out, _ = run(lambda n: "Here is the draft you asked for.")
     assert out and all(o.problems == ["invalid_output"] and o.path is None for o in out)
+
+
+def test_drafts_go_under_the_output_folder_given(tmp_path, monkeypatch):
+    """`--out DIR` holds for drafts too: they land in DIR/<date>/<subdir>/, not in the configured output folder."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    by_number = {d.number: d for d in _decisions() if drafter.needs_draft(d, DRAFTS)}
+    fake = FakeAnthropic(lambda n: json.dumps({"number": n, "body": _good_body(by_number[n])}))
+    try:
+        path = agents.write_agents_json(tmp_path, base_url=fake.base_url)
+        chosen = tmp_path / "chosen"
+        out = drafter.draft_all(SNAPSHOT["repo"], _decisions(), config_path=path, spend=Spend(tmp_path, "test-out"),
+                                now=NOW, root=tmp_path, out_root=chosen, timeout_s=60)
+    finally:
+        fake.close()
+    assert out and all(o.path and o.path.parent == chosen / NOW.strftime("%Y-%m-%d") / DRAFTS["subdir"] for o in out)
+    assert not (tmp_path / config.load("policy")["sweep"]["output_dir"]).exists()
+
+
+def test_cli_passes_the_out_folder_to_the_draft_step(tmp_path, monkeypatch, capsys):
+    from followthrough import cli
+
+    monkeypatch.setenv(config.load("models")["key_env"], "test-key-not-real")
+    seen = {}
+
+    def fake_run_drafts(snapshot, rows, now, root, policy, models, out_root=None):
+        seen["out_root"] = out_root
+        return {"ledger": {}, "saved": 0, "not_saved": 0}, []
+
+    monkeypatch.setattr(sweep, "run_drafts", fake_run_drafts)
+    assert cli.main(["sweep", "--fixture", "--draft", "--out", str(tmp_path)]) == cli.EXIT_OK
+    assert seen["out_root"] == tmp_path

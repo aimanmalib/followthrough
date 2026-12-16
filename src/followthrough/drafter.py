@@ -94,8 +94,8 @@ def check(body: str, decision: Decision, drafts: Mapping[str, Any], max_words: i
     return problems
 
 
-def draft_path(root: Path, output_dir: str, subdir: str, now: datetime, number: int) -> Path:
-    return root / output_dir / f"{now.astimezone(UTC):%Y-%m-%d}" / subdir / f"{int(number)}.md"
+def draft_path(out_root: Path, subdir: str, now: datetime, number: int) -> Path:
+    return out_root / f"{now.astimezone(UTC):%Y-%m-%d}" / subdir / f"{int(number)}.md"
 
 
 def write_draft(path: Path, body: str) -> Path:
@@ -107,12 +107,16 @@ def write_draft(path: Path, body: str) -> Path:
 def draft_all(repo: str, decisions: Iterable[Decision | None], *, config_path: Path, spend: Spend,
               now: datetime, root: Path, models: Mapping[str, Any] | None = None,
               prompts: Mapping[str, Any] | None = None, drafts: Mapping[str, Any] | None = None,
-              policy: Mapping[str, Any] | None = None, timeout_s: float | None = None) -> list[DraftOutcome]:
-    """Draft every decision whose action is in `drafts.actions`, one subagent each, in order."""
+              policy: Mapping[str, Any] | None = None, timeout_s: float | None = None,
+              out_root: Path | None = None) -> list[DraftOutcome]:
+    """Draft every decision whose action is in `drafts.actions`, one subagent each, in order.
+
+    Passing drafts go under `out_root` (the sweep's `--out`), else `<root>/<sweep.output_dir>`."""
     models = models or config.load("models")
     prompts = prompts or config.load("prompts")
     drafts = drafts or config.load("drafts")
     policy = policy or config.load("policy")
+    out_root = out_root or root / policy["sweep"]["output_dir"]
     profile = models["profiles"]["drafter"]
     max_words = int(profile["max_words"])
     instructions = prompts["drafter"]["instructions"].format(max_words=max_words)
@@ -148,7 +152,7 @@ def draft_all(repo: str, decisions: Iterable[Decision | None], *, config_path: P
                     outcome.problems.append("invalid_output")
                     continue
                 outcome.source = "submit_draft"
-                _finish(outcome, captured[decision.number], decision, drafts, max_words, root, policy, now)
+                _finish(outcome, captured[decision.number], decision, drafts, max_words, out_root, now)
                 continue
             except (ProviderError, RuntimeError, TimeoutError):
                 outcome.cost = spend.forfeit(held, profile["model"])
@@ -160,16 +164,15 @@ def draft_all(repo: str, decisions: Iterable[Decision | None], *, config_path: P
             if result.output.number != decision.number:
                 outcome.problems.append("wrong_number")
                 continue
-            _finish(outcome, result.output.body, decision, drafts, max_words, root, policy, now)
+            _finish(outcome, result.output.body, decision, drafts, max_words, out_root, now)
     finally:
         runtime.close()
     return out
 
 
 def _finish(outcome: DraftOutcome, body: str, decision: Decision, drafts: Mapping[str, Any], max_words: int,
-            root: Path, policy: Mapping[str, Any], now: datetime) -> None:
+            out_root: Path, now: datetime) -> None:
     """Check one draft and save it when it passes."""
     outcome.problems = check(body, decision, drafts, max_words)
     if not outcome.problems:
-        outcome.path = write_draft(draft_path(root, policy["sweep"]["output_dir"], drafts["subdir"],
-                                              now, decision.number), body)
+        outcome.path = write_draft(draft_path(out_root, drafts["subdir"], now, decision.number), body)

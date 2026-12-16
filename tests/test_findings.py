@@ -13,6 +13,9 @@ REPRO = ROOT / "repro"
 PIN = next(d.split("==")[1] for d in tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
            if d.startswith("openminion=="))
 SECTIONS = ("## Steps", "## Expected", "## Actual", "## Safe evidence")
+# Source files BUILDING_BLOCKS.md cites by line; the test below checks each cited line still holds OpenMinion API use.
+CITED = {"src/followthrough/agents.py", "src/followthrough/drafter.py", "src/followthrough/omhome.py",
+         "src/followthrough/post.py", "src/followthrough/schedule.py"}
 # OpenMinion API use that a BUILDING_BLOCKS "Where" reference must point at.
 API_TOKENS = ("@tool", "subagent(", "output_type", "home.call(", "approval_callback", "ipc_port")
 
@@ -54,15 +57,17 @@ def test_building_blocks_has_eight_blocks_and_line_references_point_at_openminio
     rows = [line for line in (ROOT / "BUILDING_BLOCKS.md").read_text(encoding="utf-8").splitlines()
             if line.startswith("| ") and not line.startswith(("| Block", "|---"))]
     assert len(rows) >= 8
-    checked = 0
+    checked, cited = 0, set()
     for row in rows:
         where = row.split("|")[2]
-        for path, lines in re.findall(r"`(src/followthrough/[a-z_]+\.py)((?::\d+`?(?:, `?)?)+)", where):
+        for path, lines in re.findall(r"`(src/followthrough/[a-z_]+\.py)((?::\d+`?(?:, `(?=:))?)+)", where):
             source = (ROOT / path).read_text(encoding="utf-8").splitlines()
             for number in map(int, re.findall(r"\d+", lines)):
                 assert any(t in source[number - 1] for t in API_TOKENS), (path, number, source[number - 1])
                 checked += 1
+            cited.add(path)
     assert checked >= 10
+    assert cited == CITED
 
 
 def test_documents_name_the_pinned_openminion_version():
@@ -71,3 +76,15 @@ def test_documents_name_the_pinned_openminion_version():
                        ("README.ms.md", f"dipin pada {PIN}."), ("STATUS.md", f"**OpenMinion:** {PIN} (pinned)"),
                        ("BUILDING_BLOCKS.md", f"(openminion {PIN})"), ("repro/README.md", f"`openminion=={PIN}`")):
         assert text in (ROOT / name).read_text(encoding="utf-8"), (name, text)
+
+
+def test_repro_upstream_code_references_are_links_pinned_to_the_sdk_version():
+    """A reader outside this repository can open every upstream line a repro cites, at the version it was seen on."""
+    links = 0
+    for folder in repro_folders():
+        text = (folder / "README.md").read_text(encoding="utf-8")
+        assert not re.search(r"(?<![\w/.:#-])[\w./-]+\.py:\d+", text), folder.name
+        for tag in re.findall(r"https://github\.com/openminion/openminion/blob/([^/]+)/", text):
+            assert tag == f"v{PIN}", (folder.name, tag)
+            links += 1
+    assert links >= 5

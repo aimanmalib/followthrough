@@ -26,8 +26,8 @@ when the function is decorated.
 ```
 
 The coerced argument is written to the session event store before the handler runs, through
-`openminion/modules/session/storage/json_utils.py:6` (`json.dumps(value, sort_keys=True, separators=...)`,
-no `default=`), reached from `modules/session/storage/events.py:165` (`insert_session_event_tx`).
+[`modules/session/storage/json_utils.py` line 6](https://github.com/openminion/openminion/blob/v0.1.27/src/openminion/modules/session/storage/json_utils.py#L6) (`json.dumps(value, sort_keys=True, separators=...)`,
+no `default=`), reached from [`modules/session/storage/events.py` line 165](https://github.com/openminion/openminion/blob/v0.1.27/src/openminion/modules/session/storage/events.py#L165) (`insert_session_event_tx`).
 The `TypeError` ends the turn; the handler is never called. `run_state` is `failed`, so callers can see it.
 
 ## Safe evidence

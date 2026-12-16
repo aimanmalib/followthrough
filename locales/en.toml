@@ -226,8 +226,8 @@ text = "A draft of up to 120 words cites the CONTRIBUTING step and every compute
 sample = "allow_once or deny"
 
 [landing.proof_measured.1]
-lead = "282 tests pass offline."
-text = "In public CI with no key and no network. CI also runs the fixture sweep in both languages and the key-free Docker demo."
+lead = "387 tests pass offline."
+text = "In CI with no key and no network. Public CI also runs the fixture sweep in both languages and the key-free Docker demo."
 
 [landing.proof_measured.2]
 lead = "deny posts nothing."

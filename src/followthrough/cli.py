@@ -133,13 +133,14 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
         report = sw.read_with_model(snapshot, now, ROOT, until=until)
         extra["reading"] = report.counts()
     rows = sw.decide_all(snapshot, report, now, policy)
+    out_root = _path(args.out or policy["sweep"]["output_dir"])
     drafted: list[object] = []
     if args.draft:
-        extra["drafts"], drafted = sw.run_drafts(snapshot, rows, now, ROOT, policy, models)
+        extra["drafts"], drafted = sw.run_drafts(snapshot, rows, now, ROOT, policy, models, out_root=out_root)
     built = digest.build(snapshot["repo"], now, "live" if args.live else "fixture", reader, rows,
                          stopped=report.stopped, extra=extra)
     markdown = digest.render_md(built, lang, policy["digest"]["list_actions"])
-    folder = digest.write(built, markdown, _path(args.out or policy["sweep"]["output_dir"]))
+    folder = digest.write(built, markdown, out_root)
     ops = load("ops")
     telemetry.write(folder, telemetry.build(report.session_id, now, report.outcomes, drafted,
                                             ops["telemetry"]["stat_keys"]), ops["telemetry"]["file"])

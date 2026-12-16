@@ -17,6 +17,7 @@ Status of **Follow-Through** for Cortensor Hackathon #5. Every number here is fr
 - [x] Read-only live sweep of `openminion/openminion`: 0 write requests
 - [x] Label agreement measured on a held-out test set
 - [x] Key-free demo from recorded model answers, run in public CI
+- [x] `demo/run.sh` tested under bash 3.2 (the macOS shell) in CI; CI can be started by hand
 - [x] Three OpenMinion findings with key-free reproduction scripts
 - [x] Tagged release `v1.0.0`, with a demo guide
 - [x] November measurements on openminion 0.1.23, the newest release on 2026-11-21

@@ -148,8 +148,9 @@ def draft_new(snapshot: Mapping[str, Any], rows: Iterable[tuple[ReadOutcome, Dec
 
 
 def run_drafts(snapshot: Mapping[str, Any], rows: list[tuple[ReadOutcome, Decision | None]], now: datetime,
-               root: Path, policy: Mapping[str, Any], models: Mapping[str, Any]) -> tuple[dict[str, Any], list[Any]]:
-    """The `sweep --draft` step: drafter subagents for what the ledger allows.
+               root: Path, policy: Mapping[str, Any], models: Mapping[str, Any],
+               out_root: Path | None = None) -> tuple[dict[str, Any], list[Any]]:
+    """The `sweep --draft` step: drafter subagents for what the ledger allows; drafts go under `out_root`.
 
     Returns the counts for the digest and the outcomes (for telemetry)."""
     from followthrough import drafter
@@ -160,7 +161,7 @@ def run_drafts(snapshot: Mapping[str, Any], rows: list[tuple[ReadOutcome, Decisi
 
     def draft(todo: list[Decision]) -> list[Any]:
         return drafter.draft_all(snapshot["repo"], todo, config_path=path, spend=spend, now=now, root=root,
-                                 models=models, drafts=drafts, policy=policy)
+                                 models=models, drafts=drafts, policy=policy, out_root=out_root)
 
     with Ledger.from_policy(root, policy) as ledger:
         plan, outcomes = draft_new(snapshot, rows, ledger, now, drafts["actions"], draft)

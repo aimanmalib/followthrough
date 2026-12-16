@@ -10,6 +10,13 @@ Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a h
 
 Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan GitHub, semuanya `GET`, dan 0 tulisan ([keputusan ujian](docs/TEST-RESULTS.md)).
 
+## Juri dalam 2 minit
+
+- Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian.
+- Tiga dapatan OpenMinion SDK, dua daripadanya pepijat, setiap satu dengan skrip penghasilan semula tanpa kunci: [`repro/`](repro/README.md).
+- Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam
+  [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
+
 <p align="center"><img src="docs/images/digest-phone-ms-dark.png" width="300" alt="Ringkasan dalam Bahasa Melayu pada iPhone 13, skema gelap: 2 susulan perlu dihantar, 1 boleh diambil alih, 1 menunggu jawapan penyelenggara, 1 sedia untuk disahkan, 1 tiada tindakan"></p>
 
 Follow-Through menjalankan peraturan susulan dalam CONTRIBUTING sesebuah repositori setiap hari: ia membaca setiap
@@ -22,6 +29,8 @@ CONTRIBUTING-nya menetapkan susulan selepas 7 hari kalendar tanpa jawapan, memin
 dipersetujui terlepas, memberi 3 hari kalendar selepas susulan sebelum kerja diambil alih, dan mengekalkan isu yang
 dibaiki terbuka dengan `status:awaiting-release` sehingga pembaikan disahkan dalam keluaran. Follow-Through menukar
 ayat-ayat itu menjadi tindakan bertarikh, dan setiap tarikh yang dipaparkan boleh dijejak kepada komen sebenar.
+Bot stale menutup benang ikut umur; Follow-Through membaca setiap benang untuk mencari siapa menunggu siapa, mendraf
+susulan yang diminta panduan itu, dan tidak menutup apa-apa.
 
 > **Tidak rasmi.** Tiada kaitan dengan, sokongan atau pengesahan daripada pasukan OpenMinion atau Cortensor. Ia membaca
 > data GitHub awam dengan permintaan GET sahaja dan tidak mengepos ke mana-mana kecuali repositori dalam senarai benar,
@@ -101,7 +110,7 @@ apa yang berfungsi dan apa yang patah ada dalam [`BUILDING_BLOCKS.md`](BUILDING_
 
 Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 
-- 282 ujian luar talian lulus dalam CI awam, tanpa kunci dan tanpa rangkaian.
+- 387 ujian luar talian lulus dalam CI pada 16 Disember 2026, tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
 - Kotak pasir: `deny` tidak mengepos apa-apa, `allow_once` mengepos tepat 1 komen, fail henti menamatkan larian dengan kod keluar 5.
 - Sapuan kedua tanpa perubahan menghasilkan 0 draf; satu benang berubah menghasilkan tepat 1.
 - Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET` (225 setiap snapshot dalam larian 1 hingga 4, 347 dalam larian terakhir), 0 tulis, setiap larian di bawah USD 1.00.

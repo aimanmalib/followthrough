@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -29,3 +30,11 @@ jobs:
         run: uv run --frozen followthrough sweep --fixture --lang ms
       - name: Key-free demo (Docker, replayed model answers, no network at run time)
         run: bash demo/run.sh
+  demo-shell-bash32:
+    # demo/run.sh is the command the README gives judges; macOS still ships bash 3.2 as /bin/bash.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: demo/run.sh under bash 3.2, with a stand-in docker
+        run: docker run --rm -v "$PWD":/w:ro -w /w bash:3.2 bash scripts/check_demo_shell.sh

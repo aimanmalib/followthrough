@@ -10,6 +10,13 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 
 Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests, all `GET`, and 0 writes ([test results](docs/TEST-RESULTS.md)).
 
+## Judges in 2 minutes
+
+- Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline.
+- Three OpenMinion SDK findings, two of them bugs, each with a key-free reproduction script: [`repro/`](repro/README.md).
+- What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in
+  [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
+
 <p align="center"><img src="docs/images/digest-desktop.png" width="660" alt="The digest page for the synthetic sample repository: 2 follow-ups due, 1 take-over allowed, 1 maintainer reply pending, 1 ready to verify, 1 with no action, each thread with its number, the date that drives it and a one-line reason"></p>
 
 Follow-Through applies a repository's own CONTRIBUTING follow-up rules every day: it reads each changed
@@ -22,6 +29,8 @@ Its CONTRIBUTING guide says to follow up after 7 calendar days without a reply, 
 when an agreed date slips. It allows 3 calendar days after a follow-up before taking work over, and keeps fixed
 issues open with `status:awaiting-release` until the fix is checked in a release. Follow-Through turns those
 sentences into dated actions, and every date it shows can be traced back to a real comment.
+A stale bot closes threads by age; Follow-Through reads each thread to find who is waiting on whom, drafts the
+follow-up the guide asks for, and closes nothing.
 
 > **Unofficial.** Not affiliated with, endorsed by, or supported by the OpenMinion or Cortensor teams. It reads
 > public GitHub data with GET requests only and posts nowhere except an allow-listed repository, after a human says yes.
@@ -171,7 +180,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 | Public source repository and README with setup and run instructions | this README; [Run it on your own repository](#run-it-on-your-own-repository-two-steps) |
 | Short explanation of the OpenMinion SDK workflow | [How Follow-Through uses the OpenMinion SDK](#how-follow-through-uses-the-openminion-sdk) |
 | One working example | [`demo/run.sh`](demo/run.sh) (no key) and `followthrough sweep --live` |
-| Building Blocks Tested note | [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md), 11 blocks |
+| Building Blocks Tested note | [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md), 14 blocks |
 | What We Learned note | [`LEARNED.md`](LEARNED.md) |
 | Bugs with reproduction steps, expected and actual results, safe evidence | [`repro/`](repro/README.md), 3 key-free scripts that talk only to 127.0.0.1 |
 | 1 to 5 minute demo video | not published yet (see [Limits](#limits-and-honest-notes)) |
@@ -180,8 +189,8 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 
 All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), which also lists every failure.
 
-- **Offline suite:** 282 tests passed in public CI (GitHub Actions run 44279632622, 18 November 2026), with no key and
-  no network. CI also runs the fixture sweep in both languages and the key-free Docker demo.
+- **Offline suite:** 387 tests passed in CI on 16 December 2026, with no key and no network. Public CI also runs the
+  fixture sweep in both languages, the key-free Docker demo, and `demo/run.sh` under bash 3.2 (the macOS shell).
 - **Approval gate (H4):** in the sandbox demo, `deny` posted nothing, `allow_once` posted exactly 1 comment
   (byte-identical to the saved draft), and a stop file ended the run with exit code 5 before any request.
 - **Reminder ledger (H3):** a second sweep with nothing changed makes 0 drafts; one changed thread makes exactly 1.
