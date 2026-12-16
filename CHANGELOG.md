@@ -10,9 +10,18 @@ All notable changes to this project are documented here. The format follows
 - OpenMinion raised from 0.1.23 to 0.1.27 (ADR 0018). The publisher uses the explicit tool request
   `tool post_comment <JSON>`, so the posted text comes from the approved draft and never from the model.
 - The key-free demo was recorded again on 0.1.27.
+- A sweep no longer sends the model the threads the rules already decide: a fix in the latest release, or one
+  mapped status label (`[sweep] skip_model`). The rest go oldest first (`[sweep] read_order`). ADR 0021.
+
+### Added
+
+- `metrics.json` reports a coverage share with every part named (new readings, cache, label, release, rejected,
+  failed, not reached). `scripts/turn_profile.py` profiles reader turns on the replayed fixture, no key needed.
 
 ### Fixed
 
+- A thread that was not read, has no mapped label, and whose fix is in the latest release is ready to verify again;
+  before, it was left out of the digest.
 - Reader and drafter messages no longer trip OpenMinion's `task_update` check, which ended turns before the reading
   was submitted.
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from followthrough import agents, sweep
+from followthrough import agents, config, sweep
 from followthrough.agents import ReadOutcome, ReadReport
 from followthrough.readings import ReadingCache
 
@@ -95,9 +95,11 @@ def test_second_sweep_sends_only_unread_threads_to_the_model(tmp_path, snap, goo
     monkeypatch.setattr(agents, "read_threads", fake_read)
     monkeypatch.setattr(agents, "write_agents_json", lambda root, models: root / "agents.json")
     now = datetime(2026, 11, 26, tzinfo=UTC)
-    first = sweep.read_with_model(snap, now, tmp_path, CFG)
-    second = sweep.read_with_model(snap, now, tmp_path, CFG)
-    third = sweep.read_with_model(snap, now, tmp_path, CFG)
+    policy = config.load("policy")  # every thread to the model, in snapshot order (ADR 0021 off: see test_coverage)
+    policy = {**policy, "sweep": {**policy["sweep"], "skip_model": [], "read_order": "snapshot"}}
+    first = sweep.read_with_model(snap, now, tmp_path, CFG, policy=policy)
+    second = sweep.read_with_model(snap, now, tmp_path, CFG, policy=policy)
+    third = sweep.read_with_model(snap, now, tmp_path, CFG, policy=policy)
     numbers = [t["number"] for t in snap["threads"]]
     assert calls == [numbers, numbers[4:]]
     assert first.stopped == "limit" and second.stopped is None

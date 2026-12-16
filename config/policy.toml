@@ -35,6 +35,13 @@ quote_max_chars = 200       # longest quote the reader may return in ThreadState
 fixture = "fixtures/sandbox-repo.json"          # synthetic snapshot used by `sweep --fixture`
 fixture_states = "fixtures/sandbox-states.json" # hand-written readings: the offline reader for --fixture
 output_dir = "out"                              # digest files go to <output_dir>/<YYYY-MM-DD>/
+# Threads the rules decide without a reading are not sent to the model (ADR 0021): "release" = status:awaiting-release
+# with a merged pull request in the latest release; "label" = one status label mapped in [labels.waiting_on]
+# (needs label_first). A cached reading is still used for them. [] = every changed thread goes to the model.
+skip_model = ["release", "label"]
+# Order of the threads sent to the model: "least_recently_updated" (oldest updated_at first, where a waiting
+# window runs out) or "snapshot". When the time or money limit stops a sweep, the newest threads wait a day.
+read_order = "least_recently_updated"
 
 [readings]
 # Reading cache: only threads whose state hash changed since their last reading that passed the quote

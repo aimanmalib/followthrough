@@ -714,3 +714,44 @@ What the numbers say:
 - Test runs used: 3 of 3. There is no fourth run (ADR 0020).
 
 Spend ledger total after this run: USD 8.67 of the USD 20.00 limit.
+
+## Coverage and reader turns (ADR 0021)
+
+**What reaches the model.** The key-free demo (`followthrough replay --serve -- sweep --fixture --reader model --draft`,
+no key, 2026-12-16): #105 has its fix in the latest release and is no longer sent to the model. 86 recorded answers
+used instead of 95, 0 missed, 5 reader turns instead of 6, booked USD 0.031594 instead of 0.051594 (the old run
+booked #105's invalid reply at the USD 0.02 reserve). Same digest (3 follow up, 1 maintainer reply, 1 ready to
+verify, 1 no action) and the same 4 drafts. `metrics.json` coverage for the fixture: 5 of 6 (0.8333): 4 new
+readings, 1 decided by label (#105), 1 rejected by the guard (#106).
+
+On the 2026-12-16 live snapshot, 271 of the 403 open threads carry one mapped status label (section above), so at
+most 132 still need a model turn. That is a count from the snapshot; the next daily sweep measures it.
+
+**Turn profile** (`uv run python scripts/turn_profile.py`, 2026-12-16 02:11 and 02:15 UTC, followthrough package 1.0.0
+with this change, openminion 0.1.27, Python 3.12.16, build machine with load average 0.4 to 1.4). The real reader code on
+the fixture, each of the 5 threads the model reads repeated 4 times in its own session (20 turns per run). Every model
+answer is replayed from `fixtures/recorded/` after a 4.5 s hold, which stands in for the provider (a live turn alone
+took 27 s for about 6 model calls, section Live sweep). No key, no network, no spend.
+
+| Workers | Turns | Returned a reading | Failed (240 s timeout) | Wall time | Turns per minute | Readings per minute | Turn median / max | Model requests in flight: mean / max |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 1 | 5 | 5 | 0 | 193.6 s | 1.55 | 1.55 | 41.1 s / 41.3 s | 0.98 / 1 |
+| 4 | 20 | 20 | 0 | 454.5 s | 2.64 | 2.64 | 42.0 s / 234.6 s | 1.67 / 4 |
+| 6 | 20 | 17 | 3 | 413.9 s | 2.90 | 2.46 | 41.4 s / 231.3 s | 1.81 / 7 |
+| 8 | 20 | 14 | 6 | 309.7 s | 3.87 | 2.71 | 41.2 s / 185.7 s | 2.25 / 12 |
+
+One turn, alone: 41.1 s, of which 37.8 s waiting for the model (92 %), 1.4 s of CPU (3.5 %), and 8.4 model calls plus
+2.8 tool calls. Without the hold (`--latency-ms 0`), 2 and 8 workers both ran 66.6 turns per minute at 1.0 to 1.3 s
+of CPU per turn, so CPU is not what limits a sweep.
+
+What the numbers say:
+
+- **More workers do not give more readings.** Readings per minute stay between 2.46 and 2.71 for 4, 6 and 8 workers.
+  The extra turns with 6 and 8 workers are turns that ran into the 240 s timeout; on the live sweep each of those is
+  booked at the USD 0.02 reserve. `max_concurrency` stays 4.
+- **The workers do not overlap their model calls.** With 4 to 8 workers, on average only 1.7 to 2.3 model requests
+  were in flight. Most turns take as long as a turn alone (median 41 s), while a few wait until close to the timeout.
+  More than 8 requests in flight with 8 workers are requests whose turn had already timed out. Where inside the
+  runtime the turns wait is not identified yet; this run measures the effect only.
+- The live baseline of 2.8 turns per minute with 4 workers (2026-12-16 daily sweep) is in the same range as this
+  replayed run, so the limit there is the same one, not host load alone.

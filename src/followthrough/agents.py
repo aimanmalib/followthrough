@@ -28,6 +28,8 @@ from followthrough.spend import BudgetExceeded, Spend, TurnCost
 from followthrough.state import Checked, Kind, Role, ThreadState, WaitingOn, verify
 
 PROFILES = ("reader", "drafter")
+# ReadOutcome.source of a thread the rules decided without a reading (coverage.py, ADR 0021)
+NO_MODEL = ("release", "label")
 
 
 def session_id(repo: str, now: datetime) -> str:
@@ -157,7 +159,7 @@ class ReadOutcome:
     cost: TurnCost | None = None
     stats: dict[str, Any] = field(default_factory=dict)
     raw: str = ""  # model reply when it failed validation; may quote the thread, so never published
-    source: str | None = None  # "output_type", "submit_reading" (tool arguments) or "cache"
+    source: str | None = None  # "output_type", "submit_reading" (tool arguments), "cache", or one of NO_MODEL
 
     @property
     def problems(self) -> list[str]:
@@ -179,9 +181,10 @@ class ReadReport:
         costs = [o.cost for o in self.outcomes if o.cost is not None]
         return {
             "threads": len(self.outcomes),
+            "decided_without_model": sum(1 for o in self.outcomes if o.source in NO_MODEL),
             "read": len(read),
             "guard_rejected": sum(1 for o in read if o.checked.rejected),
-            "failed": sum(1 for o in self.outcomes if o.checked is None),
+            "failed": sum(1 for o in self.outcomes if o.checked is None and o.source not in NO_MODEL),
             "input_tokens": sum(c.input_tokens for c in costs),
             "output_tokens": sum(c.output_tokens for c in costs),
             "estimated_turns": sum(1 for c in costs if c.estimated),

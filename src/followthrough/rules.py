@@ -23,6 +23,7 @@ NO_ACTION = "NO_ACTION"
 ACTIONS = (FOLLOW_UP_DUE, TAKEOVER_ALLOWED, MAINTAINER_REPLY_PENDING, READY_TO_VERIFY, NO_ACTION)
 # Actions that lead to a draft for human approval; MAINTAINER_REPLY_PENDING is digest-only.
 DRAFT_ACTIONS = (FOLLOW_UP_DUE, TAKEOVER_ALLOWED, READY_TO_VERIFY)
+FIX_RELEASED = "fix_released"  # Decision.reason of READY_TO_VERIFY
 
 
 @dataclass(frozen=True)
@@ -59,14 +60,14 @@ def _replied(all_posts: list[Post], since: datetime, by_maintainer: bool) -> boo
     return any(p.maintainer == by_maintainer and p.created_at > since for p in all_posts)
 
 
-def _ready_to_verify(thread: Mapping[str, Any], release: Mapping[str, Any] | None,
+def ready_to_verify(thread: Mapping[str, Any], release: Mapping[str, Any] | None,
                      policy: Mapping[str, Any]) -> Decision | None:
     if policy["labels"]["awaiting_release"] not in thread.get("labels", []) or not release:
         return None
     shipped = [pr for pr in thread.get("linked_prs", []) if pr.get("merged") and pr.get("in_latest_release")]
     if not shipped:
         return None
-    return Decision(thread["number"], READY_TO_VERIFY, "fix_released",
+    return Decision(thread["number"], READY_TO_VERIFY, FIX_RELEASED,
                     {"released_on": _day(datetime.fromisoformat(release["published_at"].replace("Z", "+00:00")))},
                     release_tag=release["tag"])
 
@@ -93,7 +94,7 @@ def decide(state: ThreadState, thread: Mapping[str, Any], now: datetime, policy:
     if now.tzinfo is None:
         raise ValueError("now must be timezone-aware")
     number, today, win = thread["number"], _day(now), Windows.from_policy(policy)
-    ready = _ready_to_verify(thread, release, policy)
+    ready = ready_to_verify(thread, release, policy)
     if ready is not None:
         return ready
     if state.waiting_on == "unclear":

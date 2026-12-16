@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from followthrough.coverage import coverage
 from followthrough.github import iso
 
 METRICS_SCHEMA = 1
@@ -44,7 +45,8 @@ def http_stats(requests: Sequence[tuple[str, str, int]]) -> dict[str, Any]:
 
 def build(*, repo: str, mode: str, started: datetime, finished: datetime, digest: Mapping[str, Any],
           outcomes: Sequence[Any], reading: Mapping[str, Any] | None, requests: Sequence[tuple[str, str, int]] | None,
-          limits: Mapping[str, float]) -> dict[str, Any]:
+          limits: Mapping[str, float], rows: Sequence[tuple[Any, Any]] | None = None) -> dict[str, Any]:
+    """`rows` = (outcome, decision) for every open thread; with them the coverage share is added (ADR 0021)."""
     seconds = round((finished - started).total_seconds(), 1)
     usd = float((reading or {}).get("usd", 0.0))
     http = http_stats(requests) if requests is not None else None
@@ -58,6 +60,7 @@ def build(*, repo: str, mode: str, started: datetime, finished: datetime, digest
         "stopped_by_budget": bool(digest.get("stopped")),
         "guard": guard_stats(outcomes), "http": http, "usd": round(usd, 6),
         "limits": dict(limits), "within_limits": within,
+        **({"coverage": coverage(rows)} if rows is not None else {}),
     }
 
 

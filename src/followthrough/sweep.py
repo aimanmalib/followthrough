@@ -16,11 +16,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from followthrough import agents, config, labels
+from followthrough import agents, config, coverage, labels
 from followthrough.agents import ReadOutcome, ReadReport
 from followthrough.ledger import ALLOW, Ledger, state_hash
 from followthrough.readings import ReadingCache
-from followthrough.rules import Decision, decide
+from followthrough.rules import Decision, decide, ready_to_verify
 from followthrough.spend import Spend
 from followthrough.state import ThreadState, verify
 
@@ -47,13 +47,18 @@ def deadline(started: float, max_minutes: float, turn_timeout_s: float) -> agent
 
 
 def read_with_model(snapshot: Mapping[str, Any], now: datetime, root: Path,
-                    cache_cfg: Mapping[str, Any] | None = None, until: agents.Deadline | None = None) -> ReadReport:
+                    cache_cfg: Mapping[str, Any] | None = None, until: agents.Deadline | None = None,
+                    policy: Mapping[str, Any] | None = None) -> ReadReport:
     """One subagent per changed thread with the configured reader model; stops at the budget limits.
 
-    Threads unchanged since their last good reading reuse it from the reading cache (guard re-run)."""
+    Threads unchanged since their last good reading reuse it from the reading cache (guard re-run).
+    Threads the rules decide without a reading are not sent; the rest go oldest first (coverage.py, ADR 0021)."""
     models = config.load("models")
-    cache = ReadingCache(root, snapshot["repo"], cache_cfg or config.load("policy")["readings"])
-    to_read, reused = cache.split(snapshot["threads"])
+    policy = policy or config.load("policy")
+    cache = ReadingCache(root, snapshot["repo"], cache_cfg or policy["readings"])
+    changed, reused = cache.split(snapshot["threads"])
+    to_read, skipped = coverage.split(snapshot, policy, changed)
+    reused = [*reused, *skipped]
     sid = agents.session_id(snapshot["repo"], now)
     report = ReadReport(outcomes=[], session_id=sid)
     if to_read:
@@ -71,7 +76,8 @@ def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime,
                policy: Mapping[str, Any]) -> list[tuple[ReadOutcome, Decision | None]]:
     """The rules' decision for every reading; None where the thread could not be read and has no label.
 
-    A thread with one mapped status label is decided from the label first (ADR 0019)."""
+    A thread with one mapped status label is decided from the label first (ADR 0019); an unread thread whose
+    fix is in the latest release is still READY_TO_VERIFY (ADR 0021)."""
     threads = {t["number"]: t for t in snapshot["threads"]}
     release = snapshot.get("latest_release")
     rows: list[tuple[ReadOutcome, Decision | None]] = []
@@ -82,7 +88,8 @@ def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime,
             reading = checked.state if checked and not checked.rejected else None
             rows.append((outcome, labels.decide_by_label(thread, who, reading, now, policy, release)))
         else:
-            rows.append((outcome, decide(checked.state, thread, now, policy, release) if checked else None))
+            rows.append((outcome, decide(checked.state, thread, now, policy, release) if checked
+                         else ready_to_verify(thread, release, policy)))
     return rows
 
 

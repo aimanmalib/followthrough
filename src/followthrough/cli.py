@@ -146,7 +146,7 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
     limits = {"max_minutes": ops["measure"]["max_minutes"], "usd_max_per_sweep": load("budget")["usd_max_per_sweep"]}
     metrics = measure.build(repo=snapshot["repo"], mode=built["mode"], started=started, finished=datetime.now(UTC),
                             digest=built, outcomes=report.outcomes, reading=extra.get("reading"),
-                            requests=requests, limits=limits)
+                            requests=requests, limits=limits, rows=rows)
     measure.write(folder, metrics, ops["measure"]["file"], requests, ops["measure"]["http_log"])
     page.write(folder, page.render(built, metrics, lang, policy["digest"]["list_actions"]),
                policy["digest"]["html_file"])
