@@ -139,6 +139,8 @@ def video(land: dict[str, Any]) -> dict[str, Any]:
         "width": land["video_poster_width"],
         "height": land["video_poster_height"],
         "length": f"{seconds // 60}:{seconds % 60:02d}" if seconds > 0 else "",
+        "run": land["video_poster_run"],
+        "run_label": f"{land['video_poster_run'][:10]} {land['video_poster_run'][11:16]} UTC",
     }
 
 

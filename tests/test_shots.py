@@ -105,3 +105,11 @@ def test_readme_screenshots_are_pngs_of_the_configured_size_and_linked(shot: dic
     assert len(data) <= shot["max_kb"] * 1024
     assert shot["lang"] in _cfg()["digest_paths"] and shot["scheme"] in ("light", "dark")
     assert any(f'src="{shot["file"]}"' in (ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "README.ms.md"))
+
+
+def test_video_poster_is_a_webp_of_the_configured_size_within_budget() -> None:
+    cfg = _cfg()
+    land, budget = cfg["landing"], cfg["shots"]["poster"]["max_kb"] * 1024
+    data = (ROOT / land["source_dir"] / land["video_poster"]).read_bytes()
+    assert webp_size(data) == (land["video_poster_width"], land["video_poster_height"])
+    assert len(data) <= budget

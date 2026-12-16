@@ -207,6 +207,9 @@ demo_video = "Watch the demo video"
 video_play = "Watch a real run"
 video_title = "Follow-Through demo video"
 video_note = "A real model run, recorded from the terminal, from the read-only sweep to the approval step. The player loads from youtube-nocookie.com only after you press play."
+video_heading = "Watch it read a real repository, then wait for you."
+video_lede = "A short demo recorded from a model-backed run: the read-only sweep, the quoted evidence, the dated actions and the approval step."
+video_poster_note = "The still image is the digest of a live, read-only sweep of openminion/openminion that started"
 
 [landing.how_steps.1]
 title = "Read the changed threads"

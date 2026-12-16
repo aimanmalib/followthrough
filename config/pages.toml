@@ -31,10 +31,13 @@ video_url = ""
 video_seconds = 0
 # The player is a local poster until the visitor presses play; only then is this privacy-mode embed loaded (+ video id).
 video_embed = "https://www.youtube-nocookie.com/embed/"
-# Poster image under source_dir and its size in pixels; replace it with a frame of the video when there is one.
-video_poster = "shots/digest-desktop-dark.webp"
-video_poster_width = 1440
-video_poster_height = 1140
+# Poster image under source_dir and its size in pixels: the digest of a real live sweep, made by scripts/poster.py
+# (ADR 0023). Never one of the fixture screenshots in [landing.shots]; a frame of the video may replace it.
+video_poster = "shots/live-sweep-dark.webp"
+video_poster_width = 1600
+video_poster_height = 900
+# Start time (UTC) of the live sweep in the poster, shown under the player; scripts/poster.py checks it against metrics.json.
+video_poster_run = "2026-12-15T21:24:08Z"
 # Counts of the English fixture sweep, written next to the English digest; the proof panel loads it (no other network).
 summary_file = "summary.json"
 # Order of the actions in the proof panel; labels come from locales/<lang>.toml [actions].
@@ -90,6 +93,13 @@ device = "iPhone 13"
 width = 390
 height = 844
 max_kb = 250
+
+# The demo video poster (scripts/poster.py): first screen of a live sweep digest, scaled to video_poster_width x height.
+[shots.poster]
+viewport = { width = 1280, height = 720 }
+scale = 2
+scheme = "dark"
+max_kb = 90
 
 # The social card: a page rendered from `template` (under source_dir) at image_width x image_height, saved as `image`.
 [shots.og]

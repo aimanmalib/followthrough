@@ -55,6 +55,21 @@
     </div>
   </section>
 
+  <!--if @video.url--><section class="wrap band watch-band" id="watch" aria-labelledby="watch-title">
+    <header class="band-head">
+      <h2 id="watch-title">{{video_heading}}</h2>
+      <p>{{video_lede}}</p>
+    </header>
+    <figure class="watch" data-video="{{@video.embed}}" data-title="{{video_title}}">
+      <button class="play" type="button">
+        <img src="{{@assets}}{{@video.poster}}" width="{{@video.width}}" height="{{@video.height}}" alt="" decoding="async">
+        <span class="disc" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+        <span class="cap"><span>{{video_play}}</span> <b class="length">{{@video.length}}</b></span>
+      </button>
+      <figcaption><span>{{video_note}}</span> <span>{{video_poster_note}} <time datetime="{{@video.run}}">{{@video.run_label}}</time></span></figcaption>
+    </figure>
+  </section><!--/if-->
+
   <section class="wrap band problem" aria-labelledby="problem-title">
     <div class="problem-text">
       <h2 id="problem-title">{{problem_title}}</h2>
@@ -125,14 +140,6 @@
   </section>
 
   <section class="wrap band demo" id="demo" aria-labelledby="demo-title">
-    <!--if @video.url--><figure class="watch" data-video="{{@video.embed}}" data-title="{{video_title}}">
-      <button class="play" type="button">
-        <img src="{{@assets}}{{@video.poster}}" width="{{@video.width}}" height="{{@video.height}}" alt="" loading="lazy">
-        <span class="disc" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
-        <span class="cap"><span>{{video_play}}</span> <b class="length">{{@video.length}}</b></span>
-      </button>
-      <figcaption>{{video_note}}</figcaption>
-    </figure><!--/if-->
     <div class="demo-text">
       <h2 id="demo-title">{{demo_title}}</h2>
       <p>{{demo_lede}}</p>

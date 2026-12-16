@@ -224,7 +224,7 @@ p { margin: 0; text-wrap: pretty; }
 .copy:hover { border-color: var(--kertas); }
 .terminal :focus-visible { outline-color: var(--kertas); }
 
-/* Demo video: a local poster in the dark frame of the terminal; the embed replaces the button on play (landing.js). */
+/* Demo video, its own band right after the hero: a local poster of a live sweep; the embed replaces the button on play (landing.js). */
 .watch { grid-column: 1 / -1; display: grid; gap: calc(var(--jarak-unit) * 1.5); min-width: 0; }
 .watch > .play, .watch > iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--sempadan);
   border-radius: var(--jejari); background: var(--bingkai); overflow: hidden;

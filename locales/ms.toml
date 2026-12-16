@@ -207,6 +207,9 @@ demo_video = "Tonton video demo"
 video_play = "Tonton larian sebenar"
 video_title = "Video demo Follow-Through"
 video_note = "Larian model sebenar, dirakam dari terminal, dari sapuan baca-sahaja hingga langkah kelulusan. Pemain dimuat dari youtube-nocookie.com hanya selepas anda menekan main."
+video_heading = "Lihat ia membaca repositori sebenar, kemudian menunggu anda."
+video_lede = "Demo pendek yang dirakam daripada larian bersandarkan model: sapuan baca-sahaja, bukti yang dipetik, tindakan bertarikh dan langkah kelulusan."
+video_poster_note = "Imej pegun ialah digest sapuan langsung baca-sahaja openminion/openminion yang bermula pada"
 
 [landing.how_steps.1]
 title = "Baca benang yang berubah"

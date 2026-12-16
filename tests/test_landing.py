@@ -293,11 +293,35 @@ def test_video_player_loads_nothing_from_youtube_before_play(lang: str) -> None:
     watch = [a for tag, a in parser.tags if a.get("data-video")]
     assert len(watch) == 1 and watch[0]["data-video"] == land["video_embed"] + VIDEO_ID
     assert land["video_embed"].startswith("https://www.youtube-nocookie.com/")
-    poster = [a for tag, a in parser.tags if tag == "img" and a.get("loading") == "lazy"
-              and a.get("src", "").endswith(land["video_poster"])]
+    poster = [a for tag, a in parser.tags if tag == "img" and a.get("src", "").endswith(land["video_poster"])]
     assert len(poster) == 1 and poster[0]["width"] and poster[0]["height"]
     assert (SITE_SRC / land["video_poster"]).is_file()
     assert build_landing.locale(lang)["video_play"] in html and "2:45" in html
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_video_has_its_own_titled_section_right_after_the_hero(lang: str) -> None:
+    html = build_landing.page(_video_cfg(), lang, "")
+    hero_end = html.index("</section>", html.index('class="wrap hero"'))
+    section = re.search(r'<section class="wrap band watch-band" id="watch" aria-labelledby="(watch-title)">', html)
+    assert section and section.start() > hero_end
+    assert html[hero_end + len("</section>"):section.start()].strip() == ""  # nothing between the hero and the video
+    assert re.search(r'<h2 id="watch-title">[^<]+</h2>', html)
+    assert section.start() < html.index('class="watch"') < html.index("problem-title")
+    assert html.count('class="watch"') == 1
+
+
+def test_video_poster_is_a_dated_live_run_not_a_fixture_screenshot() -> None:
+    cfg = _video_cfg()
+    land = cfg["landing"]
+    fixture_shots = {frame[s] for frame in land["shots"].values() for s in ("light", "dark") if s in frame}
+    assert land["video_poster"] not in fixture_shots
+    run = land["video_poster_run"]
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", run)
+    for lang in ("en", "ms"):
+        html = build_landing.page(cfg, lang, "")
+        assert f'<time datetime="{run}">{run[:10]} {run[11:16]} UTC</time>' in html
+        assert build_landing.locale(lang)["video_poster_note"] in html
 
 
 def test_video_length_is_optional() -> None:

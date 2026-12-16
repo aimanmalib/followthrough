@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 - Demo video player on the landing page (ADR 0022): a local poster until the visitor presses play, then the
   privacy-mode embed. Set by `video_url` and `video_seconds` in `config/pages.toml`; the page check proves that no
   request goes to the video host before play.
+- The player has its own section right after the hero (ADR 0023). Its poster is the digest of the live
+  15 December 2026 sweep of openminion/openminion, made by `scripts/poster.py`, with the sweep's start time below it.
 
 ### Changed
 
