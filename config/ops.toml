@@ -53,3 +53,21 @@ workers = [4, 6, 8]          # worker counts compared
 repeats = 3                  # runs per worker count, interleaved (4 6 8 4 6 8 ...), because one run is mostly noise
 rounds = 4                   # every fixture thread the model would read is read this many times per run
 latency_ms = 4500            # held back before every recorded answer: a live reader turn alone took 27 s for about 6 model calls (TEST-RESULTS, Live sweep)
+
+[matrix]
+# scripts/provider_matrix.py: each building block we rely on, once per provider (BUILDING_BLOCKS.md, Provider matrix).
+providers = ["echo", "anthropic-local", "anthropic"]  # run in this order
+live_provider = "anthropic"  # billed; run only with --live and the model key, spend booked in the budget ledger
+placeholder_key = "not-a-real-key"  # sent to the scripted local endpoint, which ignores it
+timeout_s = 120              # one probe turn
+repeats = 3                  # each probe this many times per provider; a live model does not answer the same way twice
+file = "docs/provider-matrix.json"
+freshness_marks = ["Missing exact-date evidence"]  # the runtime's own reply when its freshness classifier answers a turn itself
+
+[matrix.blocks]
+# probe -> row name in the BUILDING_BLOCKS.md provider matrix (scripts/provider_matrix.py PROBES has the same keys)
+typed_tool_arguments = "Typed tool arguments (the model calls the tool)"
+dangerous_tool_approval = "Dangerous tool + approval callback (explicit tool request, deny then allow once)"
+freshness_classifier = "Freshness classifier (plain request with a date in the payload)"
+typed_output = "Typed output (`output_type=` on `subagent`)"
+closure_judge = "Closure judge (plain turn)"

@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-16",
+  "openminion": "0.1.27",
+  "model": "claude-haiku-5-5",
+  "command": "uv run python scripts/provider_matrix.py --live",
+  "repeats": 3,
+  "providers": {
+    "echo": {
+      "typed_tool_arguments": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "handler calls 0, number arrived as -, run_state completed"
+          },
+          {
+            "ok": false,
+            "seen": "handler calls 0, number arrived as -, run_state completed"
+          },
+          {
+            "ok": false,
+            "seen": "handler calls 0, number arrived as -, run_state completed"
+          }
+        ]
+      },
+      "dangerous_tool_approval": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          },
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          },
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          }
+        ]
+      },
+      "freshness_classifier": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed"
+          },
+          {
+            "ok": false,
+            "seen": "approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed"
+          },
+          {
+            "ok": false,
+            "seen": "approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed"
+          }
+        ]
+      },
+      "typed_output": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "output Pick, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "output Pick, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "output Pick, run_state completed"
+          }
+        ]
+      },
+      "closure_judge": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 40 chars"
+          },
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 40 chars"
+          },
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 40 chars"
+          }
+        ]
+      }
+    },
+    "anthropic-local": {
+      "typed_tool_arguments": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "handler calls 1, number arrived as int, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "handler calls 1, number arrived as int, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "handler calls 1, number arrived as int, run_state completed"
+          }
+        ]
+      },
+      "dangerous_tool_approval": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          },
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          },
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          }
+        ]
+      },
+      "freshness_classifier": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed"
+          }
+        ]
+      },
+      "typed_output": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "output Pick, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "output Pick, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "output Pick, run_state completed"
+          }
+        ]
+      },
+      "closure_judge": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 12 chars"
+          },
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 12 chars"
+          },
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 12 chars"
+          }
+        ]
+      }
+    },
+    "anthropic": {
+      "typed_tool_arguments": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "handler calls 1, number arrived as int, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "handler calls 1, number arrived as int, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "handler calls 1, number arrived as int, run_state completed"
+          }
+        ]
+      },
+      "dangerous_tool_approval": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          },
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          },
+          {
+            "ok": true,
+            "seen": "deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes"
+          }
+        ]
+      },
+      "freshness_classifier": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed"
+          },
+          {
+            "ok": true,
+            "seen": "approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed"
+          }
+        ]
+      },
+      "typed_output": {
+        "passed": 1,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "output Pick, run_state completed"
+          },
+          {
+            "ok": false,
+            "seen": "AgentOutputValidationError"
+          },
+          {
+            "ok": false,
+            "seen": "AgentOutputValidationError"
+          }
+        ]
+      },
+      "closure_judge": {
+        "passed": 3,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 199 chars"
+          },
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 12 chars"
+          },
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 199 chars"
+          }
+        ]
+      }
+    }
+  },
+  "usd": 0.070465
+}

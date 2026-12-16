@@ -22,3 +22,35 @@ upstream issue numbers are given with their state on the day of the check.
 | `subagent()` on a shared parent | `src/followthrough/agents.py:260`; `src/followthrough/drafter.py:143` | each child keeps its own session and tools; the parent's runtime is reused when the parent was built with one | a parent without a runtime builds it lazily, and four threads calling `subagent()` at once built several runtimes that migrated one SQLite file (`duplicate column name: canonical_event_id`); concurrent first turns on one fresh runtime failed with `UNIQUE constraint failed: migrations.version` | ADR 0004, [`repro/shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) (warm-up note) | none found (searched 2026-11-18) |
 | Dangerous tool + approval callback (`@tool(dangerous=True)`, `Agent.run(approval_callback=...)`) | `src/followthrough/post.py:119`, `:178` | the callback receives the tool name and exact arguments; `deny` means no call; no callback means the run pauses | none on the direct path (the Handoff row below is the gap) | `tests/test_post.py`, `docs/TEST-RESULTS.md` Approval gate and Sandbox approval demo, ADR 0006, ADR 0009 | n/a |
 | Handoff (`Handoff`, `build_delegate_tool`) | not used on the write path (`tests/test_post.py::test_handoff_delegate_does_not_forward_approval_so_post_is_never_behind_one`) | the generated `transfer_to_<name>` tool runs the target agent | the transfer calls `target.run(message)` with no approval callback, so a dangerous tool behind it falls back to a console prompt and blocks | `tests/test_post.py`, ADR 0006 | #774 (open) |
+
+## Provider matrix
+
+Each block above that a provider can change, run by `scripts/provider_matrix.py` against three providers. Every
+probe runs 3 times (`repeats` in `config/ops.toml [matrix]`) because a live model does not answer the same way
+twice. Measured on 2026-12-16 with openminion 0.1.27; the live column used `claude-haiku-5-5` and cost USD 0.070.
+Command: `uv run python scripts/provider_matrix.py --live` (needs the model key; without `--live` the
+`anthropic` column reads "not tested"). Raw results: [`docs/provider-matrix.json`](docs/provider-matrix.json);
+`--table docs/provider-matrix.json` prints the table below, and `tests/test_provider_matrix.py` checks it matches.
+
+| Block | `echo` | `anthropic-local` | `anthropic` |
+|---|---|---|---|
+| Typed tool arguments (the model calls the tool) | 0 of 3 passed; handler calls 0, number arrived as -, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed |
+| Dangerous tool + approval callback (explicit tool request, deny then allow once) | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes |
+| Freshness classifier (plain request with a date in the payload) | 0 of 3 passed; approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed |
+| Typed output (`output_type=` on `subagent`) | 3 of 3 passed; output Pick, run_state completed | 3 of 3 passed; output Pick, run_state completed | 1 of 3 passed; failed: AgentOutputValidationError |
+| Closure judge (plain turn) | 3 of 3 passed; run_state completed, reply 40 chars | 3 of 3 passed; run_state completed, reply 12 chars | 3 of 3 passed; run_state completed, reply 199 chars |
+
+- `echo`: OpenMinion's built-in local provider. It replies with the input and never calls a tool, so the two rows
+  that need the model to call a tool fail by design. The explicit tool request (`tool <name> <JSON>`) needs no
+  model call and passes, approval included.
+- `anthropic-local`: the built-in `anthropic` adapter with `base_url` pointed at a scripted Messages endpoint on
+  127.0.0.1 (`repro/fake_messages.py`). It shows the adapter and runtime path, not model behaviour.
+- `anthropic`: the real API.
+- The Cortensor Portal is not in the matrix: we have no access to it yet.
+- Typed output passed 1 of 3 times on the live model. That is why the reader and the drafter send their result
+  through a typed tool call rather than the final reply (ADR 0004).
+- The short plain request in the freshness row reached the approval callback 3 of 3 times on the live model. The
+  longer, dated publisher message did not (ADR 0009), so the publisher keeps the explicit tool request.
+- A first pass earlier the same day ran each probe once on the live model (USD 0.028). Two probes failed then:
+  the model did not call the typed tool, and on the allow-once turn the callback was not asked and the tool was
+  not called. That is why each probe now runs 3 times.

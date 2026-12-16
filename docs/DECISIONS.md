@@ -27,5 +27,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0021](decisions/0021-coverage-skip-decided-threads-read-oldest-first.md) | No model turn for threads the rules already decide, oldest threads first, a coverage share | accepted | 2026-12-16 |
 | [0022](decisions/0022-demo-video-loads-after-play.md) | Demo video on the landing page: a local poster, the player loads only after play | accepted | 2026-12-16 |
 | [0023](decisions/0023-demo-video-right-after-the-hero.md) | Demo video in its own section right after the hero, with a poster from a live sweep | accepted | 2026-12-16 |
+| [0024](decisions/0024-provider-matrix.md) | Provider matrix: each block once per provider, three runs per probe | accepted | 2026-12-16 |
 
 A new decision adds a file in `decisions/` and a row here.

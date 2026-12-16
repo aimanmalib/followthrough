@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Provider matrix in BUILDING_BLOCKS.md (ADR 0024): `scripts/provider_matrix.py` runs each block we rely on
+  against `echo`, the `anthropic` adapter on a scripted local endpoint, and (with `--live`) the real API, three
+  runs per probe. Results in `docs/provider-matrix.json`; a test checks the table matches them.
 - Demo video player on the landing page (ADR 0022): a local poster until the visitor presses play, then the
   privacy-mode embed. Set by `video_url` and `video_seconds` in `config/pages.toml`; the page check proves that no
   request goes to the video host before play.
