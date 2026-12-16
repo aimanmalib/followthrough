@@ -47,7 +47,8 @@ Command: `uv run python scripts/provider_matrix.py --live` (needs the model key;
 - `anthropic-local`: the built-in `anthropic` adapter with `base_url` pointed at a scripted Messages endpoint on
   127.0.0.1 (`repro/fake_messages.py`). It shows the adapter and runtime path, not model behaviour.
 - `anthropic`: the real API.
-- The Cortensor Portal is not in the matrix: we have no access to it yet.
+- The Cortensor Portal is not in the matrix: a key needs a Portal account, which this project does not have (attempt
+  and the Portal's public status on 17 December 2026: [Cortensor Portal in the feedback note](LEARNED.md#cortensor-portal)).
 - Typed output passed 1 of 3 times on the live model. That is why the reader and the drafter send their result
   through a typed tool call rather than the final reply (ADR 0004).
 - The short plain request in the freshness row reached the approval callback 3 of 3 times on the live model. The

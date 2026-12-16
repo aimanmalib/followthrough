@@ -66,7 +66,22 @@ What broke and what to change, for anyone with an agent on the same versions (AD
    white space collapsed.
 4. **A fake model server in tests must answer the judge.** Return `submit_output` with `satisfied` and `next_action`.
 
-## Not measured
+## Cortensor Portal
 
-The Cortensor Portal provider has not been tried. All results
-above use the built-in `anthropic` provider or the key-free `echo` provider.
+Status on 17 December 2026: not tried, no latency or tool-call numbers. All results above use the built-in
+`anthropic` provider or the key-free `echo` provider.
+
+- **Attempt, 17 December 2026.** The organizers' Discord answers on access (read that day) say a key comes from
+  signing up on the Portal website and that Portal integration is optional for this hackathon. This project has
+  no Portal account, so there is no key and nothing was run.
+- **Public status read the same day** (HTTP 200 for each page):
+  - <https://portal.cortensor.network/> serves a page titled "Cortensor Portal" with no
+    documented sign-up steps.
+  - The Portal auth and API key note is marked as a draft and says sign-in is still being settled:
+    <https://docs.cortensor.network/community-and-ecosystem/products-and-agents/cortensor-portal/cortensor-portal-v1/cortensor-portal-v1-auth-api-keys-usage-free-plan-and-payment-direction.md>
+  - The Web2 API reference (<https://docs.cortensor.network/getting-started/web2-api-reference.md>) is marked as an
+    early draft. It documents router node endpoints (`POST /api/v1/completions`) with a bearer key, not the
+    Anthropic Messages shape that OpenMinion's built-in `anthropic` provider speaks.
+- **What a run would need.** A key, and either an OpenMinion provider for the router API or a small adapter.
+  The provider matrix would then take it as a new column: one name in `config/ops.toml [matrix] providers` and one
+  branch in `run_provider` (`scripts/provider_matrix.py`), and its five probes would give the first numbers.
