@@ -30,3 +30,4 @@ One line per working day.
 - 2026-12-16: offline test count 438 (Depot, d6c5de0) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-16: pull request folder for community-projects rebuilt by one local script: tools/followthrough/ plus byte copies of the building blocks note and the feedback note under the file names on the organizer checklist, and one entry in the root PROJECTS.yml. demo/run.sh from that folder: rc 0, 86 answered from recordings, 0 missed. Nothing pushed. No model spend.
 - 2026-12-16: the four OpenMinion findings are filed upstream as #1220 to #1223 (all open); issue numbers and links in both readmes, the status page, the release notes, the building blocks and feedback notes and every repro folder, with a test that keeps each status table on the issue its repro names.
+- 2026-12-16: offline test count 439 (Depot, 34f9fac) in README, README.ms, TEST-RESULTS and the page text.
