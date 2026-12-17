@@ -53,8 +53,9 @@ and the token counts OpenMinion reports.
 ## Offline tests
 
 Latest: Depot CI on 2026-12-17 (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q` reported
-**509 passed** (commit 4f6a634), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
-under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes.
+**520 passed** (commit fa4f477), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
+under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes. Since fa4f477 both
+the Depot gate and the public workflow also build the wheel and sweep the sample with it from an empty folder (ADR 0028).
 
 First public run: GitHub Actions run 44279632622 (2026-11-18, commit 564e987, openminion 0.1.23) reported
 **282 passed** in 46.9 s, with no key and no network.

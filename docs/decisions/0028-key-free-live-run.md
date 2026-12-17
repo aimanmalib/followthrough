@@ -36,7 +36,8 @@ for `config/` and `locales/` two folders above the installed module, so an insta
 ## Evidence
 
 - Clean `python:3.12-slim` container, an empty working folder, only `GITHUB_TOKEN` set, the package installed by
-  `uvx` from the source tree: exit code 0 in 203 s, 442 open threads, 955 GitHub requests, all `GET`, USD 0.
+  `uvx` from the source tree (17 December 2026, 09:48 UTC, followthrough 1.1.0 with this change, openminion 0.1.27):
+  exit code 0 in 203 s, 442 open threads, 955 GitHub requests, all `GET`, USD 0.
   Coverage: 279 decided by label, 161 by pull request activity, 2 not read.
 - `tests/test_labels_reader.py`: an installed copy (package plus `_data/`, no repository around it) sweeps the
   sample from an empty folder and writes `out/` there; the labels reader needs no key; missing token, used-up rate

@@ -13,8 +13,7 @@ Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests
 ## Judges in 2 minutes
 
 - ▶︎ [Demo video, 156 s](https://youtu.be/8ccccZDRquY): a real read-only sweep of openminion/openminion, then the approval gate on a sandbox repository.
-- Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline.
-- Run it live with no model key, from any empty folder: [one `uvx` line](#live-with-no-model-key-one-line) reads openminion/openminion with a GitHub token only.
+- Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline, and [one `uvx` line](#live-with-no-model-key-one-line) sweeps openminion/openminion live with a GitHub token only.
 - Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script, filed upstream as #1220 to #1223: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -218,7 +217,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 
 All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), which also lists every failure.
 
-- **Offline suite:** 509 tests passed in CI on 17 December 2026, with no key and no network. Public CI also runs the
+- **Offline suite:** 520 tests passed in CI on 17 December 2026, with no key and no network. Public CI also runs the
   fixture sweep in both languages, the key-free Docker demo, and `demo/run.sh` under bash 3.2 (the macOS shell).
 - **Approval gate (H4):** in the sandbox demo, `deny` posted nothing, `allow_once` posted exactly 1 comment
   (byte-identical to the saved draft), and a stop file ended the run with exit code 5 before any request.

@@ -13,8 +13,7 @@ Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan Git
 ## Juri dalam 2 minit
 
 - ▶︎ [Video demo, 156 s](https://youtu.be/8ccccZDRquY) (Inggeris): sapuan baca-sahaja sebenar atas openminion/openminion, kemudian pintu kelulusan pada repositori kotak pasir.
-- Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian.
-- Jalankan secara hidup tanpa kunci model, dari mana-mana folder kosong: [satu baris `uvx`](#hidup-tanpa-kunci-model-satu-baris) membaca openminion/openminion dengan token GitHub sahaja.
+- Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian, dan [satu baris `uvx`](#hidup-tanpa-kunci-model-satu-baris) menyapu openminion/openminion secara hidup dengan token GitHub sahaja.
 - Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci, difailkan di huluan sebagai #1220 hingga #1223: [kedudukan setiap satu](#huluan).
 - Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -139,7 +138,7 @@ pengarang projek ini mempunyai 4 isu (#1220 hingga #1223, semuanya terbuka) dan 
 
 Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 
-- 509 ujian luar talian lulus dalam CI pada 17 Disember 2026, tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
+- 520 ujian luar talian lulus dalam CI pada 17 Disember 2026, tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
 - Kotak pasir: `deny` tidak mengepos apa-apa, `allow_once` mengepos tepat 1 komen, fail henti menamatkan larian dengan kod keluar 5.
 - Sapuan kedua tanpa perubahan menghasilkan 0 draf; satu benang berubah menghasilkan tepat 1.
 - Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET` (225 setiap snapshot dalam larian 1 hingga 4, 347 dalam larian terakhir), 0 tulis, setiap larian di bawah USD 1.00.
