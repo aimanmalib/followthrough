@@ -1,6 +1,6 @@
 # 0030. A frozen results page where every number links to its thread
 
-Date: 2026-12-18 · Status: accepted
+Date: 2026-12-17 · Status: accepted
 
 ## Context
 

@@ -24,7 +24,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The measured numbers on the landing page now include the 16 December sweep (34 of 403 open threads with a valid
+- The measured numbers on the landing page now include the 15 December (UTC) sweep (34 of 403 open threads with a valid
   reading; the quote check rejected 13 of 36 fresh readings).
 
 ### Fixed

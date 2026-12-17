@@ -320,7 +320,7 @@ text = "0 writes in every read-only live sweep, each under USD 1.00. On 17 Decem
 
 [landing.proof_measured.5]
 lead = "The quote check rejected 29 of 64 fresh readings in November."
-text = "Almost all because the model gave a follow-up time that matches no maintainer post. On 16 December it rejected 13 of 36 for the same reason. Those threads are marked unclear instead of guessed."
+text = "Almost all because the model gave a follow-up time that matches no maintainer post. On 15 December (UTC) it rejected 13 of 36 for the same reason. Those threads are marked unclear instead of guessed."
 
 [landing.problem_rules.1]
 rule = "Follow up after 7 calendar days without a reply."
@@ -355,6 +355,6 @@ a4 = "Not while nothing changes. A ledger keyed on each thread's state (update t
 q5 = "What does a sweep cost?"
 a5 = "Spend is capped at USD 1.00 per sweep and USD 20.00 in total, set in config/budget.toml; a sweep that would cross either stops with a message. The sample on this page was made from saved readings, with no model at all."
 q6 = "How well does it match a repository's own labels?"
-a6 = "Not well yet. Agreement with OpenMinion's status labels was 0.171, 0.204 and 0.195 after the quote check in three test runs, against a target of 0.80. Coverage is complete since 17 December (UTC): the 18:33 sweep decided all 472 open threads in 4.4 minutes, 397 of them from labels or pull request activity without a model turn. Both are listed in the test results."
+a6 = "Not well yet. Agreement with OpenMinion's status labels was 0.171, 0.204 and 0.195 after the quote check in three test runs, against a target of 0.80. Coverage was complete in the 17 December (UTC) 18:33 sweep, which decided all 472 open threads in 4.4 minutes, 397 of them from labels or pull request activity without a model turn. Both are listed in the test results."
 q7 = "Is this an official OpenMinion or Cortensor project?"
 a7 = "No. It is an unofficial entry to Cortensor Hackathon #5, not affiliated with, endorsed by, or supported by the OpenMinion or Cortensor teams."

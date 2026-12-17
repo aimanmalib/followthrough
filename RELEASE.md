@@ -28,7 +28,7 @@ Second release of Follow-Through, on the OpenMinion SDK 0.1.27 (pinned). Every n
 - After the tag, on 16 December, the four findings were filed upstream as issues #1220 to #1223 (all open on that day).
 - Label agreement, third and last test run on the same 41 issues: 0.195 after the quote check (0.171 in the first run),
   0.293 as read in both. Target 0.80, not met.
-- Daily live sweep, 2026-12-16 (before the coverage change): 34 of 403 open threads with a valid reading, 0 write
+- Daily live sweep, 2026-12-15 (21:23 UTC, before the coverage change): 34 of 403 open threads with a valid reading, 0 write
   requests, USD 0.448406.
 
 ### Upgrade from v1.0.0

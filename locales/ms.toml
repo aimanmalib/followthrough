@@ -320,7 +320,7 @@ text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah
 
 [landing.proof_measured.5]
 lead = "Semakan petikan menolak 29 daripada 64 bacaan baharu pada November."
-text = "Hampir semuanya kerana model memberi masa susulan yang tidak sepadan dengan mana-mana pos penyelenggara. Pada 16 Disember ia menolak 13 daripada 36 atas sebab yang sama. Benang itu ditanda tidak jelas, bukan diteka."
+text = "Hampir semuanya kerana model memberi masa susulan yang tidak sepadan dengan mana-mana pos penyelenggara. Pada 15 Disember (UTC) ia menolak 13 daripada 36 atas sebab yang sama. Benang itu ditanda tidak jelas, bukan diteka."
 
 [landing.problem_rules.1]
 rule = "Buat susulan selepas 7 hari kalendar tanpa jawapan."
@@ -355,6 +355,6 @@ a4 = "Tidak selagi tiada perubahan. Lejar yang dikunci pada keadaan setiap benan
 q5 = "Berapa kos satu sapuan?"
 a5 = "Perbelanjaan dihadkan pada USD 1.00 setiap sapuan dan USD 20.00 keseluruhan, ditetapkan dalam config/budget.toml; sapuan yang akan melepasi mana-mana had berhenti dengan mesej. Contoh di halaman ini dibuat daripada bacaan tersimpan, tanpa model langsung."
 q6 = "Sejauh mana ia sepadan dengan label repositori itu sendiri?"
-a6 = "Belum baik. Persetujuan dengan label status OpenMinion ialah 0.171, 0.204 dan 0.195 selepas semakan petikan dalam tiga larian ujian, berbanding sasaran 0.80. Liputan lengkap sejak 17 Disember (UTC): sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit, 397 daripadanya dari label atau aktiviti permintaan tarik tanpa giliran model. Kedua-duanya disenaraikan dalam keputusan ujian."
+a6 = "Belum baik. Persetujuan dengan label status OpenMinion ialah 0.171, 0.204 dan 0.195 selepas semakan petikan dalam tiga larian ujian, berbanding sasaran 0.80. Liputan lengkap dalam sapuan 17 Disember (UTC) 18:33, yang memutuskan kesemua 472 benang terbuka dalam 4.4 minit, 397 daripadanya dari label atau aktiviti permintaan tarik tanpa giliran model. Kedua-duanya disenaraikan dalam keputusan ujian."
 q7 = "Adakah ini projek rasmi OpenMinion atau Cortensor?"
 a7 = "Tidak. Ia penyertaan tidak rasmi untuk Cortensor Hackathon #5, tiada kaitan dengan, tidak disokong dan tidak diiktiraf oleh pasukan OpenMinion atau Cortensor."
