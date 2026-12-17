@@ -52,6 +52,7 @@ col_action = "Action"
 col_threads = "Threads"
 guard_note = "Readings rejected by the quote check: {rejected}. Threads that could not be read: {failed}."
 from_label = "(who waits: the maintainers' status label)"
+in_pr = "(in pull request #{pr})"
 
 [errors]
 config_missing_file = "Config file not found: {path}"
@@ -82,6 +83,11 @@ fix_released = "fix shipped in {release_tag} on {released_on}"
 unclear = "could not verify the reading of this thread"
 nothing_pending = "nobody is overdue"
 read_failed = "the thread could not be read"
+pr_merged = "pull request merged on {merged_on} after the last post, none still open"
+nobody_asked = "opened by a maintainer; nobody was asked and no pull request exists"
+recent_activity = "last activity on {acted_on}, still inside the window"
+maintainer_acted_last = "a maintainer acted last on {acted_on}; the contributor has not answered"
+contributor_acted_last = "the contributor acted last on {acted_on}; reply expected by {reply_due}"
 
 [budget]
 unpriced_model = "No price for model {model} in config/prices.toml; refusing to run it."

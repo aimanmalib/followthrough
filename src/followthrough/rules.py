@@ -37,6 +37,7 @@ class Decision:
     release_tag: str | None = None
     source: str = "reading"  # who said who waits: the reading, or the maintainers' status label (labels.py)
     waiting_on: str | None = None  # set when the label said it
+    where: int | None = None  # pull request the deciding act happened in (pr_activity.py, ADR 0026)
 
 
 @dataclass(frozen=True)

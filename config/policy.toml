@@ -66,6 +66,16 @@ path = "state/ledger.db"
 expiry_days = 30            # a reminder record older than this no longer suppresses a new draft
 namespace_prefix = "followthrough"
 
+[pr_activity]
+# Pull requests linked to an issue (ADR 0026). After the first decision, threads whose action is listed here are
+# read again with their pull requests: who acted last across the issue and its open pull requests decides.
+# Windows are [windows] follow_up_days (maintainer acted last) and maintainer_reply_days (contributor acted last).
+actions = ["FOLLOW_UP_DUE", "MAINTAINER_REPLY_PENDING", "TAKEOVER_ALLOWED"]
+# Pull request events that count as acting: opened, comment, review, inline (review comment on a line),
+# commit, force-push. Remove a kind to stop counting it.
+kinds = ["opened", "comment", "review", "inline", "commit", "force-push"]
+bot_suffix = "[bot]"        # logins ending with this are ignored (CI and automation)
+
 [github]
 api_base = "https://api.github.com"
 per_page = 100

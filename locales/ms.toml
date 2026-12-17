@@ -52,6 +52,7 @@ col_action = "Tindakan"
 col_threads = "Benang"
 guard_note = "Bacaan ditolak oleh semakan petikan: {rejected}. Benang yang tidak dapat dibaca: {failed}."
 from_label = "(siapa menunggu: label status penyelenggara)"
+in_pr = "(dalam permintaan tarik #{pr})"
 
 [errors]
 config_missing_file = "Fail config tiada: {path}"
@@ -82,6 +83,11 @@ fix_released = "pembaikan dikeluarkan dalam {release_tag} pada {released_on}"
 unclear = "bacaan benang ini tidak dapat disahkan"
 nothing_pending = "tiada siapa yang terlewat"
 read_failed = "benang ini tidak dapat dibaca"
+pr_merged = "permintaan tarik digabung pada {merged_on} selepas siaran terakhir, tiada lagi yang terbuka"
+nobody_asked = "dibuka oleh penyelenggara; tiada siapa diminta dan tiada permintaan tarik"
+recent_activity = "aktiviti terakhir pada {acted_on}, masih dalam tempoh"
+maintainer_acted_last = "penyelenggara bertindak terakhir pada {acted_on}; penyumbang belum menjawab"
+contributor_acted_last = "penyumbang bertindak terakhir pada {acted_on}; jawapan dijangka sebelum {reply_due}"
 
 [budget]
 unpriced_model = "Tiada harga untuk model {model} dalam config/prices.toml; model itu tidak dijalankan."

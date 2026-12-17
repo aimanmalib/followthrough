@@ -122,9 +122,8 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
         snapshot = client.snapshot(owner, name, now)
         client.write_snapshot(snapshot, now)
         client.save_cache()
-        requests = list(client.requests)
-        extra["http"] = {"requests": len(requests), "non_get": sum(1 for m, _, _ in requests if m != "GET")}
-        progress.fetched(len(snapshot["threads"]), extra["http"])
+        progress.fetched(len(snapshot["threads"]), {"requests": len(client.requests),
+                                                    "non_get": sum(1 for m, _, _ in client.requests if m != "GET")})
     else:
         snapshot = sw.load_json(_path(args.fixture or policy["sweep"]["fixture"]))
         fixture = snapshot.get("fixture", {})
@@ -137,6 +136,12 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
         report = sw.read_with_model(snapshot, now, ROOT, until=until, progress=progress)
         extra["reading"] = report.counts()
     rows = sw.decide_all(snapshot, report, now, policy)
+    if args.live:  # pull requests of the threads that need someone to act (ADR 0026), written again with them
+        rows, extra["pr_activity_threads"] = sw.with_pr_activity(client, snapshot, report, rows, now, policy)
+        client.write_snapshot(snapshot, now)
+        client.save_cache()
+        requests = list(client.requests)
+        extra["http"] = {"requests": len(requests), "non_get": sum(1 for m, _, _ in requests if m != "GET")}
     out_root = _path(args.out or policy["sweep"]["output_dir"])
     drafted: list[object] = []
     if args.draft:

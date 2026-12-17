@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from followthrough import agents, config, coverage, labels
+from followthrough import agents, config, coverage, labels, pr_activity
 from followthrough.agents import ReadOutcome, ReadReport
 from followthrough.ledger import ALLOW, Ledger, state_hash
 from followthrough.progress import Progress
@@ -82,7 +82,8 @@ def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime,
     """The rules' decision for every reading; None where the thread could not be read and has no label.
 
     A thread with one mapped status label is decided from the label first (ADR 0019); an unread thread whose
-    fix is in the latest release is still READY_TO_VERIFY (ADR 0021)."""
+    fix is in the latest release is still READY_TO_VERIFY (ADR 0021). A thread that carries pull request activity
+    is then decided again with it (ADR 0026)."""
     threads = {t["number"]: t for t in snapshot["threads"]}
     release = snapshot.get("latest_release")
     rows: list[tuple[ReadOutcome, Decision | None]] = []
@@ -95,7 +96,18 @@ def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime,
         else:
             rows.append((outcome, decide(checked.state, thread, now, policy, release) if checked
                          else ready_to_verify(thread, release, policy)))
+        if rows[-1][1] is not None and pr_activity.FIELD in thread:
+            rows[-1] = (outcome, pr_activity.revise(rows[-1][1], thread, now, policy))
     return rows
+
+
+def with_pr_activity(client: Any, snapshot: dict[str, Any], report: ReadReport, rows: list[tuple[ReadOutcome, Decision | None]],
+                     now: datetime, policy: Mapping[str, Any]) -> tuple[list[tuple[ReadOutcome, Decision | None]], int]:
+    """Read the pull requests of the threads whose first decision is in `[pr_activity] actions`, then decide again.
+
+    Only a live sweep calls this (it needs the GitHub client); returns the new rows and how many threads were read."""
+    read = pr_activity.collect(client, snapshot, pr_activity.candidates(rows, policy), now, policy)
+    return decide_all(snapshot, report, now, policy), read
 
 
 @dataclass

@@ -27,12 +27,12 @@ LABEL = "label"  # Decision.source when the maintainers' status label said who w
 def _item(outcome: ReadOutcome, decision: Decision | None) -> dict[str, Any]:
     if decision is None:
         return {"number": outcome.number, "action": NO_ACTION, "reason": READ_FAILED, "dates": {},
-                "release_tag": None, "guard_rejected": False, "source": None, "waiting_on": None}
+                "release_tag": None, "guard_rejected": False, "source": None, "waiting_on": None, "pr": None}
     dates = {k: v.isoformat() if isinstance(v, date) else str(v) for k, v in decision.dates.items()}
     return {"number": decision.number, "action": decision.action, "reason": decision.reason, "dates": dates,
             "release_tag": decision.release_tag,
             "guard_rejected": bool(outcome.checked and outcome.checked.rejected),
-            "source": decision.source, "waiting_on": _waiting_on(outcome, decision)}
+            "source": decision.source, "waiting_on": _waiting_on(outcome, decision), "pr": decision.where}
 
 
 def _waiting_on(outcome: ReadOutcome, decision: Decision) -> str | None:
@@ -66,6 +66,8 @@ def build(repo: str, now: datetime, mode: str, reader: str,
 def line(item: Mapping[str, Any], lang: str) -> str:
     """The neutral one-line explanation for an item, from the locale file."""
     text = t(f"reasons.{item['reason']}", lang, **item["dates"], release_tag=item["release_tag"] or "")
+    if item.get("pr") is not None:
+        text = f"{text} {t('digest.in_pr', lang, pr=item['pr'])}"
     return f"{text} {t('digest.from_label', lang)}" if item.get("source") == LABEL else text
 
 

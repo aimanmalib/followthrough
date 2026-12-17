@@ -167,6 +167,9 @@ class _FakeGitHub:
     def save_cache(self):
         return None
 
+    def timeline(self, owner, repo, number):  # pull request activity (ADR 0026): nothing linked
+        return []
+
 
 def _model_report(stopped=None):
     def fake(snapshot, now, root, **kwargs):
@@ -189,6 +192,8 @@ def test_cli_live_sweep_logs_http_methods(stopped, code, monkeypatch, tmp_path, 
     built = json.loads(capsys.readouterr().out)
     assert (built["mode"], built["reader"], built["repo"]) == ("live", "model", "o/r")
     assert built["http"] == {"requests": 2, "non_get": 0}
+    waiting = sum(built["counts"][a] for a in config.load("policy")["pr_activity"]["actions"])
+    assert built["pr_activity_threads"] == waiting
     assert built["stopped"] == stopped
     assert built["reading"]["threads"] == len(SNAPSHOT["threads"])
 
