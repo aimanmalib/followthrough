@@ -8,6 +8,10 @@ Providers come from config/ops.toml [matrix]:
   on 127.0.0.1 (repro/fake_messages.py). It proves the adapter and runtime path, not model behaviour.
 - `anthropic`: the real API with the reader model. Only with --live and the model key in the environment;
   the spend is booked in the budget ledger (config/budget.toml).
+- a column named in [matrix.presets] (such as `cortensor-portal`): the SDK's own provider setup preset, unchanged
+  (adapter, address, recommended model and key name come from openminion's setup catalog). Runs only when that key
+  is in the environment, with the column's own timeout and repeats. Not billed in USD; reported tokens are counted.
+--provider NAME runs only that column and merges it into the saved report; --append adds its runs to the saved ones.
 A provider that is not run is written as "not run". Each cell holds the probe, the outcome and what was seen.
 """
 
@@ -19,6 +23,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -34,6 +39,7 @@ from openminion import (
     tool,
 )
 from openminion.base.config import AgentProfileConfig, OpenMinionConfig, save_config
+from openminion.modules.llm.setup_catalog import get_setup_preset
 from pydantic import BaseModel
 
 from followthrough import config
@@ -67,8 +73,19 @@ def scripted(body: dict[str, Any]) -> list[dict[str, Any]]:
     return text_reply("done")(body)
 
 
+def preset_settings(preset_id: str) -> tuple[str, dict[str, Any]]:
+    """The runtime adapter and provider settings that openminion's setup preset `preset_id` writes."""
+    preset = get_setup_preset(preset_id)
+    settings: dict[str, Any] = {"model": preset.recommended_models[0], "base_url": preset.default_base_url,
+                                "api_key_env": preset.credential_env}
+    if preset.timeout_seconds:
+        settings["timeout_seconds"] = preset.timeout_seconds
+    return preset.runtime_adapter, settings
+
+
 @contextmanager
-def home(provider: str, model: str | None = None, base_url: str | None = None) -> Iterator[str]:
+def home(provider: str, model: str | None = None, base_url: str | None = None,
+         settings: dict[str, Any] | None = None) -> Iterator[str]:
     """A throw-away OpenMinion home whose one profile uses `provider`; deleted on exit."""
     root = Path(tempfile.mkdtemp(prefix="om-matrix-"))
     try:
@@ -79,11 +96,12 @@ def home(provider: str, model: str | None = None, base_url: str | None = None) -
         cfg.storage.path = str(root / "openminion.db")
         save_config(cfg, str(path), home_root=root)
         data = json.loads(path.read_text(encoding="utf-8"))
-        settings = data.setdefault("providers", {}).setdefault(provider, {})
+        written = data.setdefault("providers", {}).setdefault(provider, {})
+        written.update(settings or {})
         if model:
-            settings["model"] = model
+            written["model"] = model
         if base_url:
-            settings["base_url"] = base_url
+            written["base_url"] = base_url
         path.write_text(json.dumps(data, indent=2), encoding="utf-8")
         yield str(path)
     finally:
@@ -93,10 +111,21 @@ def home(provider: str, model: str | None = None, base_url: str | None = None) -
 class Runner:
     """Runs one turn in a fresh runtime and books the spend when the provider is billed."""
 
-    def __init__(self, config_path: str, matrix: dict[str, Any], spend: Spend | None, model: str) -> None:
+    def __init__(self, config_path: str, matrix: dict[str, Any], spend: Spend | None, model: str,
+                 timeout_s: float | None = None) -> None:
         self.config_path, self.spend, self.model = config_path, spend, model
-        self.timeout_s = float(matrix["timeout_s"])
+        self.timeout_s = float(timeout_s if timeout_s is not None else matrix["timeout_s"])
         self.freshness_marks = list(matrix["freshness_marks"])
+        self.tokens = {"input": 0, "output": 0, "turns": 0, "turns_without_usage": 0}
+
+    def count(self, result: Any) -> None:
+        """Add the tokens one finished turn reported; a turn that reports none is counted as such."""
+        stats = getattr(result, "stats", None) or {}
+        tokens_in, tokens_out = int(stats.get("input_tokens") or 0), int(stats.get("output_tokens") or 0)
+        self.tokens["input"] += tokens_in
+        self.tokens["output"] += tokens_out
+        self.tokens["turns"] += 1
+        self.tokens["turns_without_usage"] += int(tokens_in == 0 and tokens_out == 0)
 
     def turn(self, message: str, tools: list[Any], approval: Callable[..., bool] | None = None,
              output_type: type[BaseModel] | None = None) -> Any:
@@ -112,6 +141,7 @@ class Runner:
             raise
         finally:
             runtime.close()
+        self.count(result)
         if self.spend:
             self.spend.settle(held, self.model, result.stats, len(message), len(result.text or ""))
         return result
@@ -202,26 +232,58 @@ PROBES: dict[str, Callable[[Runner], tuple[bool, str]]] = {
 }
 
 
-def run_provider(name: str, matrix: dict[str, Any], spend: Spend | None, model: str) -> dict[str, dict[str, Any]]:
-    """Every probe `repeats` times, interleaved (all blocks, then all again), because a live model varies."""
+def run_provider(name: str, matrix: dict[str, Any], spend: Spend | None,
+                 model: str) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    """Every probe `repeats` times, interleaved (all blocks, then all again), because a live model varies.
+
+    Returns the cells and the column's own facts (repeats, timeout, model, tokens)."""
+    spec = matrix.get("presets", {}).get(name)
     fake = FakeMessages(scripted) if name == "anthropic-local" else None
-    provider = "echo" if name == "echo" else "anthropic"
+    if spec:
+        provider, settings = preset_settings(spec["preset"])
+        model, timeout_s, repeats = settings["model"], float(spec["timeout_s"]), int(spec["repeats"])
+    else:
+        provider = "echo" if name == "echo" else "anthropic"
+        settings = {"model": model} if name != "echo" else {}
+        timeout_s, repeats = float(matrix["timeout_s"]), int(matrix["repeats"])
     runs: dict[str, list[dict[str, Any]]] = {block: [] for block in PROBES}
     try:
-        with home(provider, model=None if name == "echo" else model,
-                  base_url=fake.base_url if fake else None) as path:
-            run = Runner(path, matrix, spend, model)
-            for _ in range(int(matrix["repeats"])):
+        with home(provider, base_url=fake.base_url if fake else None, settings=settings) as path:
+            run = Runner(path, matrix, spend, model, timeout_s=timeout_s)
+            for _ in range(repeats):
                 for block, probe in PROBES.items():
+                    started = time.monotonic()
                     try:
                         ok, seen = probe(run)
                     except Exception as exc:  # noqa: BLE001 -- one failing probe must not hide the others
                         ok, seen = False, f"error {type(exc).__name__}"
-                    runs[block].append({"ok": ok, "seen": seen})
+                    runs[block].append({"ok": ok, "seen": seen, "seconds": round(time.monotonic() - started, 1)})
     finally:
         if fake:
             fake.close()
-    return {block: {"passed": sum(r["ok"] for r in rs), "runs": rs} for block, rs in runs.items()}
+    cells = {block: {"passed": sum(r["ok"] for r in rs), "runs": rs} for block, rs in runs.items()}
+    meta = {"repeats": repeats, "timeout_s": timeout_s, "model": model, **run.tokens}
+    if spec:
+        meta.update(preset=spec["preset"], base_url=settings["base_url"])
+    return cells, meta
+
+
+def merge(report: dict[str, Any], name: str, cells: dict[str, dict[str, Any]], meta: dict[str, Any],
+          append: bool) -> dict[str, Any]:
+    """Put one column into a saved report; with `append`, add its runs and tokens to the column already there."""
+    out = json.loads(json.dumps(report))
+    columns = out.setdefault("columns", {})
+    old, old_meta = out["providers"].get(name), columns.get(name)
+    if append and isinstance(old, dict) and old_meta:
+        for block, cell_ in cells.items():
+            runs = old[block]["runs"] + cell_["runs"]
+            old[block] = {"passed": sum(r["ok"] for r in runs), "runs": runs}
+        meta = {**old_meta, **meta, **{k: old_meta[k] + meta[k]
+                                       for k in ("repeats", "input", "output", "turns", "turns_without_usage")}}
+        cells = old
+    out["providers"][name] = cells
+    columns[name] = meta
+    return out
 
 
 def cell(result: dict[str, Any]) -> str:
@@ -248,6 +310,8 @@ def main() -> int:
     parser.add_argument("--live", action="store_true", help="also run the billed provider (needs the model key)")
     parser.add_argument("--out", default=None)
     parser.add_argument("--table", metavar="REPORT", help="print the markdown table for a saved report and exit")
+    parser.add_argument("--provider", help="run only this column and merge it into the saved report")
+    parser.add_argument("--append", action="store_true", help="with --provider: add the runs to the saved column")
     args = parser.parse_args()
     ops, models = config.load("ops"), config.load("models")
     matrix = ops["matrix"]
@@ -269,21 +333,56 @@ def main() -> int:
     if set(matrix["blocks"]) != set(PROBES):
         print("config/ops.toml [matrix.blocks] must name every probe", file=sys.stderr)
         return 2
+    out = ROOT / (args.out or matrix["file"])
+    if args.provider:
+        return run_column(args, matrix, model, out)
     for name in matrix["providers"]:
         billed = name == matrix["live_provider"]
         if billed and not (args.live and os.environ.get(models["key_env"])):
             report["providers"][name] = "not run"
             continue
+        spec = matrix.get("presets", {}).get(name)
+        if spec and not os.environ.get(preset_settings(spec["preset"])[1]["api_key_env"]):
+            report["providers"][name] = "not run"
+            continue
         if billed:
             spend = Spend(ROOT, "matrix-" + datetime.now(UTC).strftime("%Y%m%dT%H%MZ"))
-        elif name != "echo":
+        elif name != "echo" and not spec:
             os.environ.setdefault(models["key_env"], matrix["placeholder_key"])  # the local endpoint ignores it
-        report["providers"][name] = run_provider(name, matrix, spend if billed else None, model)
+        cells, meta = run_provider(name, matrix, spend if billed else None, model)
+        report["providers"][name] = cells
+        if spec:
+            report.setdefault("columns", {})[name] = {"date": report["date"], "command": report["command"], **meta}
     if spend:
         report["usd"] = round(spend.sweep_usd, 6)
-    out = ROOT / (args.out or matrix["file"])
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
+    return 0
+
+
+def run_column(args: argparse.Namespace, matrix: dict[str, Any], model: str, out: Path) -> int:
+    """--provider: one column (not the billed one), merged into the saved report so the other columns stay."""
+    name = args.provider
+    spec = matrix.get("presets", {}).get(name)
+    if name not in matrix["providers"] or name == matrix["live_provider"]:
+        print(f"--provider takes an unbilled column from config/ops.toml [matrix] providers, not {name}",
+              file=sys.stderr)
+        return 2
+    if spec and not os.environ.get(preset_settings(spec["preset"])[1]["api_key_env"]):
+        print(f"{name}: the preset's key is not in the environment", file=sys.stderr)
+        return 2
+    import openminion
+    cells, meta = run_provider(name, matrix, None, model)
+    command = f"uv run python scripts/provider_matrix.py --provider {name}" + (" --append" if args.append else "")
+    meta = {"date": datetime.now(UTC).strftime("%Y-%m-%d"), "command": command,
+            "openminion": getattr(openminion, "__version__", "unknown"), **meta}
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    report = merge(saved, name, cells, meta, append=args.append)
+    order = [n for n in matrix["providers"] if n in report["providers"]]
+    report["providers"] = {n: report["providers"][n] for n in order}
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"providers": {name: report["providers"][name]}, "columns": {name: report["columns"][name]}},
+                     indent=2))
     return 0
 
 

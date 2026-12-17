@@ -239,9 +239,9 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
 - **The quote check rejects about half of fresh live readings.** That is the guard doing its job, but it means many
   threads end up unclear.
 - **No upstream fix pull request exists yet.** The four OpenMinion findings are filed as issues #1220 to #1223, all open with no reply on 16 December ([Upstream](#upstream)).
-- **Cortensor's own inference network is not used.** The agent calls Anthropic models through OpenMinion's built-in
-  provider; the optional Cortensor Portal path needs a Portal account this project does not have
-  ([attempt and Portal status, 17 December 2026](LEARNED.md#cortensor-portal)).
+- **The sweep does not use Cortensor's inference network.** The agent calls Anthropic models through OpenMinion's built-in
+  provider. The Cortensor Portal is a column in the provider matrix: on 17 December 2026 its plain turn completed and
+  the four tool and typed-output turns did not finish within 480 s ([Cortensor Portal](LEARNED.md#cortensor-portal)).
 - **The sandbox demo uses one account** for every seeded post, and the rules' clock is moved with `--now` instead of
   waiting 8 days.
 - **OpenMinion is pinned to 0.1.27.** The SDK releases every few days. The four findings and the demo were measured

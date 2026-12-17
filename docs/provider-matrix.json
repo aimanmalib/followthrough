@@ -265,7 +265,75 @@
           }
         ]
       }
+    },
+    "cortensor-portal": {
+      "typed_tool_arguments": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "error TurnTimeoutError",
+            "seconds": 486.0
+          }
+        ]
+      },
+      "dangerous_tool_approval": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "error ProviderError",
+            "seconds": 438.0
+          }
+        ]
+      },
+      "freshness_classifier": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "error TurnTimeoutError",
+            "seconds": 482.4
+          }
+        ]
+      },
+      "typed_output": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "TurnTimeoutError",
+            "seconds": 484.7
+          }
+        ]
+      },
+      "closure_judge": {
+        "passed": 1,
+        "runs": [
+          {
+            "ok": true,
+            "seen": "run_state completed, reply 12 chars",
+            "seconds": 105.2
+          }
+        ]
+      }
     }
   },
-  "usd": 0.070465
+  "usd": 0.070465,
+  "columns": {
+    "cortensor-portal": {
+      "date": "2026-12-17",
+      "command": "uv run python scripts/provider_matrix.py --provider cortensor-portal",
+      "openminion": "0.1.27",
+      "repeats": 1,
+      "timeout_s": 480.0,
+      "model": "oss-20b",
+      "input": 2339,
+      "output": 341,
+      "turns": 1,
+      "turns_without_usage": 0,
+      "preset": "cortensor-portal",
+      "base_url": "https://api.cortensor.app/v1"
+    }
+  }
 }

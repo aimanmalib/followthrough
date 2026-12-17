@@ -89,8 +89,12 @@ What broke and what to change, for anyone with an agent on the same versions (AD
 
 ## Cortensor Portal
 
-Status on 17 December 2026: not tried, no latency or tool-call numbers. All results above use the built-in
-`anthropic` provider or the key-free `echo` provider.
+Status later on 17 December 2026: a Portal account and key now exist, and the first run is in the provider matrix
+(BUILDING_BLOCKS.md, Provider matrix, column `cortensor-portal`). It used openminion's own `cortensor-portal` setup
+preset with model `oss-20b`, one request at a time and a 480 s turn limit, one run per probe. The plain turn
+completed in 105 s. The four turns that need a tool call or typed output did not finish: three hit the 480 s limit
+and one ended in a provider error. More runs follow. All other results above use the built-in `anthropic` provider
+or the key-free `echo` provider. The notes below are the earlier attempt, kept as written.
 
 - **Attempt, 17 December 2026.** The organizers' Discord answers on access (read that day) say a key comes from
   signing up on the Portal website and that Portal integration is optional for this hackathon. This project has
