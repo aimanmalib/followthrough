@@ -138,7 +138,7 @@ pengarang projek ini mempunyai 4 isu (#1220 hingga #1223, semuanya terbuka) dan 
 
 Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 
-- 574 ujian luar talian lulus dalam CI pada 17 Disember 2026 (UTC), tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
+- 581 ujian luar talian lulus dalam CI pada 17 Disember 2026 (UTC), tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
 - Kotak pasir: `deny` tidak mengepos apa-apa, `allow_once` mengepos tepat 1 komen, fail henti menamatkan larian dengan kod keluar 5.
 - Sapuan kedua tanpa perubahan menghasilkan 0 draf; satu benang berubah menghasilkan tepat 1.
 - Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET`, 0 tulis, setiap larian di bawah USD 1.00. Pada 17 Disember 2026 (UTC) sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit; larian pertama petang itu memutuskan 470 daripada 471. Setiap benang sapuan itu, dengan tindakan dan sebabnya, ada di [halaman hasil beku](https://aimanmalib.github.io/followthrough/ms/openminion/).

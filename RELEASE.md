@@ -20,7 +20,7 @@ Second release of Follow-Through, on the OpenMinion SDK 0.1.27 (pinned). Every n
 ### Measured
 
 - Offline suite at the v1.1.0 tag: 391 tests, all passed in CI (Depot) on 16 December 2026, with no key and no network.
-  The suite has grown since: 574 on 17 December 2026 (UTC) at commit ca26224 ([`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)).
+  The suite has grown since: 581 on 17 December 2026 (UTC) at commit 3d74422 ([`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)).
 - Key-free demo: 86 recorded model answers used, 0 missed; the same digest and 4 drafts; booked USD 0.031594.
 - Approval gate on 0.1.27, on the project's sandbox repository: `deny` posted 0 comments, `allow_once` posted exactly 1,
   byte-identical to the draft.
