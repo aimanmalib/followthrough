@@ -211,9 +211,12 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
   thread; the final run ended in 18 min 21 s with 32 of 134 read (see Limits).
 - **Quote check (H6):** on fresh live readings in November it rejected 29 of 64 (0.45): 22 of 41 in runs 2 to 4 and
   7 of 23 in the final run. In 28 of the 29 the model gave a follow-up time that matches no maintainer post.
-- **Follow-up audit:** a script checked all 29 "follow-up due" threads of the 16 December live sweep against their GitHub
-  timelines: 23 were past the 7-day limit with a maintainer's post last, 2 were a few hours early, and 4 had no maintainer request
-  to someone else. 28 of the 29 came from a status label, so this says little about the model's readings.
+- **Follow-up audit:** all 29 "follow-up due" threads of the 16 December sweep were checked against the linked pull
+  requests as well as the issues. 8 still had a maintainer acting last, 7 days or more before; 7 of those were right, and
+  in the eighth (#567) the maintainer's last message puts accepted work on hold, which only reading it shows. Reading the
+  pull requests changed 20 answers: in 14 the contributor had already acted in a pull request the old rule did not read.
+  The rule reads pull requests now, and those 29 threads are a test case ([what I learned](LEARNED.md)). An earlier run of
+  the same audit, issue only, confirmed 23; that figure was wrong (correction in `docs/TEST-RESULTS.md`).
 - **Label agreement (H2):** 0.171 and 0.204 after the quote check (0.293 and 0.347 as read) in the two November test runs,
   and 0.195 (0.293 as read) in a third run in December on the same 41 issues as the first, read a second time after
   tuning on the dev set only (ADR 0020). Target 0.80.

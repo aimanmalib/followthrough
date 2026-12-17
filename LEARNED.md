@@ -4,6 +4,27 @@ Feedback on OpenMinion from building Follow-Through on 0.1.23 and moving it to 0
 repository; measured numbers are in `docs/TEST-RESULTS.md`, the building blocks and their gaps in
 `BUILDING_BLOCKS.md`, scripts in `repro/`. Issue and fix status of each finding: [README, Upstream](README.md#upstream).
 
+## The answer was in the pull request
+
+On 16 December the sweep told me that 29 threads in openminion/openminion needed a follow-up. I checked each one. 7 were
+right.
+
+In 14 of them the contributor had already answered, only not on the issue. They had opened a pull request, pushed commits
+to it, or replied to a review there. In 5 more, a maintainer had been active in the pull request that week. #926 is the
+clearest one. A maintainer asked for a pull request on 3 December, the contributor opened #977, and my list still said
+nobody had replied. A maintainer who trusted it would have chased someone who was waiting for them.
+
+What changed:
+
+- The rule looks at reviews, commits and comments in linked pull requests, and uses whoever acted last (ADR 0026).
+- The audit script reads the same pull requests, and the old list is in its tests with the answers I checked by hand
+  (Follow-up due audit).
+- Still open: in #567 a maintainer acted last, but the message says the work is accepted and the merge is on hold. Only
+  reading that message shows it must not be chased.
+
+What would help in OpenMinion's process: a status label on the pull request too. All 280 open issues had one that day and
+none of the 125 open pull requests did, so the only way to know whose turn it is was to read the last message.
+
 ## What worked well
 
 - **`@tool` + approval callback is a real gate.** The callback receives the exact tool arguments, `deny`

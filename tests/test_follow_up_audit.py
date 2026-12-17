@@ -1,5 +1,6 @@
 """scripts/follow_up_audit.py: FOLLOW_UP_DUE items re-checked against a synthetic GitHub timeline (no network)."""
 
+import collections
 import email.message
 import importlib.util
 import io
@@ -15,6 +16,7 @@ from followthrough.github import GitHub
 ROOT = Path(__file__).resolve().parents[1]
 AS_OF = "2026-12-16T00:00:00Z"
 AUTHOR = "contrib"
+NONE = dict.fromkeys(("due", "replied", "replied_in_pr", "merged", "early", "no_request", "error"), 0)
 
 
 def _script():
@@ -75,9 +77,9 @@ TIMELINES = {
 
 def test_four_verdicts_from_synthetic_timelines():
     audit = _script().audit(_digest([1, 2, 3, 4]), FakeClient(TIMELINES), config.load("policy"), config.load("ops"))
-    assert audit["verdicts"] == {"due": 1, "replied": 1, "early": 1, "no_request": 1, "error": 0}
+    assert audit["verdicts"] == {**NONE, "due": 1, "replied": 1, "early": 1, "no_request": 1}
     assert audit["audited"] == 4 and audit["follow_up_due_in_digest"] == 4
-    assert audit["by_source"] == {"label": {"due": 1, "replied": 1, "early": 1, "no_request": 1, "error": 0}}
+    assert audit["by_source"] == {"label": {**NONE, "due": 1, "replied": 1, "early": 1, "no_request": 1}}
     assert audit["requested_on_matches"] == 1  # due threads only: thread 1 asked on the digest's requested_on
 
 
@@ -140,7 +142,7 @@ def test_reviews_and_commits():
         7: [_review("lead", "MEMBER", "2026-12-01T00:00:00Z", "changes_requested"), _commit("2026-12-03T00:00:00Z")],
     }
     audit = _script().audit(_digest([5, 6, 7]), FakeClient(timelines, is_pr={5, 6, 7}), policy, ops)
-    assert audit["verdicts"] == {"due": 1, "replied": 1, "early": 0, "no_request": 1, "error": 0}
+    assert audit["verdicts"] == {**NONE, "due": 1, "replied": 1, "no_request": 1}
 
 
 def test_output_is_counts_only_and_detail_is_separate():
@@ -176,3 +178,86 @@ def test_script_has_no_write_call():
     source = (ROOT / "scripts/follow_up_audit.py").read_text(encoding="utf-8")
     for word in ("POST", "PATCH", "PUT", "DELETE", ".post(", "post_comment"):
         assert word not in source
+
+
+# -- pull requests linked to the issue (ADR 0026, through followthrough.pr_activity) ----------------------------
+
+def _linked(pr, opened, merged_at=None, closed_at=None):
+    """Issue timeline event: pull request `pr` of the same repository cross-references the issue."""
+    source = {"number": pr, "pull_request": {"merged_at": merged_at}, "created_at": opened, "closed_at": closed_at,
+              "user": {"login": AUTHOR}, "author_association": "CONTRIBUTOR", "repository": {"full_name": "o/r"}}
+    return {"event": "cross-referenced", "created_at": opened, "source": {"issue": source}}
+
+
+def _pushed(when):
+    return {"event": "committed", "committer": {"date": when}, "author": {"date": when}}
+
+
+ASKED = _comment("lead", "MEMBER", "2026-12-01T00:00:00Z")
+
+
+def test_an_answer_in_a_linked_pull_request_is_a_reply():
+    timelines = {1: [ASKED, _linked(20, "2026-12-02T00:00:00Z")], 20: [_pushed("2026-12-03T00:00:00Z")]}
+    audit = _script().audit(_digest([1]), FakeClient(timelines), config.load("policy"), config.load("ops"))
+    assert audit["verdicts"] == {**NONE, "replied_in_pr": 1}
+    assert audit["changed_by_pull_requests"] == 1
+    assert audit["_detail"][0]["issue_only"] == "due" and audit["_detail"][0]["prs"] == [20]
+
+
+def test_a_maintainer_review_in_the_pull_request_restarts_the_window():
+    review = _review("lead", "MEMBER", "2026-12-12T00:00:00Z", "changes_requested")
+    timelines = {1: [ASKED, _linked(20, "2026-12-02T00:00:00Z")], 20: [_pushed("2026-12-03T00:00:00Z"), review]}
+    audit = _script().audit(_digest([1]), FakeClient(timelines), config.load("policy"), config.load("ops"))
+    assert audit["verdicts"] == {**NONE, "early": 1}
+
+
+def test_merged_after_the_request_with_nothing_open_is_not_due():
+    merged = _linked(20, "2026-11-25T00:00:00Z", merged_at="2026-12-05T00:00:00Z", closed_at="2026-12-05T00:00:00Z")
+    timelines = {1: [ASKED, merged], 20: []}
+    audit = _script().audit(_digest([1]), FakeClient(timelines), config.load("policy"), config.load("ops"))
+    assert audit["verdicts"] == {**NONE, "merged": 1}
+
+
+def test_a_closed_pull_request_does_not_count_and_the_future_is_ignored():
+    closed = _linked(20, "2026-12-02T00:00:00Z", closed_at="2026-12-04T00:00:00Z")
+    late = _linked(21, "2026-12-20T00:00:00Z")
+    timelines = {1: [ASKED, closed, late], 20: [_pushed("2026-12-03T00:00:00Z")], 21: [_pushed("2026-12-20T00:00:00Z")]}
+    audit = _script().audit(_digest([1]), FakeClient(timelines), config.load("policy"), config.load("ops"))
+    assert audit["verdicts"] == {**NONE, "due": 1} and audit["changed_by_pull_requests"] == 0
+
+
+def test_an_open_pull_request_in_the_snapshot_naming_the_issue_is_linked():
+    snapshot = {"threads": [{"number": 30, "is_pr": True, "title": "Fix it", "body": "Closes #1", "comments": [],
+                             "created_at": "2026-12-02T00:00:00Z", "author": {"login": AUTHOR, "maintainer": False}}]}
+    timelines = {1: [ASKED], 30: [_pushed("2026-12-04T00:00:00Z")]}
+    module = _script()
+    assert module.audit(_digest([1]), FakeClient(timelines), config.load("policy"), config.load("ops"))[
+        "verdicts"]["due"] == 1
+    audit = module.audit(_digest([1]), FakeClient(timelines), config.load("policy"), config.load("ops"), snapshot)
+    assert audit["verdicts"] == {**NONE, "replied_in_pr": 1}
+
+
+# The 29 FOLLOW_UP_DUE threads of the 16 December 2026 live sweep, from the fixture the sweep's own rule is tested on
+# (numbers, roles and times only). Hand check (tests/test_pr_activity.py EXPECTED): 7 are a real follow-up; #567's
+# maintainer accepts the work for later on its pull request, which a timeline cannot show.
+DUE_BY_HAND = {740, 754, 856, 901, 902, 1002, 1035}
+HELD = {567}
+
+
+def test_the_29_follow_up_due_threads_of_16_december():
+    module = _script()
+    doc = json.loads((ROOT / "fixtures/follow-up-2026-12-16.json").read_text(encoding="utf-8"))
+    as_of = module.parse_ts(doc["as_of"])
+    threads = [t for t in doc["threads"] if t["first"]["action"] == "FOLLOW_UP_DUE"]
+    assert len(threads) == 29
+    got, issue_only = {}, {}
+    for t in threads:
+        posts = [(module.parse_ts(p["at"]), "maintainer" if p["maintainer"] else "contributor") for p in t["posts"]]
+        activity = t["pr_activity"]
+        got[t["number"]] = module.verdict(posts + module.pr_events(activity), as_of, 7, activity["prs"])[0]
+        issue_only[t["number"]] = module.verdict(posts, as_of, 7)[0]
+    assert {n for n, v in got.items() if v == "due"} == DUE_BY_HAND | HELD
+    assert sum(v == "due" for v in issue_only.values()) == 27  # the old audit's reading, issue only
+    counts = collections.Counter(got.values())
+    assert counts == {"due": 8, "replied_in_pr": 14, "early": 7}
+    assert sum(got[n] != issue_only[n] for n in got) == 19

@@ -840,6 +840,47 @@ starts is named in the migration question. The race counts vary between runs bec
 
 ## Follow-up due audit (2026-12-16)
 
+**Correction, 17 December 2026:** the first run below read the issues only and confirmed 23 of 29. That was wrong. The
+audit now reads the pull requests linked to each issue through the same module as the sweep (`pr_activity`, ADR 0026),
+and on the same digest it confirms 8, of which 7 are right. The first run's table is kept below as it was.
+
+### Second run, issue and linked pull requests (2026-12-17)
+
+Same digest (live read-only sweep of `openminion/openminion`, 2026-12-16 06:22 UTC), same 29 items, events after the
+digest's time ignored. Run on 2026-12-17 with the audit script of the commit that adds this section, openminion 0.1.27. Linked = cross-referenced in
+the issue timeline, or an open pull request in the sweep's snapshot that names the issue.
+
+```sh
+uv run python scripts/follow_up_audit.py out/<date>/digest.json --snapshot state/snapshots/<repo>/<stamp>.json \
+  --detail out/audit-<date>.json
+```
+
+| Verdict | All | Decided by a label | Decided by a model reading |
+|---|---:|---:|---:|
+| `due`: a maintainer acted last, on the issue or in an open pull request, at least 7 full days before | 8 | 8 | 0 |
+| `replied_in_pr`: the contributor answered in a linked pull request after the last request | 14 | 14 | 0 |
+| `early`: a maintainer acted last less than 7 full days before | 7 | 6 | 1 |
+| `replied`: the contributor answered on the issue | 0 | 0 | 0 |
+| `merged`: a linked pull request merged after the request, none open | 0 | 0 | 0 |
+| `no_request`: no maintainer comment or review anywhere | 0 | 0 | 0 |
+| `error`: GitHub did not answer | 0 | 0 | 0 |
+| **Audited** | **29** | **28** | **1** |
+
+**8 of 29 confirmed; 7 were right.** Reading the pull requests changed 20 of the 29 verdicts against the issue-only
+reading. The audit made 147 requests, all `GET`, and cost no model money.
+
+- The 14 `replied_in_pr` threads: the contributor had pushed commits, commented or answered a review in a linked pull
+  request after the maintainer's last word on the issue. #926 is one: a maintainer asked for a pull request on
+  3 December and the contributor opened #977.
+- 5 of the 7 `early` threads were `due` on the issue alone: a maintainer had acted in the linked pull request within the
+  last 7 days.
+- One of the 8 `due` threads, #567, is not a real follow-up: the maintainer's last message on its pull request accepts the
+  work for later. A timeline cannot show that; only reading the message can, and the rule does not do that yet.
+- The 29 threads, with the answers checked by hand, are a test case in `tests/test_follow_up_audit.py`, built from
+  `fixtures/follow-up-2026-12-16.json` (numbers, roles and times only).
+
+### First run, issue only (2026-12-16)
+
 Were the "follow-up due" items of a live digest right? `scripts/follow_up_audit.py` (ADR 0025) reads each thread's GitHub
 timeline and checks it without a model. Digest: the live read-only sweep of `openminion/openminion` on 2026-12-16, 06:22 UTC.
 Audit run the same day, commit 7e357b4; events after the digest's own time are ignored.
