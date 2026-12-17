@@ -624,13 +624,16 @@ One read-only live sweep a day of `openminion/openminion`, reader `claude-haiku-
 repository). Dates are Malaysia time (UTC+8), start times are UTC. Numbers come from the `metrics.json` and
 `telemetry.json` of each run; only counts are published.
 
-**Coverage: how each open thread was decided.** Every thread is counted once, so the six columns from "label" to
-"not reached" add up to the open threads.
+**Coverage: how each open thread was decided.** Every thread is counted once, so the seven columns from "label" to
+"not reached" add up to the open threads. "Pull request activity" is the rule from ADR 0027 (an open pull request is
+decided from its own timeline); it did not exist before 18 December, shown as "–".
 
-| Date | Rules | Open threads | Label or release rule | From cache | New valid readings | Rejected by the guard | Failed turns | Not reached | Decided |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| 2026-12-16 | old rule: the issue alone, every thread needs a reading | 403 | 0 | 11 | 23 | 13 | 9 | 347 | 34 (8.4%) |
-| 2026-12-17 | label first, linked pull requests read (commit b5daba0) | 431 | 240 | 49 | 12 | 11 | 3 | 116 | 301 (69.8%) |
+| Date | Rules | Open threads | Label or release rule | Pull request activity | From cache | New valid readings | Rejected by the guard | Failed turns | Not reached | Decided |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 2026-12-16 | old rule: the issue alone, every thread needs a reading | 403 | 0 | – | 11 | 23 | 13 | 9 | 347 | 34 (8.4%) |
+| 2026-12-17 | label first, linked pull requests read (commit b5daba0) | 431 | 240 | – | 49 | 12 | 11 | 3 | 116 | 301 (69.8%) |
+| 2026-12-18 (18:21 UTC) | as above, and open pull requests decided from their own activity (commit 2d9b8c8) | 471 | 275 | 123 | 62 | 10 | 1 | 0 | 0 | 470 (99.8%) |
+| 2026-12-18 (18:33 UTC, repeat) | same code, run again once because a reading was rejected | 472 | 275 | 123 | 72 | 2 | 0 | 0 | 0 | 472 (100.0%) |
 
 **The run itself.**
 
@@ -638,6 +641,8 @@ repository). Dates are Malaysia time (UTC+8), start times are UTC. Numbers come 
 |---|---|---|---|---|---|---|---:|---:|---|---:|---:|
 | 2026-12-16 | 21:23 | 1.0.0 | 0.1.23 | 4 / 0 / 0 / 5 / 394 (old rule) | 5 / 68 | 23 / 13 / 9 | 0.448406 | 17.0 | 8 to 29 | 693 | 0 |
 | 2026-12-17 | 02:43 | 1.1.0 + b5daba0 | 0.1.27 | 17 / 1 / 18 / 68 / 327 | 68 / 68 | 12 / 12 / 4 | 0.305519 | 20.1 | 11 to 37 | 872 | 0 |
+| 2026-12-18 | 18:21 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 324 | 68 / 68 | 10 / 2 / 1 | 0.126091 | 7.1 | 18 to 36 | 975 | 0 |
+| 2026-12-18 | 18:33 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 325 | 68 / 68 | 2 / 0 / 1 | 0.036880 | 4.4 | 15 to 24 | 976 | 0 |
 
 How to read the columns:
 
@@ -669,6 +674,18 @@ cost USD 0.282625 and has no row above. Commit b5daba0 fixes the text, and a tes
 16 December fixture in both languages. The 16 valid readings of that attempt were already saved, so they are part of the
 49 "from cache"; without them the 02:43 run would have had 16 fewer. Spend ledger total after both: USD 9.78 of the
 USD 20.00 limit.
+
+2026-12-18 is the published result: the numbers on the page, in the READMEs and in the video come from the 18:33 run.
+Both runs started on 17 December in UTC, which is already 18 December in Malaysia. Each finished by itself (exit code
+0), well inside 20 minutes and USD 1.00, and every GitHub request was a `GET`. The first run (18:21) decided 470 of 471
+open threads: the quote check rejected 2 of 12 fresh readings (1 `follow_up_not_maintainer`, 1
+`open_request_incomplete`), and one of those two threads had no label to fall back on. As planned for a rejected
+reading, the sweep ran once more. The repeat reused the 10 good readings from the cache, read the rest again, and
+decided all 472 open threads (one more was open by then): 275 by label, 123 from pull request
+activity, 72 from cached readings and 2 from new readings, with no rejection. So a complete sweep is **met** for the
+first time, on the repeat; the first run alone missed it by one thread. 397 of the 472 threads were decided without a
+model turn. One model turn failed in the repeat; a label or pull request rule still decided its thread.
+Spend ledger total after both: USD 10.45 of the USD 20.00 limit.
 
 ## Open pull requests (17 December 2026)
 
