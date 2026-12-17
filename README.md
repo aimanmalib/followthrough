@@ -220,7 +220,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 
 All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), which also lists every failure.
 
-- **Offline suite:** 581 tests passed in CI on 17 December 2026 (UTC), with no key and no network. Public CI also runs the
+- **Offline suite:** 584 tests passed in CI on 17 December 2026 (UTC), with no key and no network. Public CI also runs the
   fixture sweep in both languages, the key-free Docker demo, and `demo/run.sh` under bash 3.2 (the macOS shell).
 - **Approval gate (H4):** in the sandbox demo, `deny` posted nothing, `allow_once` posted exactly 1 comment
   (byte-identical to the saved draft), and a stop file ended the run with exit code 5 before any request.
