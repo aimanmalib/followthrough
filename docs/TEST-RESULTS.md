@@ -646,7 +646,7 @@ decided from its own timeline); it did not exist before 18 December, shown as "â
 
 How to read the columns:
 
-- "Decided" = label or release rule + from cache + new valid readings. "No action" includes the threads that were not
+- "Decided" = label or release rule + pull request activity + from cache + new valid readings. "No action" includes the threads that were not
   read (failed turns and not reached), so it is not a count of threads that were checked and found quiet.
 - A thread whose reading was rejected or failed still counts as decided by label when it carries one mapped status
   label. That is why the second table can show one more rejected and one more failed turn than the first.
@@ -675,7 +675,7 @@ cost USD 0.282625 and has no row above. Commit b5daba0 fixes the text, and a tes
 49 "from cache"; without them the 02:43 run would have had 16 fewer. Spend ledger total after both: USD 9.78 of the
 USD 20.00 limit.
 
-2026-12-18 is the published result: the numbers on the page, in the READMEs and in the video come from the 18:33 run.
+2026-12-18 is the result to publish: the page, the READMEs and the video use (or will use) the 18:33 run.
 Both runs started on 17 December in UTC, which is already 18 December in Malaysia. Each finished by itself (exit code
 0), well inside 20 minutes and USD 1.00, and every GitHub request was a `GET`. The first run (18:21) decided 470 of 471
 open threads: the quote check rejected 2 of 12 fresh readings (1 `follow_up_not_maintainer`, 1
