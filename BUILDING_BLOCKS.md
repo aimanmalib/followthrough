@@ -35,11 +35,11 @@ Command: `uv run python scripts/provider_matrix.py --live` (needs the model key;
 
 | Block | `echo` | `anthropic-local` | `anthropic` | `cortensor-portal` |
 |---|---|---|---|---|
-| Typed tool arguments (the model calls the tool) | 0 of 3 passed; handler calls 0, number arrived as -, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 0 of 1 passed; error TurnTimeoutError |
-| Dangerous tool + approval callback (explicit tool request, deny then allow once) | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 0 of 1 passed; error ProviderError |
-| Freshness classifier (plain request with a date in the payload) | 0 of 3 passed; approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 0 of 1 passed; error TurnTimeoutError |
-| Typed output (`output_type=` on `subagent`) | 3 of 3 passed; output Pick, run_state completed | 3 of 3 passed; output Pick, run_state completed | 1 of 3 passed; failed: AgentOutputValidationError | 0 of 1 passed; TurnTimeoutError |
-| Closure judge (plain turn) | 3 of 3 passed; run_state completed, reply 40 chars | 3 of 3 passed; run_state completed, reply 12 chars | 3 of 3 passed; run_state completed, reply 199 chars | 1 of 1 passed; run_state completed, reply 12 chars |
+| Typed tool arguments (the model calls the tool) | 0 of 3 passed; handler calls 0, number arrived as -, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 0 of 3 passed; error TurnTimeoutError |
+| Dangerous tool + approval callback (explicit tool request, deny then allow once) | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 0 of 3 passed; error ProviderError |
+| Freshness classifier (plain request with a date in the payload) | 0 of 3 passed; approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 0 of 3 passed; error TurnTimeoutError |
+| Typed output (`output_type=` on `subagent`) | 3 of 3 passed; output Pick, run_state completed | 3 of 3 passed; output Pick, run_state completed | 1 of 3 passed; failed: AgentOutputValidationError | 2 of 3 passed; failed: TurnTimeoutError |
+| Closure judge (plain turn) | 3 of 3 passed; run_state completed, reply 40 chars | 3 of 3 passed; run_state completed, reply 12 chars | 3 of 3 passed; run_state completed, reply 199 chars | 3 of 3 passed; run_state completed, reply 12 chars |
 
 - `echo`: OpenMinion's built-in local provider. It replies with the input and never calls a tool, so the two rows
   that need the model to call a tool fail by design. The explicit tool request (`tool <name> <JSON>`) needs no
@@ -49,10 +49,13 @@ Command: `uv run python scripts/provider_matrix.py --live` (needs the model key;
 - `anthropic`: the real API.
 - `cortensor-portal`: openminion's own `cortensor-portal` setup preset as shipped (OpenAI-compatible adapter,
   `https://api.cortensor.app/v1`, model `oss-20b`, key `CORTENSOR_API_KEY`), one request at a time, 480 s per turn,
-  1 run per probe. Measured on 2026-12-17 with `uv run python scripts/provider_matrix.py --provider cortensor-portal`
-  (merges this column into the saved report; `--append` adds more runs). The plain turn completed in 105 s; the four
-  tool and typed-output turns hit the 480 s turn limit or a provider error. Finished turns reported 2,339 input and
-  341 output tokens; turns that did not finish report none. A failed or timed-out turn is a result, not a skipped cell.
+  3 runs per probe on 2026-12-17 (`uv run python scripts/provider_matrix.py --provider cortensor-portal`, then
+  `--append` twice). The plain turn passed 3 of 3 and typed output 2 of 3. The three tool rows (typed tool arguments,
+  dangerous tool approval, freshness) passed 0 of 9: each run hit the 480 s limit or ended in a provider error with
+  no detail in the log.
+  Finished turns reported 12,866 input and 2,258 output tokens; turns that did not finish report none. A failed or
+  timed-out turn is a result, not a skipped cell. The real pull request readings on this column are in
+  [the feedback note](LEARNED.md#cortensor-portal).
 - Typed output passed 1 of 3 times on the live model. That is why the reader and the drafter send their result
   through a typed tool call rather than the final reply (ADR 0004).
 - The short plain request in the freshness row reached the approval callback 3 of 3 times on the live model. The

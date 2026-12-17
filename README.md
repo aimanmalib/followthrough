@@ -242,8 +242,9 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
   threads end up unclear.
 - **No upstream fix pull request exists yet.** The four OpenMinion findings are filed as issues #1220 to #1223, all open with no reply on 16 December ([Upstream](#upstream)).
 - **The sweep does not use Cortensor's inference network.** The agent calls Anthropic models through OpenMinion's built-in
-  provider. The Cortensor Portal is a column in the provider matrix: on 17 December 2026 its plain turn completed and
-  the four tool and typed-output turns did not finish within 480 s ([Cortensor Portal](LEARNED.md#cortensor-portal)).
+  provider. The Cortensor Portal (`oss-20b`, 17 December 2026, three runs each) passed the plain turn 3 of 3 and typed
+  output 2 of 3, but no turn that needs a tool call finished: 0 of 9 tool probes and 0 of 3 real pull request
+  readings, each at the 480 s limit or a provider error ([Cortensor Portal](LEARNED.md#cortensor-portal)).
 - **The sandbox demo uses one account** for every seeded post, and the rules' clock is moved with `--now` instead of
   waiting 8 days.
 - **OpenMinion is pinned to 0.1.27.** The SDK releases every few days. The four findings and the demo were measured

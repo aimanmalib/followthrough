@@ -89,24 +89,29 @@ What broke and what to change, for anyone with an agent on the same versions (AD
 
 ## Cortensor Portal
 
-Status later on 17 December 2026: a Portal account and key now exist, and the first run is in the provider matrix
-(BUILDING_BLOCKS.md, Provider matrix, column `cortensor-portal`). It used openminion's own `cortensor-portal` setup
-preset with model `oss-20b`, one request at a time and a 480 s turn limit, one run per probe. The plain turn
-completed in 105 s. The four turns that need a tool call or typed output did not finish: three hit the 480 s limit
-and one ended in a provider error. More runs follow. All other results above use the built-in `anthropic` provider
-or the key-free `echo` provider. The notes below are the earlier attempt, kept as written.
+17 December 2026, openminion 0.1.27, provider preset `cortensor-portal`, model `oss-20b`, one request at a time, timeout 480 s.
 
-- **Attempt, 17 December 2026.** The organizers' Discord answers on access (read that day) say a key comes from
-  signing up on the Portal website and that Portal integration is optional for this hackathon. This project has
-  no Portal account, so there is no key and nothing was run.
-- **Public status read the same day** (HTTP 200 for each page):
-  - <https://portal.cortensor.network/> serves a page titled "Cortensor Portal" with no
-    documented sign-up steps.
-  - The Portal auth and API key note is marked as a draft and says sign-in is still being settled:
-    <https://docs.cortensor.network/community-and-ecosystem/products-and-agents/cortensor-portal/cortensor-portal-v1/cortensor-portal-v1-auth-api-keys-usage-free-plan-and-payment-direction.md>
-  - The Web2 API reference (<https://docs.cortensor.network/getting-started/web2-api-reference.md>) is marked as an
-    early draft. It documents router node endpoints (`POST /api/v1/completions`) with a bearer key, not the
-    Anthropic Messages shape that OpenMinion's built-in `anthropic` provider speaks.
-- **What a run would need.** A key, and either an OpenMinion provider for the router API or a small adapter.
-  The provider matrix would then take it as a new column: one name in `config/ops.toml [matrix] providers` and one
-  branch in `run_provider` (`scripts/provider_matrix.py`), and its five probes would give the first numbers.
+Getting in was quick: a free account, one API key, no card. `openminion setup --provider cortensor-portal --model oss-20b` knew the address and the key name already.
+
+| What I ran | Runs | Passed | Median time | Slowest |
+|---|---|---|---|---|
+| Typed tool arguments | 3 | 0 | 486 s | 490 s |
+| Dangerous tool, deny then allow once | 3 | 0 | 291 s | 438 s |
+| Freshness classifier | 3 | 0 | 482 s | 489 s |
+| Typed output | 3 | 2 | 212 s | 485 s |
+| Closure judge, plain turn | 3 | 3 | 131 s | 221 s |
+| Read one real maintainer message and answer "does it ask for something?" | 3 | 0 | 484 s | 494 s |
+
+The first five rows are the provider matrix probes (`scripts/provider_matrix.py`, BUILDING_BLOCKS.md). The last row is
+the sweep's real pull request job (ADR 0027) on three open OpenMinion pull requests, #1037, #980 and #750: the newest
+maintainer message of each kind among the readings checked by hand, read in a fresh turn with no cache
+(`scripts/provider_readings.py`). Raw runs: `docs/provider-matrix.json`. No charge: the Portal is a free preview.
+
+- What worked: sign-up, the key and the preset. The plain turn passed 3 of 3 and typed output 2 of 3. Finished turns
+  used 12,866 input and 2,258 output tokens in all, far under the account limit of 200,000 tokens per 2 hours.
+  `/v1/models` listed `gemma4`, `oss-120b`, `oss-20b` and `qwen` at 07:33 UTC.
+- What did not: every turn that needs a tool call. The three tool probes passed 0 of 9 and the real readings 0 of
+  3: each hit the 480 s limit or ended in a provider error that carried no detail. The pull request reading is a
+  tool job (fetch the message, then submit the answer with a quote), so `oss-20b` on the Portal cannot do it today.
+- What I would change: carry the HTTP status and body inside OpenMinion's `ProviderError`, so a failed turn says why,
+  and run the same probes on `oss-120b` before moving any reading to the Portal.

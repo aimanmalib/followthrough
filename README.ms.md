@@ -139,8 +139,9 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
 - Tiada pull request pembaikan di huluan lagi. Empat dapatan OpenMinion sudah difailkan sebagai isu #1220 hingga #1223, semuanya terbuka tanpa balasan pada 16 Disember ([Huluan](#huluan)).
 - Sapuan tidak memakai rangkaian inferens Cortensor; ejen memanggil model Anthropic melalui penyedia terbina OpenMinion.
-  Portal Cortensor ialah satu lajur dalam matriks penyedia: pada 17 Disember 2026 giliran biasanya selesai, dan empat
-  giliran alat dan output bertaip tidak selesai dalam 480 s ([Portal Cortensor](LEARNED.md#cortensor-portal)).
+  Portal Cortensor (`oss-20b`, 17 Disember 2026, tiga larian setiap satu) lulus giliran biasa 3 daripada 3 dan output
+  bertaip 2 daripada 3, tetapi tiada giliran yang memerlukan panggilan alat selesai: 0 daripada 9 ujian alat dan 0
+  daripada 3 bacaan pull request sebenar, setiap satu pada had 480 s atau ralat penyedia ([Portal Cortensor](LEARNED.md#cortensor-portal)).
 - OpenMinion dipin pada 0.1.27. Empat dapatan dan demo diukur semula pada 0.1.27; sapuan hidup dan larian persetujuan
   label bulan November memakai 0.1.23.
 

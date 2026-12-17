@@ -77,6 +77,26 @@ freshness_classifier = "Freshness classifier (plain request with a date in the p
 typed_output = "Typed output (`output_type=` on `subagent`)"
 closure_judge = "Closure judge (plain turn)"
 
+[matrix.blocks_short]
+# probe -> row name in the LEARNED.md Cortensor Portal table (scripts/provider_readings.py --table)
+typed_tool_arguments = "Typed tool arguments"
+dangerous_tool_approval = "Dangerous tool, deny then allow once"
+freshness_classifier = "Freshness classifier"
+typed_output = "Typed output"
+closure_judge = "Closure judge, plain turn"
+
+[matrix.readings]
+# scripts/provider_readings.py: the real pull request job (ADR 0027) on a preset column, one fresh turn per reading.
+# The newest maintainer message of each kind among the 19 hand-checked readings of 16 December: a review that asks
+# for nothing, a review that asks, a comment that asks. The one reading where hand and model disagree is left out.
+column = "cortensor-portal"
+numbers = [1037, 980, 750]
+repeats = 1
+snapshot_dir = "state/snapshots/openminion__openminion"   # newest private snapshot; message text never leaves it
+reference = "fixtures/open-prs-2026-12-16.json"           # stored readings; a message newer than its as_of is refused
+row = "Read one real maintainer message and answer \"does it ask for something?\""
+price = { input_per_mtok = 0.0, output_per_mtok = 0.0 }  # the Portal free preview has no charge
+
 [audit]
 # scripts/follow_up_audit.py (ADR 0025): re-checks FOLLOW_UP_DUE items of one live digest against the GitHub timeline.
 # GET only; the window is policy.toml [windows] follow_up_days. The audit keeps its own maintainer set so it does not
