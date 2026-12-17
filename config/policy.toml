@@ -99,3 +99,8 @@ timeout_s = 30
 parallel_reads = 4          # threads whose comments and timelines are read at once; 1 = one after another
 max_pages = 20              # hard stop on pagination for one list call
 token_env = "GITHUB_TOKEN"  # read from the environment only; never written to disk, logs or prompts
+# Rate limit used up: 0 = stop at once and say when it resets. Above 0 = total seconds the run may sleep until the
+# reset time (plus the margin) and ask again; the scheduled sweep workflow sets it through the variable below (ADR 0029).
+rate_limit_wait_s = 0
+rate_limit_margin_s = 30
+rate_limit_wait_env = "FOLLOWTHROUGH_RATE_LIMIT_WAIT_S"

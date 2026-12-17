@@ -5,6 +5,9 @@ GET before a request object is even built. The token comes from the environment 
 in config (`github.token_env`); it is held in memory only, never written to the cache, the
 snapshot, logs or any model prompt. Conditional requests (ETag / If-None-Match) keep repeat
 sweeps cheap: a 304 reply is served from the local cache and does not count against the rate limit.
+When the rate limit is used up the client stops with `RateLimited`, unless a wait budget is set
+(`github.rate_limit_wait_s`, or the environment variable named in `github.rate_limit_wait_env`): then it
+sleeps until GitHub's reset time plus a margin and asks again, until the budget is spent (ADR 0029).
 """
 
 from __future__ import annotations
@@ -12,6 +15,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -42,7 +47,9 @@ class WriteRefused(GitHubError):
 
 
 class RateLimited(GitHubError):
-    """GitHub said the rate limit is used up."""
+    """GitHub said the rate limit is used up. `wait` = seconds until it is worth asking again (None = unknown)."""
+
+    wait: float | None = None
 
 
 def rate_limit_message(reset: str | None, now: datetime | None = None) -> str:
@@ -53,6 +60,21 @@ def rate_limit_message(reset: str | None, now: datetime | None = None) -> str:
         return t("github.rate_limited", reset="?", minutes="?")
     minutes = max(0, -(-int((at - (now or datetime.now(UTC))).total_seconds()) // 60))
     return t("github.rate_limited", reset=at.strftime("%H:%M"), minutes=minutes)
+
+
+def wait_seconds(headers: Any, now: float, margin: float) -> float | None:
+    """Seconds to wait before asking again after a rate-limit reply, or None when the reply says nothing usable.
+
+    `Retry-After` (secondary limits) wins; otherwise `X-RateLimit-Reset` (epoch seconds) when the remaining count is 0."""
+    retry = headers.get("Retry-After")
+    if retry and retry.strip().isdigit():
+        return int(retry) + margin
+    if headers.get("X-RateLimit-Remaining") == "0":
+        try:
+            return max(0.0, int(headers.get("X-RateLimit-Reset") or "") - now) + margin
+        except ValueError:
+            return None
+    return None
 
 
 def is_maintainer(login: str, association: str, policy: Mapping[str, Any]) -> bool:
@@ -74,6 +96,8 @@ class GitHub:
         env: Mapping[str, str] | None = None,
         opener: Opener | None = None,
         root: Path | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.time,
     ) -> None:
         self.policy = policy if policy is not None else load("policy")
         gh = self.policy["github"]
@@ -84,7 +108,14 @@ class GitHub:
         self.parallel = max(1, int(gh["parallel_reads"]))
         self.root = root or ROOT
         self.cache_path = self.root / gh["etag_cache"]
-        self._token = (env if env is not None else os.environ).get(gh["token_env"], "")
+        environ = env if env is not None else os.environ
+        self._token = environ.get(gh["token_env"], "")
+        wait_env = gh.get("rate_limit_wait_env", "")
+        self.wait_budget = float((environ.get(wait_env) if wait_env else None) or gh.get("rate_limit_wait_s", 0))
+        self.wait_margin = float(gh.get("rate_limit_margin_s", 0))
+        self.waited = 0.0  # seconds slept on rate limits in this run
+        self._sleep, self._clock = sleep, clock
+        self._wait_lock = threading.Lock()
         self._open = opener or urllib.request.urlopen
         self._cache: dict[str, dict[str, Any]] = self._load_cache()
         self.requests: list[tuple[str, str, int]] = []  # (method, path, status) — method log for metrics
@@ -120,9 +151,30 @@ class GitHub:
         return headers
 
     def request(self, method: str, url: str) -> tuple[Any, str | None]:
-        """Send one request; only GET is allowed. Returns (json body, next-page url)."""
+        """Send one request; only GET is allowed. Returns (json body, next-page url).
+
+        A rate-limit reply is retried after the reset time while the wait budget lasts."""
         if method.upper() != READ_METHOD:
             raise WriteRefused(t("github.write_refused", method=method))
+        while True:
+            try:
+                return self._request_once(url)
+            except RateLimited as err:
+                if not self._wait(err.wait):
+                    raise
+
+    def _wait(self, seconds: float | None) -> bool:
+        """Sleep `seconds` if the budget allows; False = give up. One thread at a time, so parallel reads share the budget."""
+        if seconds is None:
+            return False
+        with self._wait_lock:
+            if self.waited + seconds > self.wait_budget:
+                return False
+            self.waited += seconds
+            self._sleep(seconds)
+        return True
+
+    def _request_once(self, url: str) -> tuple[Any, str | None]:
         req = urllib.request.Request(url, headers=self._headers(url), method=READ_METHOD)
         path = urllib.parse.urlsplit(url).path
         try:
@@ -136,8 +188,11 @@ class GitHub:
             if err.code == 304 and url in self._cache:
                 cached = self._cache[url]
                 return cached["body"], cached.get("next")
-            if err.code in (403, 429) and err.headers.get("X-RateLimit-Remaining") == "0":
-                raise RateLimited(rate_limit_message(err.headers.get("X-RateLimit-Reset"))) from None
+            wait = wait_seconds(err.headers, self._clock(), self.wait_margin) if err.code in (403, 429) else None
+            if wait is not None:
+                limited = RateLimited(rate_limit_message(err.headers.get("X-RateLimit-Reset")))
+                limited.wait = wait
+                raise limited from None
             raise GitHubError(t("github.http_error", status=err.code, path=path)) from None
         self.requests.append((READ_METHOD, path, status))
         match = _NEXT_LINK.search(link or "")

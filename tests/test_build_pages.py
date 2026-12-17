@@ -37,8 +37,9 @@ def test_builds_landing_and_digest_pages_with_assets(runs: Path, tmp_path: Path)
     site = tmp_path / "site"
     cfg = build_pages.load("pages")
     written = build_pages.build(runs, site)
-    expected = {f"{p}index.html" for p in [*cfg["paths"].values(), *cfg["digest_paths"].values()]}
-    assert len(expected) == 4
+    expected = {f"{p}index.html" for p in [*cfg["paths"].values(), *cfg["digest_paths"].values(),
+                                          *cfg["latest_paths"].values()]}
+    assert len(expected) == 6
     summary = next(iter(cfg["digest_paths"].values())) + cfg["landing"]["summary_file"]
     assert sorted(p.relative_to(site).as_posix() for p in written) == sorted(expected | {summary})
     for key in ("image", "icon"):
@@ -93,3 +94,49 @@ def test_page_without_head_fails_loudly() -> None:
 def test_missing_run_fails_loudly(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         build_pages.build(tmp_path / "nothing", tmp_path / "site")
+
+
+@pytest.fixture()
+def latest(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Path:
+    """A real sweep's digest.json + metrics.json (offline fixture) in the folder layout of the daily sweep."""
+    from followthrough import cli
+    folder = tmp_path / "latest"
+    assert cli.main(["sweep", "--fixture", "--format", "json", "--out", str(folder)]) == 0
+    capsys.readouterr()
+    return folder
+
+
+def test_daily_sweep_page_in_every_language(runs: Path, latest: Path, tmp_path: Path) -> None:
+    # ADR 0029: the scheduled sweep's newest run becomes /openminion/latest/ and /ms/openminion/latest/.
+    site = tmp_path / "site"
+    cfg = build_pages.load("pages")
+    build_pages.build(runs, site, latest=latest)
+    run = build_pages.newest_run(latest)
+    assert run is not None
+    as_of = json.loads((run / "digest.json").read_text(encoding="utf-8"))["as_of"]
+    for lang, path in cfg["latest_paths"].items():
+        html = (site / path / "index.html").read_text(encoding="utf-8")
+        assert f'<html lang="{lang}">' in html and f'datetime="{as_of}"' in html
+        assert f'<link rel="canonical" href="{cfg["site_url"] + path}">' in html
+        assert cfg["latest_repo"] in html  # in the description: the page says which repository the daily sweep reads
+
+
+def test_daily_sweep_page_says_when_none_is_published(runs: Path, tmp_path: Path) -> None:
+    site = tmp_path / "site"
+    cfg = build_pages.load("pages")
+    build_pages.build(runs, site, latest=tmp_path / "no-cache")
+    for lang, path in cfg["latest_paths"].items():
+        html = (site / path / "index.html").read_text(encoding="utf-8")
+        assert build_pages.escape(build_pages.t("pages.latest_missing", lang)) in html
+        assert f'href="{cfg["site_url"] + cfg["paths"][lang]}"' in html
+        assert "datetime=" not in html  # no date of a sweep that did not happen
+
+
+def test_newest_finished_run_wins(tmp_path: Path) -> None:
+    for day, files in (("2026-12-17", ("digest.json", "metrics.json")), ("2026-12-18", ("digest.json", "metrics.json")),
+                       ("2026-12-19", ("digest.json",))):  # the 19th has no metrics.json: unfinished
+        (tmp_path / day).mkdir()
+        for name in files:
+            (tmp_path / day / name).write_text("{}", encoding="utf-8")
+    assert build_pages.newest_run(tmp_path) == tmp_path / "2026-12-18"
+    assert build_pages.newest_run(None) is None

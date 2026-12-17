@@ -172,6 +172,10 @@ made_by = "followthrough {version} · built on the OpenMinion SDK"
 [pages]
 description = "An agent that applies a repository's CONTRIBUTING follow-up rules every day and drafts each follow-up for a human to approve. Sample digest for a synthetic repository."
 image_alt = "Follow-Through: your follow-up rules, applied every day, with a human approving every comment. Next to it, the digest for the synthetic sample repository in a browser and on a phone."
+latest_description = "The daily labels-only sweep of {repo}, rebuilt every day by a scheduled workflow: thread numbers, dates and counts, no text from the threads."
+latest_missing_title = "Daily sweep of {repo}: not published yet"
+latest_missing = "No scheduled daily sweep of this repository has been published yet. This page is replaced by the first one that finishes."
+latest_home = "Back to Follow-Through"
 
 [landing]
 title = "Follow-Through: your CONTRIBUTING follow-up rules, applied every day"

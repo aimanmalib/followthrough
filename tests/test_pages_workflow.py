@@ -26,7 +26,7 @@ def test_no_secrets_or_keys() -> None:
 def test_both_languages_published() -> None:
     text = _text()
     assert 'for lang in en ms' in text
-    assert "scripts/build_pages.py runs _site" in text
+    assert "scripts/build_pages.py runs _site runs-latest" in text
 
 
 def test_minimal_permissions() -> None:
@@ -36,5 +36,12 @@ def test_minimal_permissions() -> None:
 
 
 def test_publishes_landing_and_digest_pages() -> None:
-    # Two landing pages and two digest pages (ADR 0017).
-    assert 'find _site -name index.html | wc -l)" = 4' in _text()
+    # Two landing pages, two digest pages (ADR 0017) and the two daily sweep pages (ADR 0029).
+    assert 'find _site -name index.html | wc -l)" = 6' in _text()
+
+
+def test_keeps_the_daily_sweep_page() -> None:
+    # Pages replaces the whole site: the newest daily sweep comes back from the cache sweep.yml saves (ADR 0029).
+    text = _text()
+    assert "actions/cache/restore@v4" in text and "restore-keys: latest-run-" in text
+    assert "actions/cache/save" not in text

@@ -135,6 +135,7 @@ body {
   color: var(--ink-soft);
 }
 .foot p { margin: 0.25rem 0; }
+.foot a { color: var(--ink); text-underline-offset: 0.2em; }
 .foot .made { margin-top: 0.75rem; font-family: var(--mono); font-size: 0.8125rem; }
 @media (min-width: 40rem) {
   .sheet { padding-top: 3.5rem; }

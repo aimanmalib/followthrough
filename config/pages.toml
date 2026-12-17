@@ -5,6 +5,10 @@ site_url = "https://aimanmalib.github.io/followthrough/"
 paths = { en = "", ms = "ms/" }
 # Language -> path for the fixture digest pages (body unchanged, see ADR 0017).
 digest_paths = { en = "digest/", ms = "ms/digest/" }
+# The scheduled daily labels sweep (.github/workflows/sweep.yml, ADR 0029): the repository it reads and where its
+# page goes in each language. Without a finished sweep the build writes a page that says none is published yet.
+latest_repo = "openminion/openminion"
+latest_paths = { en = "openminion/latest/", ms = "ms/openminion/latest/" }
 # Repository files copied next to the pages; social cards and the tab icon point at the copies.
 # The social card is made by scripts/shots.py from [shots.og]; keep image_width/height at the card size.
 image = "docs/images/og.png"

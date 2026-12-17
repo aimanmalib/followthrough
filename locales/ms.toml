@@ -172,6 +172,10 @@ made_by = "followthrough {version} · dibina atas SDK OpenMinion"
 [pages]
 description = "Ejen yang menjalankan peraturan susulan CONTRIBUTING sebuah repositori setiap hari dan mendraf setiap susulan untuk diluluskan manusia. Contoh digest bagi repositori sintetik."
 image_alt = "Follow-Through: peraturan susulan anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen. Di sebelahnya, ringkasan bagi repositori sampel sintetik dalam pelayar dan pada telefon."
+latest_description = "Sapuan harian label sahaja bagi {repo}, dibina semula setiap hari oleh aliran kerja berjadual: nombor bebenang, tarikh dan kiraan, tiada teks daripada bebenang."
+latest_missing_title = "Sapuan harian {repo}: belum diterbitkan"
+latest_missing = "Belum ada sapuan harian berjadual bagi repositori ini yang diterbitkan. Halaman ini diganti oleh sapuan pertama yang selesai."
+latest_home = "Kembali ke Follow-Through"
 
 [landing]
 title = "Follow-Through: peraturan susulan CONTRIBUTING anda, dijalankan setiap hari"

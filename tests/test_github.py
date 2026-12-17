@@ -251,3 +251,44 @@ def test_fixture_is_synthetic_and_covers_every_action():
     thread = next(t for t in fx["threads"] if t["number"] == fake["number"])
     texts = [thread["body"]] + [c["body"] for c in thread["comments"]]
     assert not any(fake["quote"] in text for text in texts)
+
+
+def _waiting_client(policy, tmp_path, routes, budget):
+    slept = []
+    env = {policy["github"]["token_env"]: "tok-test-123", policy["github"]["rate_limit_wait_env"]: str(budget)}
+    gh = GitHub(policy, env=env, opener=FakeOpener(routes), root=tmp_path,
+                sleep=slept.append, clock=lambda: 1763600000 - 600)
+    return gh, slept
+
+
+def test_rate_limit_waits_for_the_reset_then_asks_again(policy, tmp_path):
+    # Scheduled sweep (ADR 0029): with a wait budget the run sleeps until the reset plus the margin, then retries.
+    url = f"{API}/repos/o/r/releases?per_page={policy['github']['per_page']}"
+    limited = (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1763600000"})
+    gh, slept = _waiting_client(policy, tmp_path, {url: [limited, _Resp([{"tag_name": "v1"}])]}, 3600)
+    assert [r["tag_name"] for r in gh.releases("o", "r")] == ["v1"]
+    assert slept == [600 + policy["github"]["rate_limit_margin_s"]]
+    assert gh.waited == slept[0]
+
+
+def test_rate_limit_honours_retry_after(policy, tmp_path):
+    url = f"{API}/repos/o/r/releases?per_page={policy['github']['per_page']}"
+    gh, slept = _waiting_client(policy, tmp_path, {url: [(429, {"Retry-After": "60"}), _Resp([])]}, 3600)
+    assert gh.releases("o", "r") == []
+    assert slept == [60 + policy["github"]["rate_limit_margin_s"]]
+
+
+def test_rate_limit_stops_when_the_wait_budget_is_spent(policy, tmp_path):
+    url = f"{API}/repos/o/r/releases?per_page={policy['github']['per_page']}"
+    limited = (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1763600000"})
+    gh, slept = _waiting_client(policy, tmp_path, {url: [limited]}, 100)
+    with pytest.raises(RateLimited):
+        gh.releases("o", "r")
+    assert slept == []
+
+
+def test_rate_limit_default_does_not_wait(policy, tmp_path):
+    # Without the variable a person running the CLI is told when the limit resets, at once.
+    assert policy["github"]["rate_limit_wait_s"] == 0
+    gh, _ = client(policy, tmp_path, {})
+    assert gh.wait_budget == 0
