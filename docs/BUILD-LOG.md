@@ -49,3 +49,4 @@ One line per working day.
 - 2026-12-17: open pull requests are decided from their own timeline, a separate subagent reads only the last maintainer message, and an issue and its pull request are one line (ADR 0027); 18 of 19 last messages read as by hand after two corrections; a trial sweep decided 440 of 441 open threads in 11.7 minutes with 948 GET requests.
 - 2026-12-17: offline test count 496 (Depot, 217f2e8) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-17: Cortensor Portal column now has three runs per probe (plain turn 3 of 3, typed output 2 of 3, tool probes 0 of 9) and three real pull request readings (`scripts/provider_readings.py`, 0 of 3, all at the 480 s limit); the Portal section of the feedback note is rewritten from these runs and replaces the earlier no-account text (line above from the same day kept as history).
+- 2026-12-17: offline test count 509 (Depot, 4f6a634) in README, README.ms, TEST-RESULTS and the page text.
