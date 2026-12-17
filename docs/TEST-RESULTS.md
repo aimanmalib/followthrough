@@ -621,19 +621,20 @@ Spend for this work: USD 0.2236. Ledger total: USD 6.30 of 20.00.
 
 One read-only live sweep a day of `openminion/openminion`, reader `claude-haiku-5-5`, command
 `followthrough sweep --live --repo openminion/openminion --format json` (no `--draft`: nothing is drafted for this
-repository). Dates and start times are UTC. Numbers come from the `metrics.json` and
+repository). Dates and start times are UTC. "Sweep day" is the calendar day in Malaysia (UTC+8) that each daily
+sweep belongs to; it names the sweep and is not used as a date elsewhere. Numbers come from the `metrics.json` and
 `telemetry.json` of each run; only counts are published.
 
 **Coverage: how each open thread was decided.** Every thread is counted once, so the seven columns from "label" to
 "not reached" add up to the open threads. "Pull request activity" is the rule from ADR 0027 (an open pull request is
 decided from its own timeline); it did not exist before the 17 December 18:21 run, shown as "–".
 
-| Date | Rules | Open threads | Label or release rule | Pull request activity | From cache | New valid readings | Rejected by the guard | Failed turns | Not reached | Decided |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 2026-12-15 (21:23) | old rule: the issue alone, every thread needs a reading | 403 | 0 | – | 11 | 23 | 13 | 9 | 347 | 34 (8.4%) |
-| 2026-12-17 (02:43) | label first, linked pull requests read (commit b5daba0) | 431 | 240 | – | 49 | 12 | 11 | 3 | 116 | 301 (69.8%) |
-| 2026-12-17 (18:21) | as above, and open pull requests decided from their own activity (commit 2d9b8c8) | 471 | 275 | 123 | 62 | 10 | 1 | 0 | 0 | 470 (99.8%) |
-| 2026-12-17 (18:33, repeat) | same code, run again once because a reading was rejected | 472 | 275 | 123 | 72 | 2 | 0 | 0 | 0 | 472 (100.0%) |
+| Start (UTC) | Sweep day (UTC+8) | Rules | Open threads | Label or release rule | Pull request activity | From cache | New valid readings | Rejected by the guard | Failed turns | Not reached | Decided |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 2026-12-15 21:23 | 2026-12-16 | old rule: the issue alone, every thread needs a reading | 403 | 0 | – | 11 | 23 | 13 | 9 | 347 | 34 (8.4%) |
+| 2026-12-17 02:43 | 2026-12-17 | label first, linked pull requests read (commit b5daba0) | 431 | 240 | – | 49 | 12 | 11 | 3 | 116 | 301 (69.8%) |
+| 2026-12-17 18:21 | 2026-12-18 | as above, and open pull requests decided from their own activity (commit 2d9b8c8) | 471 | 275 | 123 | 62 | 10 | 1 | 0 | 0 | 470 (99.8%) |
+| 2026-12-17 18:33 | 2026-12-18 (repeat) | same code, run again once because a reading was rejected | 472 | 275 | 123 | 72 | 2 | 0 | 0 | 0 | 472 (100.0%) |
 
 **The run itself.**
 
