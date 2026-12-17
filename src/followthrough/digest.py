@@ -32,7 +32,8 @@ def _item(outcome: ReadOutcome, decision: Decision | None) -> dict[str, Any]:
     return {"number": decision.number, "action": decision.action, "reason": decision.reason, "dates": dates,
             "release_tag": decision.release_tag,
             "guard_rejected": bool(outcome.checked and outcome.checked.rejected),
-            "source": decision.source, "waiting_on": _waiting_on(outcome, decision), "pr": decision.where}
+            "source": decision.source, "waiting_on": _waiting_on(outcome, decision), "pr": decision.where,
+            **({"folded_into": decision.folded_into} if decision.folded_into is not None else {})}
 
 
 def _waiting_on(outcome: ReadOutcome, decision: Decision) -> str | None:
@@ -41,10 +42,17 @@ def _waiting_on(outcome: ReadOutcome, decision: Decision) -> str | None:
     return outcome.checked.state.waiting_on if outcome.checked else None
 
 
+def listed(items: Iterable[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    """The digest's lines: every item except pull requests folded into their issue."""
+    return [i for i in items if i.get("folded_into") is None]
+
+
 def build(repo: str, now: datetime, mode: str, reader: str,
           rows: Iterable[tuple[ReadOutcome, Decision | None]], *, stopped: str | None = None,
           extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """One digest as plain JSON. Items are ordered by action (as in `rules.ACTIONS`), then number."""
+    """One digest as plain JSON. Items are ordered by action (as in `rules.ACTIONS`), then number.
+
+    `counts` count lines: an issue and the open pull request folded into it (ADR 0027) count once."""
     items = [_item(outcome, decision) for outcome, decision in rows]
     items.sort(key=lambda i: (ACTIONS.index(i["action"]), i["number"]))
     return {
@@ -54,7 +62,8 @@ def build(repo: str, now: datetime, mode: str, reader: str,
         "mode": mode,
         "reader": reader,
         "threads": len(items),
-        "counts": {a: sum(1 for i in items if i["action"] == a) for a in ACTIONS},
+        "counts": {a: sum(1 for i in listed(items) if i["action"] == a) for a in ACTIONS},
+        "folded_prs": len(items) - len(listed(items)),
         "guard_rejected": sum(1 for i in items if i["guard_rejected"]),
         "read_failed": sum(1 for i in items if i["reason"] == READ_FAILED),
         "stopped": stopped,
@@ -86,7 +95,7 @@ def render_md(digest: Mapping[str, Any], lang: str, list_actions: Sequence[str])
     out += [f"| {t('digest.col_action', lang)} | {t('digest.col_threads', lang)} |", "|---|---:|"]
     out += [f"| {t(f'actions.{a}', lang)} | {n} |" for a, n in digest["counts"].items()]
     for action in list_actions:
-        items = [i for i in digest["items"] if i["action"] == action]
+        items = [i for i in listed(digest["items"]) if i["action"] == action]
         if not items:
             continue
         out += ["", f"## {t(f'actions.{action}', lang)} ({len(items)})", ""]

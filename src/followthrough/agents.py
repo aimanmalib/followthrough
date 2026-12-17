@@ -28,8 +28,9 @@ from followthrough.spend import BudgetExceeded, Spend, TurnCost
 from followthrough.state import Checked, Kind, Role, ThreadState, WaitingOn, verify
 
 PROFILES = ("reader", "drafter")
-# ReadOutcome.source of a thread the rules decided without a reading (coverage.py, ADR 0021)
-NO_MODEL = ("release", "label")
+# ReadOutcome.source of a thread the rules decided without a reading (coverage.py, ADR 0021; open pull
+# requests, ADR 0027)
+NO_MODEL = ("release", "label", "pr_activity")
 
 
 def session_id(repo: str, now: datetime) -> str:
@@ -206,6 +207,16 @@ class Deadline:
     message: str
 
 
+def parent_pool(config_path: Path, workers: int, sid: str) -> tuple[Queue[Agent[Any, Any]], list[APIRuntime]]:
+    """One parent agent per worker, each on its own runtime and OpenMinion home; close the runtimes after."""
+    parents: Queue[Agent[Any, Any]] = Queue()
+    runtimes = [APIRuntime.from_config_path(str(path), logging_mode="interactive")
+                for path in worker_configs(config_path, workers)]
+    for runtime in runtimes:
+        parents.put(Agent(runtime=runtime, name="sweep", agent_id="reader", session_id=sid))
+    return parents, runtimes
+
+
 def read_threads(snapshot: Mapping[str, Any], numbers: Iterable[int], *, config_path: Path, spend: Spend,
                  now: datetime, models: Mapping[str, Any] | None = None,
                  prompts: Mapping[str, Any] | None = None, timeout_s: float | None = None,
@@ -229,11 +240,7 @@ def read_threads(snapshot: Mapping[str, Any], numbers: Iterable[int], *, config_
     # holds its tool-registry lock for the whole turn; several runtimes on one SQLite file fail with
     # "database is locked" (ADR 0010).
     workers = max(1, int(models["max_concurrency"]))
-    parents: Queue[Agent[Any, Any]] = Queue()
-    runtimes = [APIRuntime.from_config_path(str(path), logging_mode="interactive")
-                for path in worker_configs(config_path, workers)]
-    for runtime in runtimes:
-        parents.put(Agent(runtime=runtime, name="sweep", agent_id="reader", session_id=sid))
+    parents, runtimes = parent_pool(config_path, workers, sid)
 
     def read_one(number: int) -> ReadOutcome:
         parent = parents.get()

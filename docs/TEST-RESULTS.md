@@ -669,6 +669,24 @@ cost USD 0.282625 and has no row above. Commit b5daba0 fixes the text, and a tes
 49 "from cache"; without them the 02:43 run would have had 16 fewer. Spend ledger total after both: USD 9.78 of the
 USD 20.00 limit.
 
+## Open pull requests (17 December 2026)
+
+Open pull requests are decided from their own timeline, and only a maintainer's last message is read (ADR 0027). Two
+trial sweeps of `openminion/openminion` on the code before its commit, followthrough 1.1.0, OpenMinion SDK 0.1.27. They are not daily
+sweeps: the published daily result stays in the table above. Numbers come from each run's `metrics.json`.
+
+| Start (UTC) | GitHub reads | Open threads | Decided | Rejected by the guard | Failed | Not reached | Model turns | USD | Minutes | GitHub requests | Non-GET |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 05:56 | one at a time | 436 | 429 (98.4%) | 0 | 4 | 3 | 0 | 0 | 17.8 | 1157 | 0 |
+| 06:20 | four at a time | 441 | 440 (99.8%) | 1 | 0 | 0 | 17 | 0.156638 | 11.7 | 948 | 0 |
+
+- The first run spent its 16 minutes before the model cut-off on GitHub requests, so no model turn started (exit code 3).
+  Its "failed" count includes 3 pull requests whose last message was not reached; the code now counts those as not reached.
+- The second run finished by itself (exit code 0): 249 threads decided by label, 119 from pull request activity, 61 from
+  cached readings and 11 from new readings. One reading was rejected by the quote check, so this is not yet every thread.
+- Both runs reused cached readings, and 19 last messages had been read while building the fixture (USD 0.082, 0.081 and
+  0.085 for its three runs). A first sweep of a new repository makes more model turns than these two.
+
 ## Follow-up quote and label first (ADR 0019)
 
 **Dev set only.** `followthrough agree --set dev --snapshot <the 2026-11-18 02:45 UTC snapshot>`, the same 35 issues as

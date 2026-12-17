@@ -38,6 +38,7 @@ class Decision:
     source: str = "reading"  # who said who waits: the reading, or the maintainers' status label (labels.py)
     waiting_on: str | None = None  # set when the label said it
     where: int | None = None  # pull request the deciding act happened in (pr_activity.py, ADR 0026)
+    folded_into: int | None = None  # issue whose line already shows this pull request (open_prs.join, ADR 0027)
 
 
 @dataclass(frozen=True)

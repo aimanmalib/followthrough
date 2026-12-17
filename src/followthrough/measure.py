@@ -48,7 +48,8 @@ def build(*, repo: str, mode: str, started: datetime, finished: datetime, digest
           limits: Mapping[str, float], rows: Sequence[tuple[Any, Any]] | None = None) -> dict[str, Any]:
     """`rows` = (outcome, decision) for every open thread; with them the coverage share is added (ADR 0021)."""
     seconds = round((finished - started).total_seconds(), 1)
-    usd = float((reading or {}).get("usd", 0.0))
+    last = digest.get("last_message")
+    usd = sum(float((part or {}).get("usd", 0.0)) for part in (reading, last))
     http = http_stats(requests) if requests is not None else None
     within = {"minutes": seconds <= limits["max_minutes"] * 60, "usd": usd <= limits["usd_max_per_sweep"],
               "writes": http is None or http["non_get"] == 0, "completed": not digest.get("stopped")}
@@ -57,6 +58,7 @@ def build(*, repo: str, mode: str, started: datetime, finished: datetime, digest
         "started_at": iso(started), "finished_at": iso(finished), "seconds": seconds,
         "threads": digest["threads"], "actions": dict(digest["counts"]), "read_failed": digest["read_failed"],
         "reading": {k: v for k, v in (reading or {}).items() if k != "stopped"},
+        **({"last_message": {k: v for k, v in last.items() if k != "stopped"}} if last is not None else {}),
         "stopped_by_budget": bool(digest.get("stopped")),
         "guard": guard_stats(outcomes), "http": http, "usd": round(usd, 6),
         "limits": dict(limits), "within_limits": within,

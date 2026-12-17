@@ -101,7 +101,9 @@ uv run followthrough sweep --fixture --lang ms
 ## Cara Follow-Through memakai OpenMinion SDK
 
 Ejen pembaca (`Agent`) memanggil `subagent()` sekali bagi setiap benang yang berubah, dengan `output_type=ThreadState`
-(Pydantic). Alat `get_thread` (`@tool(min_scope="READ_ONLY", idempotent=True)`) membaca snapshot tersimpan, bukan
+(Pydantic). Permintaan tarik terbuka tidak melalui pembaca ini: kod membaca siapa yang bertindak terakhir daripada garis
+masanya, dan satu subagen kecil membaca mesej terakhir penyelenggara sahaja, dengan petikan yang mesti wujud dalam
+mesej itu. Alat `get_thread` (`@tool(min_scope="READ_ONLY", idempotent=True)`) membaca snapshot tersimpan, bukan
 rangkaian. Draf ditulis oleh subagen pendraf. `post_comment` ditanda `@tool(dangerous=True, min_scope="WRITE_SAFE")`
 dan dijalankan dengan `approval_callback`. Rajah alir penuh ada dalam [README Inggeris](README.md#how-follow-through-uses-the-openminion-sdk);
 apa yang berfungsi dan apa yang patah ada dalam [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md).

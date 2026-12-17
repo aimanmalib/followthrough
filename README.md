@@ -129,7 +129,7 @@ your own crontab:
 ```mermaid
 flowchart LR
   G[GitHub REST<br/>GET only, ETag cache] --> S[snapshot]
-  S --> R["reader subagents<br/>one per changed thread<br/>@tool get_thread · submit_reading<br/>output_type=ThreadState"]
+  S --> R["reader subagents<br/>one per changed issue<br/>@tool get_thread · submit_reading<br/>output_type=ThreadState"]
   R --> Q{quote check}
   Q -- quote not found --> U[unclear, counted]
   Q -- ok --> E[rules from config/policy.toml]
@@ -143,8 +143,10 @@ flowchart LR
 ```
 
 - **Agents and subagents.** `src/followthrough/agents.py` builds a reader `Agent` and calls `subagent()` once per
-  changed thread, each with its own session and `output_type=ThreadState` (Pydantic). Workers run in parallel,
-  one OpenMinion runtime each. Model profiles (`reader`, `drafter`) are written to `agents.json` from
+  changed issue, each with its own session and `output_type=ThreadState` (Pydantic). Workers run in parallel,
+  one OpenMinion runtime each. Open pull requests skip this reader: the code reads who acted last from the timeline,
+  and a second, smaller subagent (`src/followthrough/pr_reading.py`) reads only the maintainer's last message to say
+  whether it still asks for something, with a quote that has to be in it. Model profiles (`reader`, `drafter`) are written to `agents.json` from
   `config/models.toml`.
 - **Tools.** `get_thread` (`@tool(min_scope="READ_ONLY", idempotent=True)`) reads the saved snapshot, never the
   network. `submit_reading` and `submit_draft` carry the output schema as typed tool arguments.

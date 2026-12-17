@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import threading
 import urllib.error
 from datetime import UTC, datetime
 from email.message import Message
@@ -139,6 +140,17 @@ def test_paging_has_a_hard_stop(policy, tmp_path):
     with pytest.raises(GitHubError):
         gh.open_threads("o", "r")
     assert len(gh.requests) == policy["github"]["max_pages"]
+
+
+def test_each_keeps_order_and_reads_several_threads_at_once(policy, tmp_path):
+    gh, _ = client(dict(policy, github=dict(policy["github"], parallel_reads=3)), tmp_path, {})
+    together = threading.Barrier(3, timeout=10)  # breaks unless three reads are running at the same time
+
+    def read(n):
+        together.wait()
+        return n * 10
+
+    assert gh.each(read, [3, 1, 2]) == [30, 10, 20]
 
 
 def test_rate_limit_is_reported(policy, tmp_path):

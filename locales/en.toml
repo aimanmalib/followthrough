@@ -88,6 +88,10 @@ nobody_asked = "opened by a maintainer; nobody was asked and no pull request exi
 recent_activity = "last activity on {acted_on}, still inside the window"
 maintainer_acted_last = "a maintainer acted last on {acted_on}; the contributor has not answered"
 contributor_acted_last = "the contributor acted last on {asked_on}; reply expected by {reply_due}"
+draft = "draft pull request; the author has not asked for a review yet"
+changes_requested = "a maintainer requested changes on {acted_on}; the author has not answered"
+maintainer_asked = "a maintainer asked the author for something on {acted_on}; no answer since"
+maintainer_wrote_last = "a maintainer wrote last on {acted_on}; no open request to the author was found in that message"
 
 [budget]
 unpriced_model = "No price for model {model} in config/prices.toml; refusing to run it."

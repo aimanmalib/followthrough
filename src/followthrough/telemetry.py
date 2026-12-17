@@ -30,7 +30,9 @@ def turn(kind: str, outcome: Any, stat_keys: Sequence[str]) -> dict[str, Any]:
     """Record for one reader (`ReadOutcome`) or drafter (`DraftOutcome`) turn."""
     cost = outcome.cost
     problems = list(getattr(outcome, "problems", []) or [])
-    if kind == "drafter":
+    if kind == "last_message":  # one maintainer message of an open pull request (pr_reading.py)
+        ok = outcome.ok
+    elif kind == "drafter":
         ok = getattr(outcome, "path", None) is not None
     else:
         ok = outcome.checked is not None and not outcome.checked.rejected
@@ -51,9 +53,10 @@ def turn(kind: str, outcome: Any, stat_keys: Sequence[str]) -> dict[str, Any]:
 
 
 def build(session_id: str, now: datetime, reads: Iterable[Any], drafts: Iterable[Any],
-          stat_keys: Sequence[str]) -> dict[str, Any]:
+          stat_keys: Sequence[str], messages: Iterable[Any] = ()) -> dict[str, Any]:
     """Telemetry for a sweep. Only model turns count: readings loaded from a file have no cost."""
     turns = [turn("reader", o, stat_keys) for o in reads if getattr(o, "cost", None) is not None]
+    turns += [turn("last_message", m, stat_keys) for m in messages]
     turns += [turn("drafter", o, stat_keys) for o in drafts if getattr(o, "cost", None) is not None]
     by_kind: dict[str, int] = {}
     for record in turns:

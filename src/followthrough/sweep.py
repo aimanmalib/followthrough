@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from followthrough import agents, config, coverage, labels, pr_activity
+from followthrough import agents, config, coverage, labels, open_prs, pr_activity, pr_reading
 from followthrough.agents import ReadOutcome, ReadReport
 from followthrough.ledger import ALLOW, Ledger, state_hash
 from followthrough.progress import Progress
@@ -77,18 +77,24 @@ def read_with_model(snapshot: Mapping[str, Any], now: datetime, root: Path,
     return report
 
 
-def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime,
-               policy: Mapping[str, Any]) -> list[tuple[ReadOutcome, Decision | None]]:
+def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime, policy: Mapping[str, Any],
+               verdicts: Mapping[int, open_prs.Verdict] | None = None) -> list[tuple[ReadOutcome, Decision | None]]:
     """The rules' decision for every reading; None where the thread could not be read and has no label.
 
-    A thread with one mapped status label is decided from the label first (ADR 0019); an unread thread whose
-    fix is in the latest release is still READY_TO_VERIFY (ADR 0021). A thread that carries pull request activity
-    is then decided again with it (ADR 0026)."""
+    An open pull request whose activity was read is decided by who acted last in it, with the verdict on its last
+    maintainer message when it needs one (ADR 0027). A thread with one mapped status label is decided from the
+    label first (ADR 0019); an unread thread whose fix is in the latest release is still READY_TO_VERIFY
+    (ADR 0021). An issue that carries pull request activity is then decided again with it (ADR 0026),
+    and an issue and its open pull request get one decision and one line (`open_prs.join`)."""
     threads = {t["number"]: t for t in snapshot["threads"]}
     release = snapshot.get("latest_release")
+    verdicts = verdicts or {}
     rows: list[tuple[ReadOutcome, Decision | None]] = []
     for outcome in report.outcomes:
         thread, checked = threads[outcome.number], outcome.checked
+        if open_prs.applies(thread, policy):
+            rows.append((outcome, open_prs.decide(thread, now, policy, verdicts.get(outcome.number))))
+            continue
         who = labels.waiting_on(thread, policy)
         if who is not None:
             reading = checked.state if checked and not checked.rejected else None
@@ -98,16 +104,46 @@ def decide_all(snapshot: Mapping[str, Any], report: ReadReport, now: datetime,
                          else ready_to_verify(thread, release, policy)))
         if rows[-1][1] is not None and pr_activity.FIELD in thread:
             rows[-1] = (outcome, pr_activity.revise(rows[-1][1], thread, now, policy))
-    return rows
+    return open_prs.join(rows, threads, policy)
 
 
 def with_pr_activity(client: Any, snapshot: dict[str, Any], report: ReadReport, rows: list[tuple[ReadOutcome, Decision | None]],
-                     now: datetime, policy: Mapping[str, Any]) -> tuple[list[tuple[ReadOutcome, Decision | None]], int]:
-    """Read the pull requests of the threads whose first decision is in `[pr_activity] actions`, then decide again.
+                     now: datetime, policy: Mapping[str, Any], collector: pr_activity.Collector | None = None,
+                     verdicts: Mapping[int, open_prs.Verdict] | None = None,
+                     ) -> tuple[list[tuple[ReadOutcome, Decision | None]], int]:
+    """Read the pull requests of the issues whose first decision is in `[pr_activity] actions`, then decide again.
 
     Only a live sweep calls this (it needs the GitHub client); returns the new rows and how many threads were read."""
-    read = pr_activity.collect(client, snapshot, pr_activity.candidates(rows, policy), now, policy)
-    return decide_all(snapshot, report, now, policy), read
+    threads = {t["number"]: t for t in snapshot["threads"]}
+    wanted = [n for n in pr_activity.candidates(rows, policy) if not open_prs.applies(threads[n], policy)]
+    read = pr_activity.collect(client, snapshot, wanted, now, policy, collector)
+    return decide_all(snapshot, report, now, policy, verdicts), read
+
+
+def add_last_messages(report: ReadReport, last: pr_reading.LastMessageReport) -> None:
+    """A limit that stopped the last-message readings stopped the sweep: say so, and count those as not reached."""
+    report.stopped = report.stopped or last.stopped
+    missed = set(last.not_reached)
+    for outcome in report.outcomes:
+        if outcome.number in missed:
+            outcome.error = "budget_stopped"
+
+
+def read_open_prs(client: Any, snapshot: dict[str, Any], now: datetime, root: Path, policy: Mapping[str, Any],
+                  until: agents.Deadline | None = None) -> tuple[pr_activity.Collector, pr_reading.LastMessageReport]:
+    """Live sweep, before the issue reader: every open pull request's activity, then one reading of the last
+    maintainer message of those that need it (ADR 0027)."""
+    collector = open_prs.collect(client, snapshot, now, policy)
+    numbers = open_prs.needs_reading(snapshot, now, policy)
+    if not numbers:
+        return collector, pr_reading.LastMessageReport()
+    models = config.load("models")
+    sid = agents.session_id(snapshot["repo"], now)
+    report = pr_reading.read_last_messages(snapshot, numbers, root=root,
+                                           config_path=agents.write_agents_json(root, models),
+                                           spend=Spend(root, sid), now=now, policy=policy, models=models,
+                                           deadline=until)
+    return collector, report
 
 
 @dataclass
@@ -132,7 +168,7 @@ def plan_drafts(snapshot: Mapping[str, Any], rows: Iterable[tuple[ReadOutcome, D
     threads = {t["number"]: t for t in snapshot["threads"]}
     plan = DraftPlan()
     for _, decision in rows:
-        if decision is None or decision.action not in wanted:
+        if decision is None or decision.action not in wanted or decision.folded_into is not None:
             continue
         digest = state_hash(threads[decision.number])
         verdict = ledger.verdict(snapshot["repo"], decision.number, digest, decision.action, now)

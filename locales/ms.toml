@@ -88,6 +88,10 @@ nobody_asked = "dibuka oleh penyelenggara; tiada siapa diminta dan tiada permint
 recent_activity = "aktiviti terakhir pada {acted_on}, masih dalam tempoh"
 maintainer_acted_last = "penyelenggara bertindak terakhir pada {acted_on}; penyumbang belum menjawab"
 contributor_acted_last = "penyumbang bertindak terakhir pada {asked_on}; jawapan dijangka sebelum {reply_due}"
+draft = "permintaan tarik draf; penulis belum meminta semakan"
+changes_requested = "penyelenggara meminta perubahan pada {acted_on}; penulis belum menjawab"
+maintainer_asked = "penyelenggara meminta sesuatu daripada penulis pada {acted_on}; tiada jawapan sejak itu"
+maintainer_wrote_last = "penyelenggara menulis terakhir pada {acted_on}; tiada permintaan terbuka kepada penulis ditemui dalam mesej itu"
 
 [budget]
 unpriced_model = "Tiada harga untuk model {model} dalam config/prices.toml; model itu tidak dijalankan."

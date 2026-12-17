@@ -170,6 +170,9 @@ class _FakeGitHub:
     def timeline(self, owner, repo, number):  # pull request activity (ADR 0026): nothing linked
         return []
 
+    def each(self, read, items):
+        return [read(item) for item in items]
+
 
 def _model_report(stopped=None):
     def fake(snapshot, now, root, **kwargs):

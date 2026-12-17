@@ -57,6 +57,18 @@ def mentioned_by(snapshot: Mapping[str, Any], number: int) -> list[int]:
     return found
 
 
+@dataclass(frozen=True)
+class _Raw:
+    """One timeline act before roles are settled; `text` is kept only for the last maintainer message."""
+
+    kind: str
+    login: str
+    at: str | None
+    association: str = ""
+    state: str = ""
+    text: str = ""
+
+
 class Collector:
     """Reads pull request activity through the read-only GitHub client; each pull request is read once."""
 
@@ -64,6 +76,7 @@ class Collector:
         self.client, self.owner, self.repo, self.now, self.policy = client, owner, repo, now, policy
         self.cfg = settings(policy)
         self._prs: dict[int, dict[str, Any]] = {}
+        self._messages: dict[int, tuple[dict[str, Any] | None, str | None]] = {}
 
     def _bot(self, login: str) -> bool:
         return login.lower().endswith(self.cfg["bot_suffix"].lower())
@@ -105,31 +118,46 @@ class Collector:
         number, kinds = head["pr"], set(self.cfg["kinds"])
         author = head["author"].lower()
         roles: dict[str, bool] = {author: head["author_maintainer"]} if author else {}
-        raw: list[tuple[str, str, str | None, str]] = []  # (kind, login, at, association)
+        raw: list[_Raw] = []
         if "opened" in kinds and not self._bot(author):
-            raw.append(("opened", author, head["created_at"], ""))
+            raw.append(_Raw("opened", author, head["created_at"]))
         for event in self.client.timeline(self.owner, self.repo, number):
             kind = _TIMELINE.get(event.get("event", ""))
             if kind is None or kind not in kinds:
                 continue
             if kind == "inline":
                 for c in event.get("comments", []):
-                    raw.append((kind, (c.get("user") or {}).get("login", ""), c.get("created_at"),
-                                c.get("author_association", "NONE")))
+                    raw.append(_Raw(kind, (c.get("user") or {}).get("login", ""), c.get("created_at"),
+                                    c.get("author_association", "NONE"), text=c.get("body") or ""))
             elif kind == "commit":
-                raw.append((kind, author, (event.get("committer") or {}).get("date"), ""))
+                raw.append(_Raw(kind, author, (event.get("committer") or {}).get("date")))
             elif kind == "force-push":
-                raw.append((kind, (event.get("actor") or {}).get("login", ""), event.get("created_at"), ""))
+                raw.append(_Raw(kind, (event.get("actor") or {}).get("login", ""), event.get("created_at")))
             else:
                 who = event.get("user") or event.get("actor") or {}
-                raw.append((kind, who.get("login", ""), event.get("submitted_at") or event.get("created_at"),
-                            event.get("author_association", "NONE")))
-        for _, login, _, association in raw:  # a login seen as maintainer anywhere counts as maintainer
-            if association and login and is_maintainer(login, association, self.policy):
-                roles[login.lower()] = True
-        return [{"pr": number, "at": at, "maintainer": self._maintainer(login, association, roles), "kind": kind}
-                for kind, login, at, association in raw
-                if login and not self._bot(login) and self._before(at)]
+                raw.append(_Raw(kind, who.get("login", ""), event.get("submitted_at") or event.get("created_at"),
+                                event.get("author_association", "NONE"), str(event.get("state") or "").lower(),
+                                event.get("body") or ""))
+        for r in raw:  # a login seen as maintainer anywhere counts as maintainer
+            if r.association and r.login and is_maintainer(r.login, r.association, self.policy):
+                roles[r.login.lower()] = True
+        kept = [r for r in raw if r.login and not self._bot(r.login) and self._before(r.at)]
+        events = []
+        for r in kept:
+            event = {"pr": number, "at": r.at, "maintainer": self._maintainer(r.login, r.association, roles),
+                     "kind": r.kind}
+            if r.kind == "review" and r.state:
+                event["state"] = r.state
+            events.append(event)
+        said = [(e, r.text) for e, r in zip(events, kept, strict=True) if e["maintainer"] and r.text.strip()]
+        self._messages[number] = max(said, key=lambda p: p[0]["at"], default=(None, None))
+        return events
+
+    def last_message(self, number: int) -> dict[str, Any] | None:
+        """The newest maintainer text in pull request `number` ({at, kind, text}), once it was read. The text
+        stays in memory and in the private snapshot; it never reaches a digest, a metric or a fixture."""
+        event, text = self._messages.get(number, (None, None))
+        return None if event is None else {"at": event["at"], "kind": event["kind"], "text": text}
 
     def pull_request(self, number: int, source: Mapping[str, Any] | None,
                      snapshot_thread: Mapping[str, Any] | None) -> dict[str, Any]:
@@ -166,10 +194,12 @@ def candidates(rows: Iterable[tuple[Any, rules.Decision | None]], policy: Mappin
 
 
 def collect(client: Any, snapshot: dict[str, Any], numbers: Iterable[int], now: datetime,
-            policy: Mapping[str, Any]) -> int:
-    """Attach `pr_activity` to each named thread of the snapshot; returns how many threads got it."""
+            policy: Mapping[str, Any], collector: Collector | None = None) -> int:
+    """Attach `pr_activity` to each named thread of the snapshot; returns how many threads got it.
+
+    Pass the `collector` of an earlier call to read each pull request only once per sweep."""
     owner, repo = snapshot["repo"].split("/", 1)
-    collector = Collector(client, owner, repo, now, policy)
+    collector = collector or Collector(client, owner, repo, now, policy)
     wanted = set(numbers)
     done = 0
     for thread in snapshot["threads"]:

@@ -15,7 +15,8 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -70,6 +71,7 @@ class GitHub:
         self.per_page = int(gh["per_page"])
         self.timeout = float(gh["timeout_s"])
         self.max_pages = int(gh["max_pages"])
+        self.parallel = max(1, int(gh["parallel_reads"]))
         self.root = root or ROOT
         self.cache_path = self.root / gh["etag_cache"]
         self._token = (env if env is not None else os.environ).get(gh["token_env"], "")
@@ -134,6 +136,13 @@ class GitHub:
             self._cache[url] = {"etag": etag, "body": body, "next": nxt}
         return body, nxt
 
+    def each(self, read: Callable[[Any], Any], items: Iterable[Any]) -> list[Any]:
+        """`read(item)` for every item, `[github] parallel_reads` at once, results in the order of `items`.
+
+        The requests stay GET and go through `request`, so every one is in the method log."""
+        with ThreadPoolExecutor(max_workers=self.parallel) as pool:
+            return list(pool.map(read, items))
+
     def _get(self, path: str, **params: Any) -> Any:
         url = f"{self.api_base}{path}"
         if params:
@@ -156,6 +165,10 @@ class GitHub:
     def open_threads(self, owner: str, repo: str) -> list[dict[str, Any]]:
         """Open issues and pull requests (the issues endpoint returns both)."""
         return self._get_all(f"/repos/{owner}/{repo}/issues", state="open")
+
+    def open_pulls(self, owner: str, repo: str) -> list[dict[str, Any]]:
+        """Open pull requests (number, draft flag)."""
+        return self._get_all(f"/repos/{owner}/{repo}/pulls", state="open")
 
     def issue(self, owner: str, repo: str, number: int) -> dict[str, Any]:
         """One issue or pull request (author, author_association, created_at)."""
@@ -209,16 +222,15 @@ class GitHub:
         latest = max(published, key=lambda r: r["published_at"], default=None)
         release = {"tag": latest["tag_name"], "published_at": latest["published_at"]} if latest else None
         awaiting = self.policy["labels"]["awaiting_release"]
-        threads = []
-        for item in self.open_threads(owner, repo):
-            if numbers is not None and item["number"] not in numbers:
-                continue
+
+        def read(item: dict[str, Any]) -> dict[str, Any]:
             labels = [lab["name"] for lab in item.get("labels", [])]
             comments = [] if not item.get("comments") else self.comments(owner, repo, item["number"])
-            threads.append({
+            return {
                 "number": item["number"],
                 "title": item.get("title", ""),
                 "is_pr": "pull_request" in item,
+                "draft": bool(item.get("draft")),
                 "labels": labels,
                 "author": self._person(item.get("user"), item.get("author_association", "NONE")),
                 "created_at": item["created_at"],
@@ -229,7 +241,10 @@ class GitHub:
                              for c in comments],
                 "linked_prs": (self._linked_prs(owner, repo, item["number"], release and release["tag"])
                                if awaiting in labels else []),
-            })
+            }
+
+        threads = self.each(read, [item for item in self.open_threads(owner, repo)
+                                   if numbers is None or item["number"] in numbers])
         return {"schema": SNAPSHOT_SCHEMA, "repo": f"{owner}/{repo}", "taken_at": iso(now),
                 "latest_release": release, "threads": threads}
 

@@ -8,6 +8,8 @@
   A reading already in the cache is still used for them: it costs nothing and carries the quoted dates.
 - The rest go to the model in `[sweep] read_order`: "least_recently_updated" (oldest `updated_at` first,
   because a thread nobody touched is the one whose waiting window runs out) or "snapshot".
+- An open pull request whose activity was read ("pr_activity", ADR 0027) is decided by `open_prs.py` and never
+  goes to the issue reader; only its last maintainer message may be read, by a separate step (`pr_reading.py`).
 - `coverage(rows)` counts every open thread once, by what decided it, for `metrics.json` (counts only).
 """
 
@@ -17,14 +19,14 @@ from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
-from followthrough import labels, rules
+from followthrough import labels, open_prs, rules
 from followthrough.agents import NO_MODEL, ReadOutcome
 
-RELEASE, LABEL = NO_MODEL
+RELEASE, LABEL, PR = NO_MODEL
 ORDERS = ("least_recently_updated", "snapshot")
-PARTS = ("new_readings", "cached_readings", "decided_by_label", "decided_by_release",
+PARTS = ("new_readings", "cached_readings", "decided_by_label", "decided_by_release", "decided_by_pr_activity",
          "guard_rejected", "read_failed", "not_reached")
-COVERED = PARTS[:4]
+COVERED = PARTS[:5]
 
 
 def without_model(thread: Mapping[str, Any], policy: Mapping[str, Any],
@@ -37,6 +39,8 @@ def without_model(thread: Mapping[str, Any], policy: Mapping[str, Any],
     read_before = list(policy["sweep"]["read_before"])
     if not set(read_before) <= set(rules.ACTIONS):
         raise ValueError(f"[sweep] read_before: unknown action in {read_before}; known {list(rules.ACTIONS)}")
+    if PR in skip and open_prs.applies(thread, policy):
+        return PR
     if RELEASE in skip and rules.ready_to_verify(thread, release, policy) is not None:
         return RELEASE
     who = labels.waiting_on(thread, policy)
@@ -80,6 +84,8 @@ def _part(outcome: Any, decision: Any) -> str:
         return "cached_readings" if outcome.source == "cache" else "new_readings"
     if decision is not None and decision.source == LABEL:
         return "decided_by_label"
+    if decision is not None and decision.source == PR:
+        return "decided_by_pr_activity"
     if decision is not None and decision.reason == rules.FIX_RELEASED:
         return "decided_by_release"
     if checked is not None:

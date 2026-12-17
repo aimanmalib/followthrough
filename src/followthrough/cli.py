@@ -128,16 +128,24 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
         snapshot = sw.load_json(_path(args.fixture or policy["sweep"]["fixture"]))
         fixture = snapshot.get("fixture", {})
         now = _now(args.now, fixture.get("now") or snapshot.get("taken_at"))
+    collector, last = None, None
     if reader == "states":
         report = sw.read_with_states(snapshot, sw.load_json(_path(args.states or policy["sweep"]["fixture_states"])))
     else:
         until = sw.deadline(started_clock, load("ops")["measure"]["max_minutes"],
                             float(models["profiles"]["reader"].get("timeout_s") or 0))
+        if args.live:  # open pull requests: decided from their own activity, not by the issue reader (ADR 0027)
+            collector, last = sw.read_open_prs(client, snapshot, now, ROOT, policy, until)
+            extra["last_message"] = last.counts()
         report = sw.read_with_model(snapshot, now, ROOT, until=until, progress=progress)
         extra["reading"] = report.counts()
-    rows = sw.decide_all(snapshot, report, now, policy)
+        if last is not None:
+            sw.add_last_messages(report, last)
+    verdicts = last.verdicts if last is not None else {}
+    rows = sw.decide_all(snapshot, report, now, policy, verdicts)
     if args.live:  # pull requests of the threads that need someone to act (ADR 0026), written again with them
-        rows, extra["pr_activity_threads"] = sw.with_pr_activity(client, snapshot, report, rows, now, policy)
+        rows, extra["pr_activity_threads"] = sw.with_pr_activity(client, snapshot, report, rows, now, policy,
+                                                                 collector, verdicts)
         client.write_snapshot(snapshot, now)
         client.save_cache()
         requests = list(client.requests)
@@ -153,7 +161,8 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
     folder = digest.write(built, markdown, out_root)
     ops = load("ops")
     telemetry.write(folder, telemetry.build(report.session_id, now, report.outcomes, drafted,
-                                            ops["telemetry"]["stat_keys"]), ops["telemetry"]["file"])
+                                            ops["telemetry"]["stat_keys"], last.turns if last else ()),
+                    ops["telemetry"]["file"])
     limits = {"max_minutes": ops["measure"]["max_minutes"], "usd_max_per_sweep": load("budget")["usd_max_per_sweep"]}
     metrics = measure.build(repo=snapshot["repo"], mode=built["mode"], started=started, finished=datetime.now(UTC),
                             digest=built, outcomes=report.outcomes, reading=extra.get("reading"),

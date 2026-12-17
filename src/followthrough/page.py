@@ -16,7 +16,7 @@ from typing import Any
 
 from followthrough import __version__
 from followthrough.config import t
-from followthrough.digest import as_of_key, line
+from followthrough.digest import as_of_key, line, listed
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 _SLOT = "\x00time\x00"  # stands in for the <time> element while the sentence around it is escaped
@@ -61,7 +61,7 @@ def _metrics(metrics: Mapping[str, Any] | None, lang: str) -> str:
 def _sections(digest: Mapping[str, Any], lang: str, list_actions: Sequence[str]) -> str:
     out = []
     for action in list_actions:
-        items = [i for i in digest["items"] if i["action"] == action]
+        items = [i for i in listed(digest["items"]) if i["action"] == action]
         if not items:
             continue
         rows = "\n".join(f'<li class="item"><span class="num">#{int(i["number"])}</span>'

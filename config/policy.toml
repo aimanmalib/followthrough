@@ -37,8 +37,9 @@ fixture_states = "fixtures/sandbox-states.json" # hand-written readings: the off
 output_dir = "out"                              # digest files go to <output_dir>/<YYYY-MM-DD>/
 # Threads the rules decide without a reading are not sent to the model (ADR 0021): "release" = status:awaiting-release
 # with a merged pull request in the latest release; "label" = one status label mapped in [labels.waiting_on]
-# (needs label_first). A cached reading is still used for them. [] = every changed thread goes to the model.
-skip_model = ["release", "label"]
+# (needs label_first); "pr_activity" = an open pull request whose activity a live sweep read ([open_prs], ADR 0027).
+# A cached reading is still used for them. [] = every changed thread goes to the model.
+skip_model = ["release", "label", "pr_activity"]
 # Except: a labelled thread goes to the model when the label alone would give one of these actions. Only a reading
 # finds a date the contributor promised, and a follow-up before that date would be wrong.
 read_before = ["FOLLOW_UP_DUE"]
@@ -76,11 +77,24 @@ actions = ["FOLLOW_UP_DUE", "MAINTAINER_REPLY_PENDING", "TAKEOVER_ALLOWED"]
 kinds = ["opened", "comment", "review", "inline", "commit", "force-push"]
 bot_suffix = "[bot]"        # logins ending with this are ignored (CI and automation)
 
+[open_prs]
+# Open pull requests in a live sweep (ADR 0027): their activity is read first and the code decides who acted last.
+# The issue reader never reads them. When a maintainer acted last, more than follow_up_days ago, a follow-up is due if
+# their last word (word_kinds) is a review in follow_up_state; otherwise one separate reading of that maintainer's last message
+# decides ([last_message] in prompts.toml), and a follow-up needs a quote found in that message.
+enabled = true
+drafts_no_action = true                                   # a draft has not asked for a review yet
+word_kinds = ["comment", "review"]                        # events that count as the maintainer's word
+follow_up_state = "changes_requested"                     # review state that asks the author by itself
+one_line_per_pair = true    # an issue and its one open pull request are one line of the digest
+readings_cache = "state/readings/last-message.json"       # verdicts by message, prompt and model; never tracked
+
 [github]
 api_base = "https://api.github.com"
 per_page = 100
 snapshot_dir = "state/snapshots"
 etag_cache = "state/cache/etag.json"   # conditional-request cache (If-None-Match); 304s do not count against the rate limit
 timeout_s = 30
+parallel_reads = 4          # threads whose comments and timelines are read at once; 1 = one after another
 max_pages = 20              # hard stop on pagination for one list call
 token_env = "GITHUB_TOKEN"  # read from the environment only; never written to disk, logs or prompts
