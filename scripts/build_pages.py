@@ -9,7 +9,9 @@ alternates and a tab icon added to <head>; the page body is not changed. The lan
 first language's digest.json + metrics.json become the proof panel's summary.json next to that digest.
 LATEST_DIR/<date>/digest.json + metrics.json come from the scheduled daily sweep (.github/workflows/sweep.yml,
 ADR 0029); the newest one is rendered in every language at the [latest_paths]. Without one, those pages say that no
-daily sweep is published yet. Paths come from config/pages.toml.
+daily sweep is published yet. The frozen result ([results_file], made by scripts/results_data.py, ADR 0030) goes to
+the [results_paths]; it and the daily sweep page share one renderer (followthrough.results) and link to each other.
+Paths come from config/pages.toml.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ from string import Template
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from followthrough import __version__, page  # noqa: E402
+from followthrough import __version__, page, results  # noqa: E402
 from followthrough.config import load, t  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -115,18 +117,38 @@ def missing_page(cfg: dict, lang: str) -> str:
     return Template(template).substitute(fields)
 
 
-def write_latest(cfg: dict, latest: Path | None, site: Path) -> list[Path]:
+def write_latest(cfg: dict, latest: Path | None, site: Path, root: Path = ROOT) -> list[Path]:
     """The daily sweep page in every language: the newest finished sweep, or the stand-in page."""
     run = newest_run(latest)
     data = None
     if run is not None:
         data = [json.loads((run / name).read_text(encoding="utf-8")) for name in ("digest.json", "metrics.json")]
-    list_actions = load("policy")["digest"]["list_actions"]
+    policy = load("policy")
+    doc = results.document(data[0], data[1], None, policy["labels"]["status_prefix"]) if data else None
+    logo = results.logo(root / cfg["landing"]["logo"])
     written = []
     for lang, path in cfg["latest_paths"].items():
-        html = page.render(data[0], data[1], lang, list_actions) if data else missing_page(cfg, lang)
+        html = (results.render(doc, lang, cfg, frozen=False, logo_svg=logo,
+                               list_actions=policy["digest"]["list_actions"]) if doc else missing_page(cfg, lang))
         tags = head_tags(cfg, lang, page_title(html), cfg["latest_paths"], "pages.latest_description",
                          repo=cfg["latest_repo"])
+        written.append(write(site / path / "index.html", with_tags(html, tags)))
+    return written
+
+
+def write_results(cfg: dict, site: Path, root: Path = ROOT) -> list[Path]:
+    """The frozen result in every language, from the tracked [results_file]."""
+    doc = json.loads((root / cfg["results_file"]).read_text(encoding="utf-8"))
+    results.assert_clean(doc)
+    policy = load("policy")
+    logo = results.logo(root / cfg["landing"]["logo"])
+    data_url = cfg["landing"]["repo_url"] + cfg["data_link_path"] + cfg["results_file"]
+    written = []
+    for lang, path in cfg["results_paths"].items():
+        html = results.render(doc, lang, cfg, frozen=True, logo_svg=logo,
+                              list_actions=policy["digest"]["list_actions"], data_url=data_url)
+        tags = head_tags(cfg, lang, page_title(html), cfg["results_paths"], "pages.results_description",
+                         repo=doc["repo"])
         written.append(write(site / path / "index.html", with_tags(html, tags)))
     return written
 
@@ -145,7 +167,8 @@ def build(runs: Path, site: Path, root: Path = ROOT, latest: Path | None = None)
     for lang, path in cfg["paths"].items():
         tags = head_tags(cfg, lang, escape(t("landing.title", lang)), description_key="landing.description")
         written.append(write(site / path / "index.html", build_landing.page(cfg, lang, tags, root)))
-    written.extend(write_latest(cfg, latest, site))
+    written.extend(write_results(cfg, site, root))
+    written.extend(write_latest(cfg, latest, site, root))
     build_landing.copy_assets(cfg, site, root)
     for key in ("image", "icon"):
         shutil.copyfile(root / cfg[key], site / Path(cfg[key]).name)

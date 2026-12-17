@@ -38,8 +38,8 @@ def test_builds_landing_and_digest_pages_with_assets(runs: Path, tmp_path: Path)
     cfg = build_pages.load("pages")
     written = build_pages.build(runs, site)
     expected = {f"{p}index.html" for p in [*cfg["paths"].values(), *cfg["digest_paths"].values(),
-                                          *cfg["latest_paths"].values()]}
-    assert len(expected) == 6
+                                          *cfg["latest_paths"].values(), *cfg["results_paths"].values()]}
+    assert len(expected) == 8
     summary = next(iter(cfg["digest_paths"].values())) + cfg["landing"]["summary_file"]
     assert sorted(p.relative_to(site).as_posix() for p in written) == sorted(expected | {summary})
     for key in ("image", "icon"):

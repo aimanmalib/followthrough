@@ -5,6 +5,9 @@ One page per judging criterion: one line of evidence and one link for each. Ever
 
 Start here:
 
+- The result: [one live sweep of openminion/openminion, frozen at 2026-12-17 18:33 UTC](https://aimanmalib.github.io/followthrough/openminion/):
+  472 of 472 open threads decided, every thread number linked to its issue or pull request with its status label, dates and action
+  ([today's sweep](https://aimanmalib.github.io/followthrough/openminion/latest/) is rebuilt daily).
 - Video, 2:36: [a real model-backed sweep, then the approval gate](https://youtu.be/8ccccZDRquY).
 - No key, Docker only: `bash demo/run.sh` ([demo guide](demo/README.md)).
 - Live on openminion/openminion with a GitHub token and no model key:

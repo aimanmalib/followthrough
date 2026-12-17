@@ -22,6 +22,7 @@ from playwright.sync_api import sync_playwright
 
 WIDTHS = {"w320": {"width": 320, "height": 800}, "desktop": {"width": 1440, "height": 900}}
 SCHEMES = ("light", "dark")
+MAX_SHOT_PX = 32767  # the largest screenshot side the browsers produce; a longer page gets a first-screen shot
 STATES = ("kosong", "ralat")
 
 # Colours go through a canvas, so oklab()/color() values from color-mix() come back as sRGB bytes in every engine.
@@ -107,7 +108,10 @@ def check(browser, name: str, context_args: dict, page: str, scheme: str, shots:
         tab.evaluate("() => window.scrollTo(0, 0)")
     contrast = tab.evaluate(CONTRAST_JS)
     shot = shots / f"{label_of(page)}-{name}-{scheme}{'-' + state if state else ''}.png"
-    tab.screenshot(path=str(shot), full_page=True)
+    height = tab.evaluate("() => document.documentElement.scrollHeight")
+    scale = context_args.get("device_scale_factor", 1)
+    cut = height * scale > MAX_SHOT_PX  # longer than an image can be: first screen only; the checks above saw it all
+    tab.screenshot(path=str(shot), full_page=not cut)
     video = check_video(tab, video_requests) if not state else {}
     context.close()
     expected = [state or "ada"] * len(status)
@@ -115,7 +119,7 @@ def check(browser, name: str, context_args: dict, page: str, scheme: str, shots:
           and status == expected and video.get("ok", True))
     return {"page": page, "view": name, "scheme": scheme, "state": state, "ok": ok, "live": status, "overflow": overflow,
             "console_errors": errors, "low_contrast": contrast["bad"], "min_contrast": contrast["min"], "screenshot": shot.name,
-            "video": video}
+            "screenshot_cut": cut, "video": video}
 
 
 def main(argv: list[str]) -> int:

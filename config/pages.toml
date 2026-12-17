@@ -9,6 +9,15 @@ digest_paths = { en = "digest/", ms = "ms/digest/" }
 # page goes in each language. Without a finished sweep the build writes a page that says none is published yet.
 latest_repo = "openminion/openminion"
 latest_paths = { en = "openminion/latest/", ms = "ms/openminion/latest/" }
+# The frozen result (ADR 0030): one live sweep turned into tracked data by scripts/results_data.py (numbers, kind,
+# status labels, dates, actions; no thread text) and published in each language. README, video and JUDGES quote it.
+results_file = "docs/results/openminion-2026-12-18.json"
+results_paths = { en = "openminion/", ms = "ms/openminion/" }
+# Link of every thread number: {repo}, {path} from thread_paths by kind, {number}. Unknown kind uses the issue path.
+thread_url = "https://github.com/{repo}/{path}/{number}"
+thread_paths = { issue = "issues", pr = "pull" }
+# The data file is linked from the page at <[landing] repo_url><data_link_path><results_file>.
+data_link_path = "/blob/main/"
 # Repository files copied next to the pages; social cards and the tab icon point at the copies.
 # The social card is made by scripts/shots.py from [shots.og]; keep image_width/height at the card size.
 image = "docs/images/og.png"

@@ -2,7 +2,8 @@
 # repository, rule reader, fixed clock) rendered as digest.html at /digest/ and /ms/digest/, assembled by
 # scripts/build_pages.py (ADR 0016, ADR 0017). Pages replaces the whole site, so the newest daily sweep kept by
 # sweep.yml is restored from the Actions cache and published again at its own address (ADR 0029); without one, that
-# page says none is published yet. No secrets, no network beyond the install.
+# page says none is published yet. The frozen result of one live sweep
+# (docs/results/, ADR 0030) is published at /openminion/ and /ms/openminion/. No secrets, no network beyond the install.
 name: pages
 on:
   push:
@@ -42,7 +43,7 @@ jobs:
             uv run --frozen followthrough sweep --fixture --lang "$lang" --out "runs/$lang" >/dev/null
           done
           uv run --frozen python scripts/build_pages.py runs _site runs-latest
-          test "$(find _site -name index.html | wc -l)" = 6
+          test "$(find _site -name index.html | wc -l)" = 8
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

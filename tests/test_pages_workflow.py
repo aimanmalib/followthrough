@@ -36,8 +36,8 @@ def test_minimal_permissions() -> None:
 
 
 def test_publishes_landing_and_digest_pages() -> None:
-    # Two landing pages, two digest pages (ADR 0017) and the two daily sweep pages (ADR 0029).
-    assert 'find _site -name index.html | wc -l)" = 6' in _text()
+    # Two landing pages, two digest pages (ADR 0017), the two daily sweep pages (ADR 0029) and the frozen result (ADR 0030).
+    assert 'find _site -name index.html | wc -l)" = 8' in _text()
 
 
 def test_keeps_the_daily_sweep_page() -> None:
