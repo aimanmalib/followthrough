@@ -7,6 +7,7 @@ after_follow_up_days = 3    # last maintainer follow-up unanswered this long -> 
 maintainer_reply_days = 7   # OURS: CONTRIBUTING sets no window for maintainer replies (digest only, no draft)
 
 [labels]
+written_for = "openminion/openminion"         # the repo whose CONTRIBUTING these windows and labels follow
 awaiting_release = "status:awaiting-release"   # READY_TO_VERIFY candidate label
 status_prefix = "status:"                      # labels used for label-agreement measurement
 # Sweep only: a thread with exactly one status label mapped below takes waiting_on from the label before the

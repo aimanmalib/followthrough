@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import __version__
-from .config import DEFAULT_LANG, LANGS, ROOT, load, t
+from .config import DEFAULT_LANG, LANGS, ROOT, data_path, load, t
 
 EXIT_OK = 0
 EXIT_USAGE = 2
@@ -41,7 +41,7 @@ def build_parser(lang: str) -> argparse.ArgumentParser:
     source.add_argument("--live", action="store_true", help=t("cli.live_help", lang))
     sweep.add_argument("--repo", metavar="OWNER/NAME", help=t("cli.repo_help", lang))
     sweep.add_argument("--now", metavar="ISO", help=t("cli.now_help", lang))
-    sweep.add_argument("--reader", choices=("states", "model"), help=t("cli.reader_help", lang))
+    sweep.add_argument("--reader", choices=("states", "model", "labels"), help=t("cli.reader_help", lang))
     sweep.add_argument("--states", metavar="PATH", help=t("cli.states_help", lang))
     sweep.add_argument("--out", metavar="DIR", help=t("cli.out_help", lang))
     sweep.add_argument("--draft", action="store_true", help=t("cli.draft_help", lang))
@@ -96,8 +96,16 @@ def _fail(message: str) -> int:
     return EXIT_USAGE
 
 
+def _rate_limited(client: object, err: Exception, lang: str) -> int:
+    """GitHub's rate limit ran out: say when it comes back, keep what was fetched, exit 1 (no traceback)."""
+    client.save_cache()  # type: ignore[attr-defined]
+    print(t("cli.rate_limited", lang, message=err, cache=client.cache_path), file=sys.stderr)  # type: ignore[attr-defined]
+    return EXIT_FAILED
+
+
 def sweep(args: argparse.Namespace, lang: str) -> int:
-    from . import digest, measure, page, sweep as sw, telemetry
+    from . import digest, measure, open_prs, page, sweep as sw, telemetry
+    from .github import RateLimited
     from .progress import Progress
 
     policy, models = load("policy"), load("models")
@@ -115,22 +123,40 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
             return _fail(t("cli.repo_required", lang))
         from .github import GitHub
 
+        token_env = policy["github"]["token_env"]
+        if not os.environ.get(token_env):
+            return _fail(t("cli.token_missing", lang, env=token_env, repo=args.repo))
         now = _now(args.now, None)
         client = GitHub(policy)
         owner, name = args.repo.split("/")
         progress.fetching(args.repo)
-        snapshot = client.snapshot(owner, name, now)
+        try:
+            snapshot = client.snapshot(owner, name, now)
+        except RateLimited as err:
+            return _rate_limited(client, err, lang)
         client.write_snapshot(snapshot, now)
         client.save_cache()
         progress.fetched(len(snapshot["threads"]), {"requests": len(client.requests),
                                                     "non_get": sum(1 for m, _, _ in client.requests if m != "GET")})
+        if reader == "labels" and not sw.known_labels(snapshot, policy):
+            print(t("cli.no_known_labels", lang, threads=len(snapshot["threads"]), repo=args.repo,
+                    written_for=policy["labels"]["written_for"]), file=sys.stderr)
     else:
-        snapshot = sw.load_json(_path(args.fixture or policy["sweep"]["fixture"]))
+        snapshot = sw.load_json(data_path(args.fixture or policy["sweep"]["fixture"]))
         fixture = snapshot.get("fixture", {})
         now = _now(args.now, fixture.get("now") or snapshot.get("taken_at"))
     collector, last = None, None
-    if reader == "states":
-        report = sw.read_with_states(snapshot, sw.load_json(_path(args.states or policy["sweep"]["fixture_states"])))
+    verdicts: dict[int, object] = {}
+    if reader == "labels":  # no key, no model: labels, dates and pull request activity only (ADR 0028)
+        if args.live:
+            try:
+                collector = open_prs.collect(client, snapshot, now, policy)
+            except RateLimited as err:
+                return _rate_limited(client, err, lang)
+        verdicts = open_prs.unread_verdicts(snapshot, now, policy)
+        report = sw.read_with_labels(snapshot)
+    elif reader == "states":
+        report = sw.read_with_states(snapshot, sw.load_json(data_path(args.states or policy["sweep"]["fixture_states"])))
     else:
         until = sw.deadline(started_clock, load("ops")["measure"]["max_minutes"],
                             float(models["profiles"]["reader"].get("timeout_s") or 0))
@@ -141,11 +167,15 @@ def sweep(args: argparse.Namespace, lang: str) -> int:
         extra["reading"] = report.counts()
         if last is not None:
             sw.add_last_messages(report, last)
-    verdicts = last.verdicts if last is not None else {}
+    if last is not None:
+        verdicts = last.verdicts
     rows = sw.decide_all(snapshot, report, now, policy, verdicts)
     if args.live:  # pull requests of the threads that need someone to act (ADR 0026), written again with them
-        rows, extra["pr_activity_threads"] = sw.with_pr_activity(client, snapshot, report, rows, now, policy,
-                                                                 collector, verdicts)
+        try:
+            rows, extra["pr_activity_threads"] = sw.with_pr_activity(client, snapshot, report, rows, now, policy,
+                                                                     collector, verdicts)
+        except RateLimited as err:
+            return _rate_limited(client, err, lang)
         client.write_snapshot(snapshot, now)
         client.save_cache()
         requests = list(client.requests)

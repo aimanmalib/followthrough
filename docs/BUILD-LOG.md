@@ -50,3 +50,4 @@ One line per working day.
 - 2026-12-17: offline test count 496 (Depot, 217f2e8) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-17: Cortensor Portal column now has three runs per probe (plain turn 3 of 3, typed output 2 of 3, tool probes 0 of 9) and three real pull request readings (`scripts/provider_readings.py`, 0 of 3, all at the 480 s limit); the Portal section of the feedback note is rewritten from these runs and replaces the earlier no-account text (line above from the same day kept as history).
 - 2026-12-17: offline test count 509 (Depot, 4f6a634) in README, README.ms, TEST-RESULTS and the page text.
+- 2026-12-17: key-free live run (ADR 0028): the wheel carries `config/` and `locales/`, `--reader labels` reads no message and needs no model key; one `uvx` line in a clean `python:3.12-slim` container with only `GITHUB_TOKEN` swept openminion/openminion with exit code 0 (442 threads, 955 `GET`, 2 not read, USD 0).

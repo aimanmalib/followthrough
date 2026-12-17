@@ -2,17 +2,45 @@
 
 Code reads values from these files; it never stores them. REQUIRED lists the keys each
 file must define (dotted paths), so a missing key fails at load time, not mid-sweep.
+
+Two roots (ADR 0028):
+- ROOT is where a command writes (out/, state/, caches) and where relative paths given on the command line
+  start: the repository in a checkout, the current folder when the package is installed (`uvx`, `pip`).
+- CONFIG_DIR and LOCALE_DIR are read: the repository's folders in a checkout; when installed, ./config or
+  ./locales if the current folder has them (copy config/ and edit it for another repository), otherwise the
+  copies packed in the wheel under followthrough/_data/.
 """
 
 from __future__ import annotations
 
 import tomllib
+from importlib import resources
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
-CONFIG_DIR = ROOT / "config"
-LOCALE_DIR = ROOT / "locales"
+CONFIG_MARK = Path("config") / "policy.toml"
+LOCALE_MARK = Path("locales") / "en.toml"
+PACKAGE_DATA = Path(str(resources.files("followthrough") / "_data"))  # filled by the wheel build (pyproject.toml)
+
+
+def _roots(checkout: Path, cwd: Path, packed: Path) -> tuple[Path, Path, Path]:
+    """(ROOT, CONFIG_DIR, LOCALE_DIR) for a checkout at `checkout`, a command run in `cwd` and wheel data in `packed`."""
+    if (checkout / CONFIG_MARK).is_file() and (checkout / LOCALE_MARK).is_file():
+        return checkout, checkout / "config", checkout / "locales"
+    config_dir = cwd / "config" if (cwd / CONFIG_MARK).is_file() else packed / "config"
+    locale_dir = cwd / "locales" if (cwd / LOCALE_MARK).is_file() else packed / "locales"
+    return cwd, config_dir, locale_dir
+
+
+ROOT, CONFIG_DIR, LOCALE_DIR = _roots(Path(__file__).resolve().parents[2], Path.cwd(), PACKAGE_DATA)
+
+
+def data_path(value: str | Path) -> Path:
+    """A file to read, such as the sample fixture: under ROOT when it is there, else in the packed data."""
+    path = Path(value)
+    if path.is_absolute() or (ROOT / path).exists():
+        return path if path.is_absolute() else ROOT / path
+    return PACKAGE_DATA / path
 LANGS = ("en", "ms")
 DEFAULT_LANG = "en"
 
@@ -21,6 +49,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
         "windows.follow_up_days",
         "windows.after_follow_up_days",
         "windows.maintainer_reply_days",
+        "labels.written_for",
         "labels.awaiting_release",
         "labels.status_prefix",
         "labels.waiting_on",

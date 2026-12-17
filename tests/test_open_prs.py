@@ -386,3 +386,18 @@ def test_issues_and_pull_requests_of_one_day_give_one_list(policy: dict[str, Any
     assert len(lines[rules.FOLLOW_UP_DUE]) == 16 + len(READ_DIFFERENTLY)
     assert len(lines[rules.MAINTAINER_REPLY_PENDING]) == 27
     assert lines[rules.TAKEOVER_ALLOWED] == [811]
+
+
+def test_labels_reader_decides_every_pull_request_without_reading_a_message(policy: dict[str, Any]) -> None:
+    """ADR 0028: with no message read, a maintainer writing last is no follow-up unless it was a change request."""
+    threads, _ = _fixture_prs()
+    snapshot = {"repo": "openminion/openminion", "threads": list(threads.values())}
+    verdicts = open_prs.unread_verdicts(snapshot, AS_OF, policy)
+    assert sorted(verdicts) == sorted(HAND_ASKS + HAND_HELD)
+    rows = {n: open_prs.decide(t, AS_OF, policy, verdicts.get(n)) for n, t in threads.items()}
+    assert all(d is not None for d in rows.values())
+    unread = sorted(n for n, d in rows.items() if d and d.reason == "maintainer_wrote_last_unread")
+    assert unread == sorted(HAND_ASKS + HAND_HELD)
+    assert all(rows[n].action == rules.NO_ACTION for n in unread)
+    follow_ups = sorted(n for n, d in rows.items() if d and d.action == rules.FOLLOW_UP_DUE)
+    assert follow_ups == HAND_CHANGES_REQUESTED

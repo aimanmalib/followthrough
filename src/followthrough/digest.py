@@ -21,12 +21,15 @@ from followthrough.rules import ACTIONS, NO_ACTION, Decision
 
 DIGEST_SCHEMA = 1
 READ_FAILED = "read_failed"
+NOT_READ = "not_read"  # labels reader (ADR 0028): no message read, and nothing else decided the thread
+LABELS_READER = "labels_reader"  # ReadOutcome.source set by sweep.read_with_labels
 LABEL = "label"  # Decision.source when the maintainers' status label said who waits (ADR 0019)
 
 
 def _item(outcome: ReadOutcome, decision: Decision | None) -> dict[str, Any]:
     if decision is None:
-        return {"number": outcome.number, "action": NO_ACTION, "reason": READ_FAILED, "dates": {},
+        reason = NOT_READ if outcome.source == LABELS_READER else READ_FAILED
+        return {"number": outcome.number, "action": NO_ACTION, "reason": reason, "dates": {},
                 "release_tag": None, "guard_rejected": False, "source": None, "waiting_on": None, "pr": None}
     dates = {k: v.isoformat() if isinstance(v, date) else str(v) for k, v in decision.dates.items()}
     return {"number": decision.number, "action": decision.action, "reason": decision.reason, "dates": dates,
@@ -66,6 +69,7 @@ def build(repo: str, now: datetime, mode: str, reader: str,
         "folded_prs": len(items) - len(listed(items)),
         "guard_rejected": sum(1 for i in items if i["guard_rejected"]),
         "read_failed": sum(1 for i in items if i["reason"] == READ_FAILED),
+        "not_read": sum(1 for i in items if i["reason"] == NOT_READ),
         "stopped": stopped,
         "items": items,
         **(dict(extra) if extra else {}),
@@ -80,16 +84,23 @@ def line(item: Mapping[str, Any], lang: str) -> str:
     return f"{text} {t('digest.from_label', lang)}" if item.get("source") == LABEL else text
 
 
+def unread(digest: Mapping[str, Any]) -> int:
+    """Threads without a reading and without a decision: failed reads, and threads the labels reader leaves."""
+    return int(digest["read_failed"]) + int(digest.get(NOT_READ, 0))
+
+
 def as_of_key(section: str, digest: Mapping[str, Any]) -> str:
     """The "as of" text: a sweep with unread threads must not say that all of them were read."""
-    return f"{section}.as_of_partial" if digest["read_failed"] else f"{section}.as_of"
+    return f"{section}.as_of_partial" if unread(digest) else f"{section}.as_of"
 
 
 def render_md(digest: Mapping[str, Any], lang: str, list_actions: Sequence[str]) -> str:
     """Markdown digest in `lang`: counts table, listed actions with one line per thread, footnotes."""
     out = [f"# {t('digest.title', lang, repo=digest['repo'])}", "",
            t(as_of_key("digest", digest), lang, as_of=digest["as_of"], threads=digest["threads"],
-             unread=digest["read_failed"]), ""]
+             unread=unread(digest)), ""]
+    if digest.get("reader") == "labels":
+        out += [f"> {t('digest.labels_note', lang, not_read=digest.get(NOT_READ, 0))}", ""]
     if digest.get("stopped"):
         out += [f"> {t('digest.partial', lang, reason=digest['stopped'])}", ""]
     out += [f"| {t('digest.col_action', lang)} | {t('digest.col_threads', lang)} |", "|---|---:|"]

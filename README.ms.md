@@ -14,6 +14,7 @@ Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan Git
 
 - ▶︎ [Video demo, 156 s](https://youtu.be/8ccccZDRquY) (Inggeris): sapuan baca-sahaja sebenar atas openminion/openminion, kemudian pintu kelulusan pada repositori kotak pasir.
 - Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian.
+- Jalankan secara hidup tanpa kunci model, dari mana-mana folder kosong: [satu baris `uvx`](#hidup-tanpa-kunci-model-satu-baris) membaca openminion/openminion dengan token GitHub sahaja.
 - Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci, difailkan di huluan sebagai #1220 hingga #1223: [kedudukan setiap satu](#huluan).
 - Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -76,6 +77,20 @@ Tanpa Docker, sampel yang sama berjalan atas bacaan tersimpan tanpa model:
 uv sync
 uv run followthrough sweep --fixture --lang ms
 ```
+
+### Hidup, tanpa kunci model: satu baris
+
+```sh
+GITHUB_TOKEN=$(gh auth token) uvx --python 3.12 --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels --lang ms
+```
+
+Perlukan [uv](https://docs.astral.sh/uv/) dan token GitHub (akses baca repositori awam sudah cukup). Pembaca labels
+tidak membaca mesej dan tidak memanggil model: label status, tarikh dan aktiviti permintaan tarik memutuskan apa yang
+boleh, dan digest menyebut berapa benang dibiarkan tanpa keputusan. Permintaan tarik yang ditulis terakhir oleh
+penyelenggara tidak dikira susulan melainkan ia permintaan perubahan. Keluaran, cache dan petikan disimpan dalam folder
+tempat arahan dijalankan; `config/` dan `locales/` datang bersama pakej. Untuk repositori lain, salin
+[`config/`](config/) ke folder itu dan ubah label serta tempohnya: peraturannya mengikut panduan CONTRIBUTING
+openminion/openminion ([ADR 0028](docs/decisions/0028-key-free-live-run.md), bahasa Inggeris).
 
 ## Jalankan pada repositori anda: dua langkah
 
@@ -153,6 +168,7 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 | Anthropic API, melalui penyedia `anthropic` terbina OpenMinion | membaca benang dan menulis draf dalam sapuan hidup | perkhidmatan berbayar, kunci anda sendiri; demo dan ujian tidak memanggilnya |
 | GitHub REST API | membaca isu dan pull request, `GET` sahaja; satu `POST` bagi setiap komen yang diluluskan manusia, ke repositori dalam senarai benar | token anda sendiri |
 | Docker, dengan imej `python:3.12-slim` dan `ghcr.io/astral-sh/uv` | `demo/run.sh` sahaja | tidak diperlukan untuk sapuan hidup |
+| [Hatchling](https://github.com/pypa/hatch) | membina pakej (`pyproject.toml`), supaya `uvx` memasangnya bersama `config/` dan `locales/` | MIT; masa binaan sahaja |
 | 43 pakej Python, termasuk OpenMinion | dikunci dalam `uv.lock` | setiap pakej dan lesennya: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) |
 | Fon Figtree dan Geist Mono | halaman demo, dihidangkan dari repositori ini | [SIL OFL 1.1](docs/site/fonts/OFL.txt) |
 

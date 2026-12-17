@@ -18,3 +18,9 @@ jobs:
       - run: uv sync --frozen
       - run: uv run --frozen playwright install --with-deps chromium webkit || true
       - run: bash scripts/gerbang-ujian.sh
+      - name: Installed wheel sweeps the sample from an empty folder, with no key (ADR 0028)
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheel"
+          mkdir "$RUNNER_TEMP/empty" && cd "$RUNNER_TEMP/empty"
+          uvx --python 3.12 --from "$(ls "$RUNNER_TEMP"/wheel/*.whl)" followthrough sweep --fixture --reader labels
+          test -f out/2026-11-20/digest.json

@@ -31,5 +31,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0025](decisions/0025-follow-up-audit.md) | Follow-up audit: FOLLOW_UP_DUE re-checked against the GitHub timeline, GET only, counts only | accepted | 2026-12-16 |
 | [0026](decisions/0026-linked-pull-requests-decide-who-acted-last.md) | Linked pull requests: who acted last across the issue and its open pull requests | accepted | 2026-12-17 |
 | [0027](decisions/0027-open-pull-requests-decided-from-their-own-activity.md) | Open pull requests: the code says who acted last, one reading says whether the last message asks for something | accepted | 2026-12-17 |
+| [0028](decisions/0028-key-free-live-run.md) | A live run with no model key: the labels reader, and a package that carries its own config | accepted | 2026-12-17 |
 
 A new decision adds a file in `decisions/` and a row here.

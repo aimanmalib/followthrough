@@ -18,6 +18,7 @@ from typing import Any
 
 from followthrough import agents, config, coverage, labels, open_prs, pr_activity, pr_reading
 from followthrough.agents import ReadOutcome, ReadReport
+from followthrough.digest import LABELS_READER
 from followthrough.ledger import ALLOW, Ledger, state_hash
 from followthrough.progress import Progress
 from followthrough.readings import ReadingCache
@@ -38,6 +39,21 @@ def read_with_states(snapshot: Mapping[str, Any], states_doc: Mapping[str, Any])
         state = ThreadState.model_validate(raw)
         outcomes.append(ReadOutcome(thread["number"], checked=verify(state, thread), source="states"))
     return ReadReport(outcomes=outcomes, session_id="states")
+
+
+
+
+def read_with_labels(snapshot: Mapping[str, Any]) -> ReadReport:
+    """No model and no key (ADR 0028): `decide_all` decides what a status label, the latest release or pull
+    request activity can decide; every other thread stays without a decision and is counted as not read."""
+    outcomes = [ReadOutcome(t["number"], error="not_read", source=LABELS_READER) for t in snapshot["threads"]]
+    return ReadReport(outcomes=outcomes, session_id=LABELS_READER)
+
+
+def known_labels(snapshot: Mapping[str, Any], policy: Mapping[str, Any]) -> int:
+    """How many threads carry a status label mapped in `[labels.waiting_on]` (0 = the rules are for another repo)."""
+    mapped = set(policy["labels"]["waiting_on"])
+    return sum(1 for t in snapshot["threads"] if mapped & {str(name) for name in t.get("labels", [])})
 
 
 def deadline(started: float, max_minutes: float, turn_timeout_s: float) -> agents.Deadline:

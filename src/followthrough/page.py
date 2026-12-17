@@ -16,7 +16,7 @@ from typing import Any
 
 from followthrough import __version__
 from followthrough.config import t
-from followthrough.digest import as_of_key, line, listed
+from followthrough.digest import as_of_key, line, listed, unread
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 _SLOT = "\x00time\x00"  # stands in for the <time> element while the sentence around it is escaped
@@ -82,7 +82,7 @@ def render(digest: Mapping[str, Any], metrics: Mapping[str, Any] | None, lang: s
     when = _when(digest["as_of"])
     stamp = f'<time datetime="{escape(digest["as_of"])}">{escape(when)}</time>'
     as_of = escape(t(as_of_key("page", digest), lang, as_of=_SLOT, threads=int(digest["threads"]),
-                           unread=int(digest["read_failed"]))).replace(_SLOT, stamp)
+                           unread=unread(digest))).replace(_SLOT, stamp)
     source = t("page.source", lang, mode=t(f"page.mode_{digest['mode']}", lang),
                reader=t(f"page.reader_{digest['reader']}", lang))
     partial = ""

@@ -189,6 +189,7 @@ def test_cli_live_sweep_logs_http_methods(stopped, code, monkeypatch, tmp_path, 
     monkeypatch.setattr(gh, "GitHub", _FakeGitHub)
     monkeypatch.setenv(config.load("models")["key_env"], "test-key-not-real")
     monkeypatch.setattr(sweep, "read_with_model", _model_report(stopped))
+    monkeypatch.setenv(config.load("policy")["github"]["token_env"], "test-token-not-real")
     argv = ["sweep", "--live", "--repo", "o/r", "--now", SNAPSHOT["fixture"]["now"], "--format", "json",
             "--out", str(tmp_path)]
     assert cli.main(argv) == code

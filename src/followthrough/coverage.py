@@ -10,6 +10,7 @@
   because a thread nobody touched is the one whose waiting window runs out) or "snapshot".
 - An open pull request whose activity was read ("pr_activity", ADR 0027) is decided by `open_prs.py` and never
   goes to the issue reader; only its last maintainer message may be read, by a separate step (`pr_reading.py`).
+- The labels reader (ADR 0028) reads no message: a thread none of the above decides is "not_read".
 - `coverage(rows)` counts every open thread once, by what decided it, for `metrics.json` (counts only).
 """
 
@@ -21,11 +22,12 @@ from typing import Any
 
 from followthrough import labels, open_prs, rules
 from followthrough.agents import NO_MODEL, ReadOutcome
+from followthrough.digest import LABELS_READER
 
 RELEASE, LABEL, PR = NO_MODEL
 ORDERS = ("least_recently_updated", "snapshot")
 PARTS = ("new_readings", "cached_readings", "decided_by_label", "decided_by_release", "decided_by_pr_activity",
-         "guard_rejected", "read_failed", "not_reached")
+         "guard_rejected", "read_failed", "not_reached", "not_read")
 COVERED = PARTS[:5]
 
 
@@ -90,6 +92,8 @@ def _part(outcome: Any, decision: Any) -> str:
         return "decided_by_release"
     if checked is not None:
         return "guard_rejected"
+    if outcome.source == LABELS_READER:  # ADR 0028: nothing was read, so nothing failed
+        return "not_read"
     return "not_reached" if outcome.error == "budget_stopped" else "read_failed"
 
 

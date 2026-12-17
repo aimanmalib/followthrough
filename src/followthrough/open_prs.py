@@ -38,6 +38,7 @@ class Verdict:
 
     asks_author: bool
     quoted: bool  # the quote was found, word for word, in that message
+    read: bool = True  # False: the labels reader read no message (UNREAD)
 
     @property
     def follow_up(self) -> bool:
@@ -121,8 +122,16 @@ def decide(thread: Mapping[str, Any], now: datetime, policy: Mapping[str, Any],
         return follow_up(thread, now, policy, "maintainer_asked")
     bot = pr_activity.settings(policy)["bot_suffix"]
     last = max(a.at for a in own_acts(thread, bot) if a.maintainer)
-    return rules.Decision(thread["number"], rules.NO_ACTION, "maintainer_wrote_last", {"acted_on": _day(last)},
-                          source=SOURCE)
+    reason = "maintainer_wrote_last" if verdict.read else "maintainer_wrote_last_unread"
+    return rules.Decision(thread["number"], rules.NO_ACTION, reason, {"acted_on": _day(last)}, source=SOURCE)
+
+
+UNREAD = Verdict(asks_author=False, quoted=False, read=False)  # labels reader: the message was not read (ADR 0028)
+
+
+def unread_verdicts(snapshot: Mapping[str, Any], now: datetime, policy: Mapping[str, Any]) -> dict[int, Verdict]:
+    """Labels reader: a maintainer writing last is no follow-up unless it was a change request (`first_look`)."""
+    return dict.fromkeys(needs_reading(snapshot, now, policy), UNREAD)
 
 
 def needs_reading(snapshot: Mapping[str, Any], now: datetime, policy: Mapping[str, Any]) -> list[int]:

@@ -28,3 +28,10 @@ def test_demo_script_check_passes_with_a_stand_in_docker():
                           timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.strip().endswith("check_demo_shell: ok")
+
+
+def test_ci_installs_the_wheel_and_sweeps_from_an_empty_folder():
+    """ADR 0028: the one-line uvx command runs the installed package, so CI checks the wheel, not the checkout."""
+    job = CI.split("\n  wheel-from-empty-folder:", 1)[1].split("\n  demo-shell-bash32:", 1)[0]
+    assert "uv build --wheel" in job and "sweep --fixture" in job and "--reader labels" in job
+    assert "uv sync" not in job, "the job must not use the checkout's environment"

@@ -2,6 +2,7 @@
 
 43 packages are locked for run time: `openminion`, which is the only direct dependency, and what it needs.
 Generated from `uv.lock` and each installed package's own metadata by `uv run python scripts/dependency_list.py`.
+The build tool, Hatchling (MIT), is used at build time only and is not installed with the package.
 Services, container images and fonts are listed in the README under
 [External dependencies](../README.md#external-dependencies).
 

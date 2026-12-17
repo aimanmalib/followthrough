@@ -193,7 +193,7 @@ def test_coverage_names_every_part_and_counts_each_thread_once():
     cov = coverage.coverage(_rows())
     assert cov["parts"] == {"new_readings": 1, "cached_readings": 1, "decided_by_label": 2,
                             "decided_by_release": 1, "decided_by_pr_activity": 0, "guard_rejected": 1,
-                            "read_failed": 1, "not_reached": 1}
+                            "read_failed": 1, "not_reached": 1, "not_read": 0}
     assert cov["open_threads"] == 8 and cov["covered"] == 5 and cov["share"] == 0.625
     assert sum(cov["parts"].values()) == cov["open_threads"]
 

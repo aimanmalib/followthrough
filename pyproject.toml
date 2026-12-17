@@ -19,8 +19,24 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.9,<0.13"]
-build-backend = "uv_build"
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+# The wheel carries config/, locales/ and the synthetic sample, so `uvx --from <this repo> followthrough ...`
+# runs from an empty folder (ADR 0028). config.py reads them from followthrough/_data/ when installed.
+[tool.hatch.build.targets.wheel]
+packages = ["src/followthrough"]
+exclude = ["__pycache__"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"config" = "followthrough/_data/config"
+"locales" = "followthrough/_data/locales"
+"fixtures/sandbox-repo.json" = "followthrough/_data/fixtures/sandbox-repo.json"
+"fixtures/sandbox-states.json" = "followthrough/_data/fixtures/sandbox-states.json"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/followthrough", "config", "locales", "fixtures/sandbox-repo.json",
+                "fixtures/sandbox-states.json", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

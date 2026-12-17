@@ -14,6 +14,7 @@ Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests
 
 - ▶︎ [Demo video, 156 s](https://youtu.be/8ccccZDRquY): a real read-only sweep of openminion/openminion, then the approval gate on a sandbox repository.
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline.
+- Run it live with no model key, from any empty folder: [one `uvx` line](#live-with-no-model-key-one-line) reads openminion/openminion with a GitHub token only.
 - Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script, filed upstream as #1220 to #1223: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
 
@@ -88,6 +89,20 @@ uv sync
 uv run followthrough sweep --fixture --lang en
 uv run followthrough sweep --fixture --lang ms
 ```
+
+### Live, with no model key: one line
+
+```sh
+GITHUB_TOKEN=$(gh auth token) uvx --python 3.12 --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels
+```
+
+Needs [uv](https://docs.astral.sh/uv/) and a GitHub token (read access to public repositories is enough). The labels
+reader reads no message and calls no model: status labels, dates and pull request activity decide what they can, and
+the digest says how many threads it left without a decision. A pull request where a maintainer wrote last is not
+counted as a follow-up unless that was a change request. Output, caches and the snapshot go to the folder you run it
+in; `config/` and `locales/` come with the package. For another repository, copy [`config/`](config/) into that
+folder and edit the labels and windows: its rules follow the CONTRIBUTING guide of openminion/openminion
+([ADR 0028](docs/decisions/0028-key-free-live-run.md)).
 
 Each sweep also writes `digest.md`, `digest.json`, `metrics.json` and a self-contained `digest.html` (the page in the
 screenshots) to `out/<date>/`.
@@ -264,6 +279,7 @@ thread, the actions come from rules, and a person approves every comment.
 | Anthropic API, through OpenMinion's built-in `anthropic` provider | reading threads and writing drafts in a live sweep | paid service, your own key; the demo and the tests do not call it |
 | GitHub REST API | reading issues and pull requests, `GET` only; one `POST` per comment a person approved, to an allow-listed repository | your own token |
 | Docker, with the `python:3.12-slim` and `ghcr.io/astral-sh/uv` images | `demo/run.sh` only | not needed for a live sweep |
+| [Hatchling](https://github.com/pypa/hatch) | builds the package (`pyproject.toml`), so `uvx` installs it with `config/` and `locales/` | MIT; build time only |
 | 43 Python packages, OpenMinion included | locked in `uv.lock` | each package and its licence: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) |
 | Figtree and Geist Mono fonts | the demo page, served from this repository | [SIL OFL 1.1](docs/site/fonts/OFL.txt) |
 

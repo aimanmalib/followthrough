@@ -92,6 +92,7 @@ def test_live_sweep_reports_progress_on_stderr_without_thread_text(lang, monkeyp
     monkeypatch.setattr(agents, "write_agents_json", lambda *a: tmp_path / "agents.json")
     monkeypatch.setattr(agents, "read_threads", fake_read_threads)
     monkeypatch.setenv(config.load("models")["key_env"], "test-key-not-real")
+    monkeypatch.setenv(config.load("policy")["github"]["token_env"], "test-token-not-real")
     argv = ["--lang", lang, "sweep", "--live", "--repo", "o/r", "--now", SNAPSHOT["fixture"]["now"],
             "--format", "json", "--out", str(tmp_path)]
     assert cli.main(argv) == cli.EXIT_OK

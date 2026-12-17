@@ -45,6 +45,16 @@ class RateLimited(GitHubError):
     """GitHub said the rate limit is used up."""
 
 
+def rate_limit_message(reset: str | None, now: datetime | None = None) -> str:
+    """When the used-up rate limit comes back, as UTC time and minutes from `now` (header = epoch seconds)."""
+    try:
+        at = datetime.fromtimestamp(int(reset or ""), UTC)
+    except ValueError:
+        return t("github.rate_limited", reset="?", minutes="?")
+    minutes = max(0, -(-int((at - (now or datetime.now(UTC))).total_seconds()) // 60))
+    return t("github.rate_limited", reset=at.strftime("%H:%M"), minutes=minutes)
+
+
 def is_maintainer(login: str, association: str, policy: Mapping[str, Any]) -> bool:
     """Maintainer = author_association in the configured set, or login in maintainers_extra."""
     roles = policy["roles"]
@@ -127,7 +137,7 @@ class GitHub:
                 cached = self._cache[url]
                 return cached["body"], cached.get("next")
             if err.code in (403, 429) and err.headers.get("X-RateLimit-Remaining") == "0":
-                raise RateLimited(t("github.rate_limited", reset=err.headers.get("X-RateLimit-Reset", "?"))) from None
+                raise RateLimited(rate_limit_message(err.headers.get("X-RateLimit-Reset"))) from None
             raise GitHubError(t("github.http_error", status=err.code, path=path)) from None
         self.requests.append((READ_METHOD, path, status))
         match = _NEXT_LINK.search(link or "")
