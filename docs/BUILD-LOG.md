@@ -41,3 +41,5 @@ One line per working day.
 - 2026-12-17: offline test count 456 (Depot, c4a7c55) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-17: the follow-up audit now reads the pull requests linked to each issue through `pr_activity`; on the 16 December digest it confirms 8 of 29 (7 right, #567 held), 14 answered in a pull request, 7 early, 20 verdicts changed by pull requests; the issue-only figure of 23 is corrected in README, README.ms, TEST-RESULTS and LEARNED.
 - 2026-12-17: offline test count 462 (Depot, dc3d2ad) in README, README.ms, TEST-RESULTS and the page text.
+- 2026-12-17: second daily read-only sweep of openminion/openminion, the first with label first and the pull request rule (0 writes, USD 0.31, 20.1 min, 301 of 431 open threads decided, 116 not reached). An attempt 28 minutes earlier ended in an error before its digest was written; commit b5daba0 fixes the cause and adds the test. The daily table is now two tables, coverage and run.
+- 2026-12-17: offline test count 464 (Depot, b5daba0) in README, README.ms, TEST-RESULTS and the page text.
