@@ -172,7 +172,7 @@ made_by = "followthrough {version} · built on the OpenMinion SDK"
 [results]
 title_frozen = "Follow-Through result for {repo}, sweep of {day}"
 title_latest = "Follow-Through daily sweep of {repo}"
-intro_frozen = "One live sweep, frozen as it ran at {as_of}: {threads} open threads, reader: {reader}. Every number links to its thread on GitHub. The README, the video and the judges' guide quote this page."
+intro_frozen = "One live sweep, frozen as it ran at {as_of}: {threads} open threads, reader: {reader}. Every number links to its thread on GitHub. The README and the judges' guide link this page."
 intro_latest = "The newest scheduled daily sweep, run at {as_of}: {threads} open threads, reader: {reader}. Rebuilt every day, so its numbers move."
 nav_home = "Follow-Through home"
 nav_latest = "Today's sweep"
@@ -316,7 +316,7 @@ text = "With nothing changed, the reminder ledger holds every draft back; one ch
 
 [landing.proof_measured.4]
 lead = "Only GET requests on openminion/openminion."
-text = "0 writes in every read-only live sweep, each under USD 1.00. The 16 December sweep had a valid reading for 34 of 403 open threads before its time limit; the last November run read 32 of 134."
+text = "0 writes in every read-only live sweep, each under USD 1.00. On 17 December (UTC) the 18:33 sweep decided all 472 open threads in 4.4 minutes; the 15 December sweep had a valid reading for 34 of 403 before its time limit."
 
 [landing.proof_measured.5]
 lead = "The quote check rejected 29 of 64 fresh readings in November."
@@ -355,6 +355,6 @@ a4 = "Not while nothing changes. A ledger keyed on each thread's state (update t
 q5 = "What does a sweep cost?"
 a5 = "Spend is capped at USD 1.00 per sweep and USD 20.00 in total, set in config/budget.toml; a sweep that would cross either stops with a message. The sample on this page was made from saved readings, with no model at all."
 q6 = "How well does it match a repository's own labels?"
-a6 = "Not well yet. Agreement with OpenMinion's status labels was 0.171, 0.204 and 0.195 after the quote check in three test runs, against a target of 0.80, and no live sweep read every open thread within 20 minutes. Both are listed in the test results."
+a6 = "Not well yet. Agreement with OpenMinion's status labels was 0.171, 0.204 and 0.195 after the quote check in three test runs, against a target of 0.80. Coverage is complete since 17 December (UTC): the 18:33 sweep decided all 472 open threads in 4.4 minutes, 397 of them from labels or pull request activity without a model turn. Both are listed in the test results."
 q7 = "Is this an official OpenMinion or Cortensor project?"
 a7 = "No. It is an unofficial entry to Cortensor Hackathon #5, not affiliated with, endorsed by, or supported by the OpenMinion or Cortensor teams."

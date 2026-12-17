@@ -53,7 +53,7 @@ and the token counts OpenMinion reports.
 ## Offline tests
 
 Latest: Depot CI on 2026-12-17 (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q` reported
-**556 passed** in 51.38 s (commit bd24875), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
+**556 passed** in 51.38 s (commit bd24875, 19:45 UTC), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
 under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes. Since fa4f477 both
 the Depot gate and the public workflow also build the wheel and sweep the sample with it from an empty folder (ADR 0028).
 
@@ -557,7 +557,7 @@ Spend ledger total after these runs: USD 5.63 of the USD 20.00 limit.
 
 ## SDK 0.1.27
 
-2026-12-16 (22:00 to 22:30 UTC on the 15th), ADR 0018. Pin raised from 0.1.23 to **0.1.27**, the newest release on
+2026-12-15, 22:00 to 22:30 UTC, ADR 0018. Pin raised from 0.1.23 to **0.1.27**, the newest release on
 PyPI that day. Build host, load average 10 to 28 on 16 cores.
 
 **What broke first.** The offline suite on 0.1.27 with no other change: 8 failed, 331 passed. Two reader tests (the local
@@ -585,7 +585,7 @@ Control case: in a first run the `str` control's handler ran, but the turn ended
 
 In the first recording, 3 of the 4 unread threads (101, 103, 106) ended right after the first tool call: the
 runtime's event log has exactly 3 `invalid_or_missing_update` rejections. The same log for the live sweep of
-2026-12-16 (on 0.1.23) has 1, so this explains 1 of its 9 failed turns, not most of them. Thread 105 failed in both
+2026-12-15 21:23 UTC (on 0.1.23) has 1, so this explains 1 of its 9 failed turns, not most of them. Thread 105 failed in both
 recordings because the model gave "next release" as a date.
 
 All 4 drafter turns ended "unverified" (the judge got HTTP 400 from `claude-sonnet-5-5`). Their drafts came from the
@@ -617,32 +617,32 @@ key lookup return it on 0.1.23 and leave it out on 0.1.24 and 0.1.27.
 
 Spend for this work: USD 0.2236. Ledger total: USD 6.30 of 20.00.
 
-## Daily sweeps (16 to 19 December 2026)
+## Daily sweeps (15 to 18 December 2026, UTC)
 
 One read-only live sweep a day of `openminion/openminion`, reader `claude-haiku-5-5`, command
 `followthrough sweep --live --repo openminion/openminion --format json` (no `--draft`: nothing is drafted for this
-repository). Dates are Malaysia time (UTC+8), start times are UTC. Numbers come from the `metrics.json` and
+repository). Dates and start times are UTC. Numbers come from the `metrics.json` and
 `telemetry.json` of each run; only counts are published.
 
 **Coverage: how each open thread was decided.** Every thread is counted once, so the seven columns from "label" to
 "not reached" add up to the open threads. "Pull request activity" is the rule from ADR 0027 (an open pull request is
-decided from its own timeline); it did not exist before 18 December, shown as "–".
+decided from its own timeline); it did not exist before the 17 December 18:21 run, shown as "–".
 
 | Date | Rules | Open threads | Label or release rule | Pull request activity | From cache | New valid readings | Rejected by the guard | Failed turns | Not reached | Decided |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 2026-12-16 | old rule: the issue alone, every thread needs a reading | 403 | 0 | – | 11 | 23 | 13 | 9 | 347 | 34 (8.4%) |
-| 2026-12-17 | label first, linked pull requests read (commit b5daba0) | 431 | 240 | – | 49 | 12 | 11 | 3 | 116 | 301 (69.8%) |
-| 2026-12-18 (18:21 UTC) | as above, and open pull requests decided from their own activity (commit 2d9b8c8) | 471 | 275 | 123 | 62 | 10 | 1 | 0 | 0 | 470 (99.8%) |
-| 2026-12-18 (18:33 UTC, repeat) | same code, run again once because a reading was rejected | 472 | 275 | 123 | 72 | 2 | 0 | 0 | 0 | 472 (100.0%) |
+| 2026-12-15 (21:23) | old rule: the issue alone, every thread needs a reading | 403 | 0 | – | 11 | 23 | 13 | 9 | 347 | 34 (8.4%) |
+| 2026-12-17 (02:43) | label first, linked pull requests read (commit b5daba0) | 431 | 240 | – | 49 | 12 | 11 | 3 | 116 | 301 (69.8%) |
+| 2026-12-17 (18:21) | as above, and open pull requests decided from their own activity (commit 2d9b8c8) | 471 | 275 | 123 | 62 | 10 | 1 | 0 | 0 | 470 (99.8%) |
+| 2026-12-17 (18:33, repeat) | same code, run again once because a reading was rejected | 472 | 275 | 123 | 72 | 2 | 0 | 0 | 0 | 472 (100.0%) |
 
 **The run itself.**
 
 | Date | Start (UTC) | followthrough | OpenMinion SDK | Follow up / take over / maintainer reply / verify / no action | Ready to verify: in digest / in snapshot | Model turns: valid / rejected / failed | USD | Minutes | Host load | GitHub requests | Non-GET requests |
 |---|---|---|---|---|---|---|---:|---:|---|---:|---:|
-| 2026-12-16 | 21:23 | 1.0.0 | 0.1.23 | 4 / 0 / 0 / 5 / 394 (old rule) | 5 / 68 | 23 / 13 / 9 | 0.448406 | 17.0 | 8 to 29 | 693 | 0 |
+| 2026-12-15 | 21:23 | 1.0.0 | 0.1.23 | 4 / 0 / 0 / 5 / 394 (old rule) | 5 / 68 | 23 / 13 / 9 | 0.448406 | 17.0 | 8 to 29 | 693 | 0 |
 | 2026-12-17 | 02:43 | 1.1.0 + b5daba0 | 0.1.27 | 17 / 1 / 18 / 68 / 327 | 68 / 68 | 12 / 12 / 4 | 0.305519 | 20.1 | 11 to 37 | 872 | 0 |
-| 2026-12-18 | 18:21 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 324 | 68 / 68 | 10 / 2 / 1 | 0.126091 | 7.1 | 18 to 36 | 975 | 0 |
-| 2026-12-18 | 18:33 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 325 | 68 / 68 | 2 / 0 / 1 | 0.036880 | 4.4 | 15 to 24 | 976 | 0 |
+| 2026-12-17 | 18:21 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 324 | 68 / 68 | 10 / 2 / 1 | 0.126091 | 7.1 | 18 to 36 | 975 | 0 |
+| 2026-12-17 | 18:33 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 325 | 68 / 68 | 2 / 0 / 1 | 0.036880 | 4.4 | 15 to 24 | 976 | 0 |
 
 How to read the columns:
 
@@ -654,16 +654,16 @@ How to read the columns:
   from the model's answer. "In snapshot" counts every open thread that meets that rule. "In digest" counts the ones
   the sweep reported; the old rule applied it only after a thread had been read.
 - Minutes are for the whole process. Host load is the lowest and highest 1-minute load average on 16 cores.
-- The 2026-12-16 row is as measured that day and is not recomputed with the new rules. The two rows differ in rules,
+- The 2026-12-15 row is as measured that day and is not recomputed with the new rules. The two rows differ in rules,
   package and SDK version, so the change between them is not the effect of one of these alone.
 
-2026-12-16 is the baseline, on the v1.0.0 sweep code. 34 of 403 open threads (8.4%) had a valid reading, so a complete
+2026-12-15 (21:23) is the baseline, on the v1.0.0 sweep code. 34 of 403 open threads (8.4%) had a valid reading, so a complete
 sweep was **not met**. 45 model turns ran before the sweep stopped starting new ones at minute 16 (exit code 3, digest
 written). The quote check rejected 13 of 36 fresh readings (23 valid + 13 rejected). All 13 guard rejections were `follow_up_time_not_found` (one also `open_request_quote_not_found`), and all
 9 failed turns were invalid replies. 63 threads that the label rule could already decide were missing from the digest.
 All 693 GitHub requests were `GET`. Spend ledger total after this run: USD 6.07 of the USD 20.00 limit.
 
-2026-12-17 is the first daily sweep that reads the pull requests linked to a waiting thread (ADR 0026): 69 threads were
+2026-12-17 (02:43) is the first daily sweep that reads the pull requests linked to a waiting thread (ADR 0026): 69 threads were
 looked at again that way. A complete sweep is still **not met**: 116 threads were not reached and 14 more have no usable
 reading (11 rejected, 3 failed). 28 model turns ran before the sweep stopped starting new ones (exit code 3, digest
 written). The quote check rejected 12 of 24 fresh readings: 11 `follow_up_not_maintainer`, 1 `open_request_incomplete`.
@@ -675,8 +675,8 @@ cost USD 0.282625 and has no row above. Commit b5daba0 fixes the text, and a tes
 49 "from cache"; without them the 02:43 run would have had 16 fewer. Spend ledger total after both: USD 9.78 of the
 USD 20.00 limit.
 
-2026-12-18 is the result to publish: the page, the READMEs and the video use (or will use) the 18:33 run.
-Both runs started on 17 December in UTC, which is already 18 December in Malaysia. Each finished by itself (exit code
+2026-12-17 18:33 is the result to publish: the page, the READMEs and the video use (or will use) this run.
+Both runs of 17 December started in the evening (UTC). Each finished by itself (exit code
 0), well inside 20 minutes and USD 1.00, and every GitHub request was a `GET`. The first run (18:21) decided 470 of 471
 open threads: the quote check rejected 2 of 12 fresh readings (1 `follow_up_not_maintainer`, 1
 `open_request_incomplete`), and one of those two threads had no label to fall back on. As planned for a rejected
@@ -735,7 +735,7 @@ What the numbers say:
 - The largest disagreement is unchanged: issues labelled `status:maintainer-investigation` read as waiting on the
   contributor (6 of 15 in run 5).
 
-**Label first in the sweep** (`scripts/label_first_effect.py`, no model call). The 2026-12-16 live snapshot (403 open
+**Label first in the sweep** (`scripts/label_first_effect.py`, no model call). The 2026-12-15 21:24 UTC live snapshot (403 open
 threads) and the 34 readings in the reading cache, each thread decided with `label_first` off and on:
 
 | `label_first` | Follow up | Take over | Maintainer reply | Ready to verify | No action | Not read | Decided by: label / reading |
@@ -807,10 +807,10 @@ booked #105's invalid reply at the USD 0.02 reserve). Same digest (3 follow up, 
 verify, 1 no action) and the same 4 drafts. `metrics.json` coverage for the fixture: 5 of 6 (0.8333): 4 new
 readings, 1 decided by label (#105), 1 rejected by the guard (#106).
 
-On the 2026-12-16 live snapshot, 271 of the 403 open threads carry one mapped status label (section above). For 27 of
+On the 2026-12-15 21:24 UTC live snapshot, 271 of the 403 open threads carry one mapped status label (section above). For 27 of
 them the label alone would give a follow-up; those are read first, because a label does not show a date the contributor
 promised (`[sweep] read_before`). So at most 159 threads still need a model turn (132 without a mapped label, plus 27).
-That is a count from the snapshot; the 17 December row in "Daily sweeps" measures it.
+That is a count from the snapshot; the 17 December 02:43 row in "Daily sweeps" measures it.
 
 **Turn profile** (`uv run python scripts/turn_profile.py`, 2026-12-16 02:11 and 02:15 UTC, followthrough package 1.0.0
 with this change, openminion 0.1.27, Python 3.12.16, build machine with load average 0.4 to 1.4). The real reader code on
@@ -852,7 +852,7 @@ What the numbers say:
   were in flight. Most turns take about as long as a turn alone (median 41 to 51 s, one run 83 s), while a few wait
   until close to the timeout. Where inside the runtime the turns wait is not identified; these runs measure the effect
   only.
-- The live baseline of 2.8 turns per minute with 4 workers (2026-12-16 daily sweep) is in the same range as these
+- The live baseline of 2.8 turns per minute with 4 workers (2026-12-15 21:23 UTC daily sweep) is in the same range as these
   replayed runs.
 
 ## Recorded runs for the demo video

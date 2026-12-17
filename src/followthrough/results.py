@@ -85,6 +85,18 @@ def _thread_url(cfg: Mapping[str, Any], repo: str, number: int, kind: str | None
     return cfg["thread_url"].format(repo=repo, path=path, number=number)
 
 
+def _pr_link(cfg: Mapping[str, Any], doc: Mapping[str, Any], pr: int) -> str:
+    return _a(_thread_url(cfg, doc["repo"], int(pr), "pr"), f"#{int(pr)}", external=True)
+
+
+def _why(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any], lang: str) -> str:
+    """The reason line, escaped, with the pull request it names as a link (the locale writes "#{pr}")."""
+    if row["pr"] is None:
+        return escape(line(row, lang))
+    pr_link = _pr_link(cfg, doc, row["pr"])
+    return escape(line({**row, "pr": _SLOT}, lang)).replace(f"#{_SLOT}", pr_link).replace(_SLOT, pr_link)
+
+
 def _row(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any], lang: str) -> str:
     number = int(row["number"])
     link = _a(_thread_url(cfg, doc["repo"], number, row["kind"]), f"#{number}", external=True)
@@ -96,10 +108,9 @@ def _row(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any],
     if row["waiting_on"]:
         facts.append(f'<span class="who">{escape(t(f"results.waiting_{row["waiting_on"]}", lang))}</span>')
     for pr in (n for n in row["with_prs"] if n != row["pr"]):  # the reason line already names row["pr"]
-        pr_link = _a(_thread_url(cfg, doc["repo"], pr, "pr"), f"#{int(pr)}", external=True)
-        facts.append(f'<span class="with">{escape(t("results.with_pr", lang, pr=_SLOT)).replace(_SLOT, pr_link)}</span>')
+        facts.append(f'<span class="with">{escape(t("results.with_pr", lang, pr=_SLOT)).replace(_SLOT, _pr_link(cfg, doc, pr))}</span>')
     return (f'<li class="row"><span class="num">{link}</span><div class="what">'
-            f'<p class="why">{escape(line(row, lang))}</p>'
+            f'<p class="why">{_why(cfg, doc, row, lang)}</p>'
             f'<p class="facts">{"".join(facts)}</p></div></li>')
 
 

@@ -138,17 +138,17 @@ pengarang projek ini mempunyai 4 isu (#1220 hingga #1223, semuanya terbuka) dan 
 
 Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 
-- 556 ujian luar talian lulus dalam CI pada 18 Disember 2026, tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
+- 556 ujian luar talian lulus dalam CI pada 17 Disember 2026 (UTC), tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
 - Kotak pasir: `deny` tidak mengepos apa-apa, `allow_once` mengepos tepat 1 komen, fail henti menamatkan larian dengan kod keluar 5.
 - Sapuan kedua tanpa perubahan menghasilkan 0 draf; satu benang berubah menghasilkan tepat 1.
-- Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET` (225 setiap snapshot dalam larian 1 hingga 4, 347 dalam larian terakhir), 0 tulis, setiap larian di bawah USD 1.00.
+- Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET`, 0 tulis, setiap larian di bawah USD 1.00. Pada 17 Disember 2026 (UTC) sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit; larian pertama petang itu memutuskan 470 daripada 471. Setiap benang sapuan itu, dengan tindakan dan sebabnya, ada di [halaman hasil beku](https://aimanmalib.github.io/followthrough/ms/openminion/).
 - Audit susulan: semua 29 benang "perlu susulan" daripada sapuan 16 Disember disemak pada isunya dan pada pull request yang berkaitan. 8 masih mempunyai penyelenggara sebagai yang terakhir bertindak, 7 hari atau lebih sebelumnya; 7 daripadanya betul, dan dalam yang kelapan (#567) mesej terakhir penyelenggara menangguhkan kerja yang sudah diterima, yang hanya kelihatan bila mesej itu dibaca. Membaca pull request mengubah 20 jawapan: dalam 14 daripadanya, penyumbang sudah bertindak dalam pull request yang tidak dibaca oleh peraturan lama. Peraturan itu kini membaca pull request, dan 29 benang itu menjadi kes ujian. Larian audit yang lebih awal, pada isu sahaja, mengesahkan 23; angka itu salah (pembetulan dalam `docs/TEST-RESULTS.md`).
 - Persetujuan label: 0.171 dan 0.204 selepas semakan petikan dalam dua larian ujian November, dan 0.195 (0.293 seperti dibaca) dalam larian ketiga Disember atas 41 isu yang sama dengan larian pertama, dibaca kali kedua selepas penalaan pada set dev sahaja (ADR 0020). Sasaran 0.80, tidak dicapai.
 - Main semula tanpa kunci: 82 pertukaran dijawab, 0 terlepas.
 
 ## Had dan nota jujur
 
-- Tiada sapuan hidup yang membaca semua benang terbuka OpenMinion dalam 20 minit pada hos binaan; larian terakhir membaca 32 daripada 134.
+- H1 dicapai pada larian ulangan, bukan larian pertama: pada 17 Disember 2026 (UTC) sapuan 18:21 memutuskan 470 daripada 471 benang (semakan petikan menolak satu bacaan dan benang itu tiada label sandaran); ulangan yang dirancang pada 18:33 memutuskan kesemua 472. 397 daripada 472 diputuskan dari label atau aktiviti pull request tanpa giliran model. Sapuan lebih awal memutuskan 34 daripada 403 (15 Disember) dan 301 daripada 431 (17 Disember, 02:43).
 - Persetujuan dengan label status ialah 0.171, 0.204 dan 0.195 (tiga larian ujian), jauh di bawah sasaran 0.80.
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
 - Tiada pull request pembaikan di huluan lagi. Empat dapatan OpenMinion sudah difailkan sebagai isu #1220 hingga #1223, semuanya terbuka tanpa balasan pada 16 Disember ([Huluan](#huluan)).

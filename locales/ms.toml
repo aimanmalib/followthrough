@@ -172,7 +172,7 @@ made_by = "followthrough {version} · dibina atas SDK OpenMinion"
 [results]
 title_frozen = "Hasil Follow-Through untuk {repo}, sapuan {day}"
 title_latest = "Sapuan harian Follow-Through untuk {repo}"
-intro_frozen = "Satu sapuan hidup, dibekukan seperti ia berjalan pada {as_of}: {threads} benang terbuka, pembaca: {reader}. Setiap nombor memaut ke benangnya di GitHub. README, video dan panduan juri memetik halaman ini."
+intro_frozen = "Satu sapuan hidup, dibekukan seperti ia berjalan pada {as_of}: {threads} benang terbuka, pembaca: {reader}. Setiap nombor memaut ke benangnya di GitHub. README dan panduan juri memaut halaman ini."
 intro_latest = "Sapuan harian berjadual yang terbaharu, dijalankan pada {as_of}: {threads} benang terbuka, pembaca: {reader}. Dibina semula setiap hari, jadi angkanya berubah."
 nav_home = "Laman Follow-Through"
 nav_latest = "Sapuan hari ini"
@@ -316,7 +316,7 @@ text = "Tanpa perubahan, lejar peringatan menahan setiap draf; satu benang yang 
 
 [landing.proof_measured.4]
 lead = "Hanya permintaan GET pada openminion/openminion."
-text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah USD 1.00. Sapuan 16 Disember mendapat bacaan sah bagi 34 daripada 403 benang terbuka sebelum had masanya; larian terakhir November membaca 32 daripada 134."
+text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah USD 1.00. Pada 17 Disember (UTC) sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit; sapuan 15 Disember mendapat bacaan sah bagi 34 daripada 403 sebelum had masanya."
 
 [landing.proof_measured.5]
 lead = "Semakan petikan menolak 29 daripada 64 bacaan baharu pada November."
@@ -355,6 +355,6 @@ a4 = "Tidak selagi tiada perubahan. Lejar yang dikunci pada keadaan setiap benan
 q5 = "Berapa kos satu sapuan?"
 a5 = "Perbelanjaan dihadkan pada USD 1.00 setiap sapuan dan USD 20.00 keseluruhan, ditetapkan dalam config/budget.toml; sapuan yang akan melepasi mana-mana had berhenti dengan mesej. Contoh di halaman ini dibuat daripada bacaan tersimpan, tanpa model langsung."
 q6 = "Sejauh mana ia sepadan dengan label repositori itu sendiri?"
-a6 = "Belum baik. Persetujuan dengan label status OpenMinion ialah 0.171, 0.204 dan 0.195 selepas semakan petikan dalam tiga larian ujian, berbanding sasaran 0.80, dan tiada sapuan langsung membaca setiap benang terbuka dalam 20 minit. Kedua-duanya disenaraikan dalam keputusan ujian."
+a6 = "Belum baik. Persetujuan dengan label status OpenMinion ialah 0.171, 0.204 dan 0.195 selepas semakan petikan dalam tiga larian ujian, berbanding sasaran 0.80. Liputan lengkap sejak 17 Disember (UTC): sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit, 397 daripadanya dari label atau aktiviti permintaan tarik tanpa giliran model. Kedua-duanya disenaraikan dalam keputusan ujian."
 q7 = "Adakah ini projek rasmi OpenMinion atau Cortensor?"
 a7 = "Tidak. Ia penyertaan tidak rasmi untuk Cortensor Hackathon #5, tiada kaitan dengan, tidak disokong dan tidak diiktiraf oleh pasukan OpenMinion atau Cortensor."

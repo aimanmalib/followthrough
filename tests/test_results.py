@@ -130,6 +130,30 @@ def test_published_results_file_is_clean_and_complete() -> None:
                for r in doc["items"] for label in r["status_labels"])
 
 
-def test_judges_guide_links_the_frozen_result() -> None:
+def test_judges_guide_and_readmes_link_the_frozen_result() -> None:
     cfg = load("pages")
-    assert cfg["site_url"] + cfg["results_paths"]["en"] in (ROOT / "JUDGES.md").read_text(encoding="utf-8")
+    for name, lang in (("JUDGES.md", "en"), ("README.md", "en"), ("README.ms.md", "ms")):
+        assert cfg["site_url"] + cfg["results_paths"][lang] in (ROOT / name).read_text(encoding="utf-8"), name
+
+
+def test_results_file_is_named_by_the_utc_date_of_its_sweep() -> None:
+    cfg = load("pages")
+    doc = json.loads((ROOT / cfg["results_file"]).read_text(encoding="utf-8"))
+    assert Path(cfg["results_file"]).stem.endswith(doc["as_of"][:10])
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_every_thread_number_in_the_page_text_is_inside_a_link(lang: str) -> None:
+    doc = _doc()
+    row = next(r for r in doc["items"] if r["number"] == 7)
+    row["pr"], row["with_prs"] = 10, [10, 11]  # the reason line names #10, the facts line names #11
+    cfg = load("pages")
+    html = results.render(doc, lang, cfg, frozen=True, logo_svg=results.logo(ROOT / cfg["landing"]["logo"]),
+                          list_actions=load("policy")["digest"]["list_actions"], data_url="https://example.test/d.json")
+    text = re.sub(r"<(style|script)\b.*?</\1>", "", html, flags=re.DOTALL)
+    linked = re.findall(r"<a\b[^>]*>(.*?)</a>", text, flags=re.DOTALL)
+    bare = re.sub(r"<[^>]+>", "", re.sub(r"<a\b[^>]*>.*?</a>", "", text, flags=re.DOTALL))
+    assert re.findall(r"#\d+", bare) == []
+    pr_url = cfg["thread_url"].format(repo="o/r", path=cfg["thread_paths"]["pr"], number=10)
+    assert f'<a href="{pr_url}" rel="noopener">#10</a>' in html
+    assert "#10" in linked and "#11" in linked

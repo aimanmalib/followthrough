@@ -217,14 +217,15 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 
 All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), which also lists every failure.
 
-- **Offline suite:** 556 tests passed in CI on 18 December 2026, with no key and no network. Public CI also runs the
+- **Offline suite:** 556 tests passed in CI on 17 December 2026 (UTC), with no key and no network. Public CI also runs the
   fixture sweep in both languages, the key-free Docker demo, and `demo/run.sh` under bash 3.2 (the macOS shell).
 - **Approval gate (H4):** in the sandbox demo, `deny` posted nothing, `allow_once` posted exactly 1 comment
   (byte-identical to the saved draft), and a stop file ended the run with exit code 5 before any request.
 - **Reminder ledger (H3):** a second sweep with nothing changed makes 0 drafts; one changed thread makes exactly 1.
-- **Read-only live sweep (H1) on `openminion/openminion`:** every GitHub request was `GET` (225 per snapshot in
-  runs 1 to 4, 347 in the final run), 0 writes; every run stayed under USD 1.00. No run read every open
-  thread; the final run ended in 18 min 21 s with 32 of 134 read (see Limits).
+- **Read-only live sweep (H1) on `openminion/openminion`:** every GitHub request was `GET`, 0 writes; every run
+  stayed under USD 1.00. On 17 December 2026 (UTC) the 18:33 sweep decided all 472 open threads in 4.4 minutes with
+  976 `GET` requests; the first run that evening decided 470 of 471 (see Limits). Every thread of that sweep, with its
+  action and reason, is on the [frozen result page](https://aimanmalib.github.io/followthrough/openminion/).
 - **Quote check (H6):** on fresh live readings in November it rejected 29 of 64 (0.45): 22 of 41 in runs 2 to 4 and
   7 of 23 in the final run. In 28 of the 29 the model gave a follow-up time that matches no maintainer post.
 - **Follow-up audit:** all 29 "follow-up due" threads of the 16 December sweep were checked against the linked pull
@@ -248,8 +249,10 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
 
 ## Limits and honest notes
 
-- **H1 is not met.** On a shared, heavily loaded host no live sweep read every open OpenMinion thread in 20 minutes:
-  the final run read 32 of 134 before its time limit. Reader turns of 90 to 240 s were common.
+- **H1 was met on a repeat run, not on the first.** On 17 December 2026 (UTC) the 18:21 sweep decided 470 of 471 open
+  threads (the quote check rejected one reading and the thread had no label to fall back on); the planned repeat at
+  18:33 decided all 472. 397 of the 472 were decided from labels or pull request activity without a model turn.
+  Earlier sweeps decided 34 of 403 (15 December) and 301 of 431 (17 December, 02:43).
 - **H2 is not met.** Agreement with the repository's status labels is 0.171, 0.204 and 0.195 after the quote check (three test runs). The largest gap: issues
   labelled `status:maintainer-investigation` whose newest open request is a maintainer's question to the reporter.
 - **The quote check rejects about half of fresh live readings.** That is the guard doing its job, but it means many
