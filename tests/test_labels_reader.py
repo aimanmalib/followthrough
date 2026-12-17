@@ -90,10 +90,33 @@ def test_labels_reader_sweeps_the_fixture_without_a_model_key(monkeypatch, tmp_p
     assert built["not_read"] == len(SNAPSHOT["threads"]) - len(mapped)
     assert built["read_failed"] == 0
     markdown = (next(tmp_path.glob("*/digest.md"))).read_text(encoding="utf-8")
-    assert f"{built['not_read']} of them not read" in markdown
     assert "No message was read" in markdown
+    assert " threads read" not in markdown  # the labels reader reads no message (review of 1cffb43)
+    page = (next(tmp_path.glob("*/digest.html"))).read_text(encoding="utf-8")
+    left = [i["number"] for i in built["items"] if i["reason"] == "not_read"]
+    assert left
+    for text in (markdown, page):
+        assert config.t("digest.not_read_list", "en", numbers=", ".join(f"#{n}" for n in left)) in text
     metrics = json.loads(next(tmp_path.glob("*/metrics.json")).read_text(encoding="utf-8"))
     assert metrics["coverage"]["parts"]["not_read"] == built["not_read"]
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_labels_header_never_says_the_threads_were_read(lang, tmp_path) -> None:
+    """Review of 1cffb43: a labels sweep with nothing left said "443 open threads read" above "No message was read"."""
+    from followthrough import digest, page
+
+    built = {"schema": 1, "repo": "o/r", "as_of": "2026-12-17T09:00:00Z", "mode": "live", "reader": "labels",
+             "threads": 3, "counts": {}, "folded_prs": 0, "guard_rejected": 0, "read_failed": 0, "not_read": 0,
+             "stopped": None, "items": []}
+    read = config.t("digest.as_of", lang, as_of=built["as_of"], threads=3)
+    labels = config.t("digest.as_of_labels", lang, as_of=built["as_of"], threads=3)
+    markdown = digest.render_md(built, lang, [])
+    assert read not in markdown and labels in markdown
+    html = page.render(built, None, lang, [])
+    assert config.t("page.as_of", lang, as_of="", threads=3).split("·")[1].strip() not in html
+    assert config.t("page.as_of_labels", lang, as_of="", threads=3).split("·")[1].strip() in html
+    assert config.t("digest.not_read_list", lang, numbers="").split(":")[0] not in markdown  # nothing left, no list
 
 
 class _FakeGitHub:

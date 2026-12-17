@@ -50,6 +50,7 @@ drafts = "Draf disimpan: {saved}. Gagal semakan draf: {not_saved}. Ditahan, suda
 title = "Ringkasan Follow-Through: {repo}"
 as_of = "Setakat {as_of}, {threads} benang terbuka dibaca."
 as_of_partial = "Setakat {as_of}, {threads} benang terbuka, {unread} daripadanya tidak dibaca."
+as_of_labels = "Setakat {as_of}, {threads} benang terbuka, tiada mesejnya dibaca."
 partial = "Ringkasan separa: {reason}"
 col_action = "Tindakan"
 col_threads = "Benang"
@@ -57,6 +58,7 @@ guard_note = "Bacaan ditolak oleh semakan petikan: {rejected}. Benang yang tidak
 from_label = "(siapa menunggu: label status penyelenggara)"
 in_pr = "(dalam permintaan tarik #{pr})"
 labels_note = "Pembaca: labels. Tiada mesej dibaca. {not_read} benang tiada label status yang dipetakan, tiada pembaikan dalam keluaran terkini dan tiada aktiviti permintaan tarik yang memutuskannya, jadi ia tiada tindakan. Permintaan tarik yang ditulis terakhir oleh penyelenggara bukan susulan melainkan ia permintaan perubahan."
+not_read_list = "Dibiarkan tanpa keputusan: {numbers}."
 
 [errors]
 config_missing_file = "Fail config tiada: {path}"
@@ -145,6 +147,7 @@ miss = "replay terlepas {key} pada {path}; permintaan tersimpan paling hampir, b
 kicker = "Ringkasan Follow-Through"
 as_of = "Setakat {as_of} · {threads} benang terbuka dibaca"
 as_of_partial = "Setakat {as_of} · {threads} benang terbuka, {unread} tidak dibaca"
+as_of_labels = "Setakat {as_of} · {threads} benang terbuka, tiada mesej dibaca"
 source = "Sumber: {mode} · pembaca: {reader}"
 mode_fixture = "fixture sintetik"
 mode_live = "repositori hidup, baca sahaja"

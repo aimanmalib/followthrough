@@ -16,7 +16,7 @@ from typing import Any
 
 from followthrough import __version__
 from followthrough.config import t
-from followthrough.digest import as_of_key, line, listed, unread
+from followthrough.digest import as_of_key, left_numbers, line, listed, unread
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 _SLOT = "\x00time\x00"  # stands in for the <time> element while the sentence around it is escaped
@@ -88,6 +88,11 @@ def render(digest: Mapping[str, Any], metrics: Mapping[str, Any] | None, lang: s
     partial = ""
     if digest.get("stopped"):
         partial = f'<p class="partial" role="status">{escape(t("digest.partial", lang, reason=digest["stopped"]))}</p>'
+    if digest.get("reader") == "labels":
+        note = t("digest.labels_note", lang, not_read=digest.get("not_read", 0))
+        if left_numbers(digest):
+            note = f'{note} {t("digest.not_read_list", lang, numbers=left_numbers(digest))}'
+        partial += f'<p class="partial" role="note">{escape(note)}</p>'
     fields = {
         "lang": escape(lang),
         "title": escape(t("digest.title", lang, repo=repo)),

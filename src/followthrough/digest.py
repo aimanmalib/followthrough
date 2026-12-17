@@ -90,8 +90,16 @@ def unread(digest: Mapping[str, Any]) -> int:
 
 
 def as_of_key(section: str, digest: Mapping[str, Any]) -> str:
-    """The "as of" text: a sweep with unread threads must not say that all of them were read."""
+    """The "as of" text: a sweep with unread threads must not say that all of them were read,
+    and the labels reader, which reads no message, never says "read"."""
+    if digest.get("reader") == "labels":
+        return f"{section}.as_of_labels"
     return f"{section}.as_of_partial" if unread(digest) else f"{section}.as_of"
+
+
+def left_numbers(digest: Mapping[str, Any]) -> str:
+    """"#101, #102": the threads the labels reader left without a decision; empty when there are none."""
+    return ", ".join(f"#{i['number']}" for i in digest["items"] if i["reason"] == NOT_READ)
 
 
 def render_md(digest: Mapping[str, Any], lang: str, list_actions: Sequence[str]) -> str:
@@ -101,6 +109,8 @@ def render_md(digest: Mapping[str, Any], lang: str, list_actions: Sequence[str])
              unread=unread(digest)), ""]
     if digest.get("reader") == "labels":
         out += [f"> {t('digest.labels_note', lang, not_read=digest.get(NOT_READ, 0))}", ""]
+        if left_numbers(digest):
+            out += [f"> {t('digest.not_read_list', lang, numbers=left_numbers(digest))}", ""]
     if digest.get("stopped"):
         out += [f"> {t('digest.partial', lang, reason=digest['stopped'])}", ""]
     out += [f"| {t('digest.col_action', lang)} | {t('digest.col_threads', lang)} |", "|---|---:|"]

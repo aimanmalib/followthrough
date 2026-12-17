@@ -50,6 +50,7 @@ drafts = "Drafts saved: {saved}. Failed the draft checks: {not_saved}. Held back
 title = "Follow-Through digest: {repo}"
 as_of = "As of {as_of}, {threads} open threads read."
 as_of_partial = "As of {as_of}, {threads} open threads, {unread} of them not read."
+as_of_labels = "As of {as_of}, {threads} open threads, none of their messages read."
 partial = "Partial digest: {reason}"
 col_action = "Action"
 col_threads = "Threads"
@@ -57,6 +58,7 @@ guard_note = "Readings rejected by the quote check: {rejected}. Threads that cou
 from_label = "(who waits: the maintainers' status label)"
 in_pr = "(in pull request #{pr})"
 labels_note = "Reader: labels. No message was read. {not_read} threads have no mapped status label, no fix in the latest release and no pull request activity that decides them, so they have no action. A pull request where a maintainer wrote last is not a follow-up unless that was a change request."
+not_read_list = "Left without a decision: {numbers}."
 
 [errors]
 config_missing_file = "Config file not found: {path}"
@@ -145,6 +147,7 @@ miss = "replay miss {key} on {path}; closest saved request, diff:"
 kicker = "Follow-Through digest"
 as_of = "As of {as_of} · {threads} open threads read"
 as_of_partial = "As of {as_of} · {threads} open threads, {unread} not read"
+as_of_labels = "As of {as_of} · {threads} open threads, no message read"
 source = "Source: {mode} · reader: {reader}"
 mode_fixture = "synthetic fixture"
 mode_live = "live repository, read-only"

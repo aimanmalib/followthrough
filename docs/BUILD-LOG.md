@@ -52,3 +52,4 @@ One line per working day.
 - 2026-12-17: offline test count 509 (Depot, 4f6a634) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-17: key-free live run (ADR 0028): the wheel carries `config/` and `locales/`, `--reader labels` reads no message and needs no model key; one `uvx` line in a clean `python:3.12-slim` container with only `GITHUB_TOKEN` swept openminion/openminion with exit code 0 (442 threads, 955 `GET`, 2 not read, USD 0).
 - 2026-12-17: offline test count 520 (Depot, fa4f477) in README, README.ms, TEST-RESULTS and the page text.
+- 2026-12-17: the labels reader's digest names the threads it left without a decision (`#101, #102 …`) in `digest.md` and `digest.html`, and its header no longer says the threads were read; tests in `tests/test_labels_reader.py` were red on the old code.
