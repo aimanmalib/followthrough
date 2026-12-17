@@ -228,11 +228,11 @@ theme_dark = "Switch to the dark scheme"
 theme_light = "Switch to the light scheme"
 hero_title = "Your follow-up rules, applied every day, with a human approving every comment."
 hero_lede = "Follow-Through is an agent on the OpenMinion SDK. It reads each changed issue thread, works out who is waiting on whom, drafts the follow-up a maintainer would write, and never sends the same reminder twice."
-cta_primary = "See the digest"
+cta_primary = "See the OpenMinion result"
 cta_secondary = "Run the demo"
-hero_note = "The digest shown here is the sample for a synthetic repository, rebuilt from main on every push."
-alt_browser = "The digest page for the synthetic sample repository: 2 follow-ups due, 1 take-over allowed, 1 maintainer reply pending, 1 ready to verify and 1 with no action, each thread with the date that drives it."
-alt_phone = "The same digest on an iPhone 13."
+hero_note = "The pages shown are the frozen result of a live, read-only sweep of openminion/openminion on 17 December 2026 (UTC): 472 open threads, 0 writes."
+alt_browser = "The result page for openminion/openminion on 17 December 2026 (UTC): 472 open threads, 19 follow-ups due, 30 waiting for a maintainer and 68 ready to verify, each thread number linked to GitHub."
+alt_phone = "The same result page on an iPhone 13."
 footer_note = "MIT licence. Built for Cortensor Hackathon #5. Unofficial: not affiliated with the OpenMinion or Cortensor teams."
 footer_code = "Source on GitHub"
 nav_how = "How it works"
@@ -316,11 +316,11 @@ text = "With nothing changed, the reminder ledger holds every draft back; one ch
 
 [landing.proof_measured.4]
 lead = "Only GET requests on openminion/openminion."
-text = "0 writes in every read-only live sweep, each under USD 1.00. On 17 December (UTC) the 18:33 sweep decided all 472 open threads in 4.4 minutes; the 15 December sweep had a valid reading for 34 of 403 before its time limit."
+text = "0 writes in every read-only live sweep, each under USD 1.00. On 17 December (UTC) the 18:33 sweep decided all 472 open threads in 4.4 minutes, with 976 GET requests."
 
 [landing.proof_measured.5]
 lead = "The quote check rejected 29 of 64 fresh readings in November."
-text = "Almost all because the model gave a follow-up time that matches no maintainer post. On 15 December (UTC) it rejected 13 of 36 for the same reason. Those threads are marked unclear instead of guessed."
+text = "Almost all because the model gave a follow-up time that matches no maintainer post. Those threads are marked unclear instead of guessed."
 
 [landing.problem_rules.1]
 rule = "Follow up after 7 calendar days without a reply."

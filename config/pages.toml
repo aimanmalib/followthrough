@@ -50,7 +50,7 @@ video_poster = "shots/live-sweep-dark.webp"
 video_poster_width = 1600
 video_poster_height = 900
 # Start time (UTC) of the live sweep in the poster, shown under the player; scripts/poster.py checks it against metrics.json.
-video_poster_run = "2026-12-15T21:24:08Z"
+video_poster_run = "2026-12-17T18:33:35Z"
 # Counts of the English fixture sweep, written next to the English digest; the proof panel loads it (no other network).
 summary_file = "summary.json"
 # Order of the actions in the proof panel; labels come from locales/<lang>.toml [actions].
@@ -72,8 +72,10 @@ dark = "shots/digest-phone-dark.webp"
 width = 780
 height = 1688
 
-# scripts/shots.py (host tool): which digest it photographs, how each frame is captured, and the WebP budget.
+# scripts/shots.py (host tool): which page it photographs, how each frame is captured, and the WebP budget.
+# page = "results" is the frozen result at [results_paths]; "digest" (the default) is the fixture digest.
 [shots]
+page = "results"
 lang = "en"
 quality = 82
 max_kb = 80
@@ -86,8 +88,30 @@ scale = 2
 [shots.phone]
 device = "iPhone 13"
 
-# The digest screenshots in the READMEs: the first screen of the built digest in `lang` and `scheme`, captured on
-# `device` or at `viewport` x `scale`, scaled to width x height and saved as a PNG within max_kb.
+# The screenshots in the READMEs: the first screen of the built `page` (default "digest") in `lang` and `scheme`,
+# captured on `device` or at `viewport` x `scale`, scaled to width x height and saved as a PNG within max_kb.
+# The first two are the frozen result that opens each README; the last two are the fixture digest further down.
+[[shots.readme]]
+file = "docs/images/results-desktop.png"
+page = "results"
+lang = "en"
+scheme = "light"
+viewport = { width = 880, height = 932 }
+scale = 1
+width = 880
+height = 932
+max_kb = 250
+
+[[shots.readme]]
+file = "docs/images/results-phone-ms-dark.png"
+page = "results"
+lang = "ms"
+scheme = "dark"
+device = "iPhone 13"
+width = 390
+height = 844
+max_kb = 250
+
 [[shots.readme]]
 file = "docs/images/digest-desktop.png"
 lang = "en"

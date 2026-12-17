@@ -3,7 +3,7 @@
 Host tool, not a project dependency: needs Playwright (WebKit) and Pillow.
     python3 scripts/shots.py SITE_DIR
 SITE_DIR is the output of scripts/build_pages.py. The script serves it over http on 127.0.0.1, photographs the
-English fixture digest in the light and dark schemes for every hero frame in config/pages.toml [landing.shots]
+page named by [shots] page (the frozen result, or the English fixture digest) in the light and dark schemes for every hero frame in config/pages.toml [landing.shots]
 (capture settings in [shots]), writes WebP files under [landing] source_dir no larger than [shots] max_kb, then
 renders the card template ([shots.og]) at image_width x image_height and writes the PNG named by `image`. The README
 digest screenshots ([[shots.readme]]) come from the same built site.
@@ -72,6 +72,11 @@ def serve(site: Path) -> tuple[ThreadingHTTPServer, str]:
     return server, f"http://127.0.0.1:{server.server_address[1]}/"
 
 
+def page_paths(cfg: dict[str, Any], capture: dict[str, Any]) -> dict[str, str]:
+    """The site paths a capture photographs: the frozen result (`page = "results"`) or the fixture digest (default)."""
+    return cfg[f"{capture.get('page', 'digest')}_paths"]
+
+
 def context_args(p: Any, capture: dict[str, Any], scheme: str) -> dict[str, Any]:
     if "device" in capture:
         return {**p.devices[capture["device"]], "color_scheme": scheme}
@@ -79,9 +84,9 @@ def context_args(p: Any, capture: dict[str, Any], scheme: str) -> dict[str, Any]
 
 
 def take_frames(browser: Any, p: Any, cfg: dict[str, Any], base: str, root: Path) -> list[Path]:
-    """One WebP per hero frame and scheme: the first screen of the built digest, scaled to the frame's width x height."""
+    """One WebP per hero frame and scheme: the first screen of the [shots] page, scaled to the frame's width x height."""
     land, shots = cfg["landing"], cfg["shots"]
-    url = base + cfg["digest_paths"][shots["lang"]]
+    url = base + page_paths(cfg, shots)[shots["lang"]]
     written = []
     for name, frame in land["shots"].items():
         for scheme in SCHEMES:
@@ -98,12 +103,12 @@ def take_frames(browser: Any, p: Any, cfg: dict[str, Any], base: str, root: Path
 
 
 def take_readme(browser: Any, p: Any, cfg: dict[str, Any], base: str, root: Path) -> list[Path]:
-    """The README screenshots ([[shots.readme]]): the first screen of the built digest, as a PNG of width x height."""
+    """The README screenshots ([[shots.readme]]): the first screen of each one's page, as a PNG of width x height."""
     written = []
     for shot in cfg["shots"]["readme"]:
         context = browser.new_context(**context_args(p, shot, shot["scheme"]))
         page = context.new_page()
-        page.goto(base + cfg["digest_paths"][shot["lang"]], wait_until="load")
+        page.goto(base + page_paths(cfg, shot)[shot["lang"]], wait_until="load")
         page.evaluate(SETTLE_JS)
         png = page.screenshot()
         context.close()

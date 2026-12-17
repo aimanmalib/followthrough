@@ -156,6 +156,8 @@ def context(cfg: dict[str, Any], lang: str) -> dict[str, Any]:
         "assets": relative(here, land["assets_out"]),
         "digest": relative(here, digests[lang]),
         "digest_host": host + digests[lang],
+        "results": relative(here, cfg["results_paths"][lang]),
+        "results_host": host + cfg["results_paths"][lang],
         "other_lang": other,
         "other_href": relative(here, paths[other]),
         "repo_url": land["repo_url"],

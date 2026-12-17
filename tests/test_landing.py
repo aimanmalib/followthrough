@@ -345,3 +345,27 @@ def test_measured_numbers_on_the_page_are_in_the_test_results(lang: str) -> None
     for item in build_landing.locale(lang)["proof_measured"]:
         for number in re.findall(r"\d[\d,.]*\d|\d", item["lead"] + " " + item["text"]):
             assert re.search(rf"(?<![\d.]){re.escape(number.replace(',', ''))}(?![\d])", results.replace(",", "")), number
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_hero_opens_on_the_frozen_result(site: Path, lang: str) -> None:
+    """The hero's main button, browser bar and frames show the frozen result (ADR 0030), not the synthetic sample."""
+    cfg = _cfg()
+    html, _ = _landing(site, lang)
+    hero = html.split('class="wrap hero"', 1)[1].split("</section>", 1)[0]
+    button = re.search(r'<a class="button" href="([^"]+)"', hero)
+    page_url = urljoin(cfg["site_url"] + cfg["paths"][lang], button[1])
+    assert page_url == cfg["site_url"] + cfg["results_paths"][lang]
+    host = cfg["site_url"].split("://", 1)[-1]
+    assert f"<span>{host}{cfg['results_paths'][lang]}</span>" in hero
+    assert cfg["shots"]["page"] == "results"
+    note = build_landing.locale(lang)["hero_note"]
+    assert str(json.loads((ROOT / cfg["results_file"]).read_text(encoding="utf-8"))["threads"]) in note
+
+
+def test_video_poster_is_the_frozen_result() -> None:
+    """scripts/poster.py photographs the frozen result page and refuses any other run (ADR 0030)."""
+    cfg = _cfg()
+    doc = json.loads((ROOT / cfg["results_file"]).read_text(encoding="utf-8"))
+    assert doc["mode"] == "live"
+    assert cfg["landing"]["video_poster_run"] == doc["run"]["started_at"]

@@ -8,7 +8,7 @@
 <a href="https://youtu.be/8ccccZDRquY">▶︎ demo video, 2:36</a> · <a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests, all `GET`, and 0 writes ([test results](docs/TEST-RESULTS.md)).
+**17 December 2026 (UTC): 472 open threads in openminion/openminion. 19 need a follow-up, 30 are waiting for a maintainer, 68 can be checked in the latest release.** [See the list](https://aimanmalib.github.io/followthrough/openminion/) · 976 GitHub requests, all `GET`, 0 writes.
 
 ## Judges in 2 minutes
 
@@ -17,7 +17,7 @@ Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests
 - Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script, filed upstream as #1220 to #1223: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) gives the evidence for each judging criterion.
 
-<p align="center"><img src="docs/images/digest-desktop.png" width="660" alt="The digest page for the synthetic sample repository: 2 follow-ups due, 1 take-over allowed, 1 maintainer reply pending, 1 ready to verify, 1 with no action, each thread with its number, the date that drives it and a one-line reason"></p>
+<p align="center"><a href="https://aimanmalib.github.io/followthrough/openminion/"><img src="docs/images/results-desktop.png" width="660" alt="The result page for openminion/openminion on 17 December 2026 (UTC): 472 open threads, 19 follow-ups due, 30 waiting for a maintainer and 68 ready to verify, each thread number linked to GitHub"></a></p>
 
 Follow-Through applies a repository's own CONTRIBUTING follow-up rules every day: it reads each changed
 issue thread and works out who is waiting on whom. It drafts the follow-up a maintainer would write, waits
@@ -39,7 +39,7 @@ Built for **Cortensor Hackathon #5** (November to December 2026) as an agent on 
 
 [Bahasa Melayu: README.ms.md](README.ms.md)
 
-| Digest, desktop, English | Digest, iPhone, Malay, dark |
+| Sample digest (synthetic repository), desktop, English | Sample digest, iPhone, Malay, dark |
 | --- | --- |
 | ![The digest page on desktop in the light scheme](docs/images/digest-desktop.png) | ![The same digest in Malay on an iPhone 13 in the dark scheme](docs/images/digest-phone-ms-dark.png) |
 
@@ -252,7 +252,8 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
 - **H1 was met on a repeat run, not on the first.** On 17 December 2026 (UTC) the 18:21 sweep decided 470 of 471 open
   threads (the quote check rejected one reading and the thread had no label to fall back on); the planned repeat at
   18:33 decided all 472. 397 of the 472 were decided from labels or pull request activity without a model turn.
-  Earlier sweeps decided 34 of 403 (15 December) and 301 of 431 (17 December, 02:43).
+  Earlier sweeps decided fewer, 301 of 431 on 17 December at 02:43 and far fewer in the 15 December baseline
+  ([daily sweeps](docs/TEST-RESULTS.md)).
 - **H2 is not met.** Agreement with the repository's status labels is 0.171, 0.204 and 0.195 after the quote check (three test runs). The largest gap: issues
   labelled `status:maintainer-investigation` whose newest open request is a maintainer's question to the reporter.
 - **The quote check rejects about half of fresh live readings.** That is the guard doing its job, but it means many

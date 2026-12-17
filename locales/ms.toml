@@ -228,11 +228,11 @@ theme_dark = "Tukar ke skema gelap"
 theme_light = "Tukar ke skema terang"
 hero_title = "Peraturan susulan anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen."
 hero_lede = "Follow-Through ialah ejen atas OpenMinion SDK. Ia membaca setiap benang isu yang berubah, menentukan siapa menunggu siapa, mendraf susulan yang akan ditulis oleh penyelenggara, dan tidak pernah menghantar peringatan yang sama dua kali."
-cta_primary = "Lihat ringkasan"
+cta_primary = "Lihat hasil OpenMinion"
 cta_secondary = "Jalankan demo"
-hero_note = "Ringkasan di sini ialah contoh untuk repositori sintetik, dibina semula dari main pada setiap push."
-alt_browser = "Halaman ringkasan untuk repositori contoh sintetik: 2 susulan perlu dihantar, 1 boleh diambil alih, 1 menunggu jawapan penyelenggara, 1 sedia untuk disahkan dan 1 tiada tindakan, setiap benang dengan tarikh yang menentukannya."
-alt_phone = "Ringkasan yang sama pada iPhone 13."
+hero_note = "Halaman di sini ialah hasil beku sapuan langsung baca-sahaja atas openminion/openminion pada 17 Disember 2026 (UTC): 472 benang terbuka, 0 tulisan."
+alt_browser = "Halaman hasil untuk openminion/openminion pada 17 Disember 2026 (UTC): 472 benang terbuka, 19 susulan perlu dihantar, 30 menunggu penyelenggara dan 68 sedia untuk disahkan, setiap nombor benang dipaut ke GitHub."
+alt_phone = "Halaman hasil yang sama pada iPhone 13."
 footer_note = "Lesen MIT. Dibina untuk Cortensor Hackathon #5. Tidak rasmi: tiada kaitan dengan pasukan OpenMinion atau Cortensor."
 footer_code = "Kod sumber di GitHub"
 nav_how = "Cara ia berfungsi"
@@ -316,11 +316,11 @@ text = "Tanpa perubahan, lejar peringatan menahan setiap draf; satu benang yang 
 
 [landing.proof_measured.4]
 lead = "Hanya permintaan GET pada openminion/openminion."
-text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah USD 1.00. Pada 17 Disember (UTC) sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit; sapuan 15 Disember mendapat bacaan sah bagi 34 daripada 403 sebelum had masanya."
+text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah USD 1.00. Pada 17 Disember (UTC) sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit, dengan 976 permintaan GET."
 
 [landing.proof_measured.5]
 lead = "Semakan petikan menolak 29 daripada 64 bacaan baharu pada November."
-text = "Hampir semuanya kerana model memberi masa susulan yang tidak sepadan dengan mana-mana pos penyelenggara. Pada 15 Disember (UTC) ia menolak 13 daripada 36 atas sebab yang sama. Benang itu ditanda tidak jelas, bukan diteka."
+text = "Hampir semuanya kerana model memberi masa susulan yang tidak sepadan dengan mana-mana pos penyelenggara. Benang itu ditanda tidak jelas, bukan diteka."
 
 [landing.problem_rules.1]
 rule = "Buat susulan selepas 7 hari kalendar tanpa jawapan."

@@ -33,14 +33,14 @@
       <h1>{{hero_title}}</h1>
       <p class="lede">{{hero_lede}}</p>
       <div class="actions">
-        <a class="button" href="{{@digest}}">{{cta_primary}}</a>
+        <a class="button" href="{{@results}}">{{cta_primary}}</a>
         <a class="button secondary" href="{{@demo_url}}">{{cta_secondary}}</a>
       </div>
       <p class="note">{{hero_note}}</p>
     </div>
     <div class="stage">
       <figure class="browser">
-        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>{{@digest_host}}</span></div>
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>{{@results_host}}</span></div>
         <img class="when-light" src="{{@assets}}{{@browser.light}}" width="{{@browser.width}}" height="{{@browser.height}}" alt="{{alt_browser}}" fetchpriority="high">
         <!--if @browser.dark-->
         <img class="when-dark" src="{{@assets}}{{@browser.dark}}" width="{{@browser.width}}" height="{{@browser.height}}" alt="{{alt_browser}}">

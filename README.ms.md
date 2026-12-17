@@ -8,7 +8,7 @@
 <a href="https://youtu.be/8ccccZDRquY">▶︎ video demo, 2:36</a> · <a href="https://aimanmalib.github.io/followthrough/ms/">halaman demo</a> · <a href="#cuba-tanpa-kunci-satu-arahan">demo satu arahan</a> · <a href="#jalankan-pada-repositori-anda-dua-langkah">jalankan pada repo anda</a> · <a href="#cara-follow-through-memakai-openminion-sdk">cara ia memakai OpenMinion</a> · <a href="README.md">English</a> · <a href="CHANGELOG.md">changelog</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan GitHub, semuanya `GET`, dan 0 tulisan ([keputusan ujian](docs/TEST-RESULTS.md)).
+**17 Disember 2026 (UTC): 472 benang terbuka dalam openminion/openminion. 19 perlu susulan, 30 menunggu penyelenggara, 68 boleh disemak dalam keluaran terkini.** [Lihat senarai](https://aimanmalib.github.io/followthrough/ms/openminion/) · 976 permintaan GitHub, semuanya `GET`, 0 tulisan.
 
 ## Juri dalam 2 minit
 
@@ -17,7 +17,7 @@ Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan Git
 - Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci, difailkan di huluan sebagai #1220 hingga #1223: [kedudukan setiap satu](#huluan).
 - Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) memberi bukti bagi setiap kriteria penilaian (Inggeris).
 
-<p align="center"><img src="docs/images/digest-phone-ms-dark.png" width="300" alt="Ringkasan dalam Bahasa Melayu pada iPhone 13, skema gelap: 2 susulan perlu dihantar, 1 boleh diambil alih, 1 menunggu jawapan penyelenggara, 1 sedia untuk disahkan, 1 tiada tindakan"></p>
+<p align="center"><a href="https://aimanmalib.github.io/followthrough/ms/openminion/"><img src="docs/images/results-phone-ms-dark.png" width="300" alt="Halaman hasil dalam Bahasa Melayu pada iPhone 13, skema gelap: openminion/openminion pada 17 Disember 2026 (UTC), 472 benang terbuka, 19 susulan perlu dihantar, 30 menunggu penyelenggara dan 68 sedia untuk disahkan"></a></p>
 
 Follow-Through menjalankan peraturan susulan dalam CONTRIBUTING sesebuah repositori setiap hari: ia membaca setiap
 benang isu yang berubah, menentukan siapa menunggu siapa, mendraf susulan yang akan ditulis oleh penyelenggara,
@@ -148,7 +148,7 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 
 ## Had dan nota jujur
 
-- H1 dicapai pada larian ulangan, bukan larian pertama: pada 17 Disember 2026 (UTC) sapuan 18:21 memutuskan 470 daripada 471 benang (semakan petikan menolak satu bacaan dan benang itu tiada label sandaran); ulangan yang dirancang pada 18:33 memutuskan kesemua 472. 397 daripada 472 diputuskan dari label atau aktiviti pull request tanpa giliran model. Sapuan lebih awal memutuskan 34 daripada 403 (15 Disember) dan 301 daripada 431 (17 Disember, 02:43).
+- H1 dicapai pada larian ulangan, bukan larian pertama: pada 17 Disember 2026 (UTC) sapuan 18:21 memutuskan 470 daripada 471 benang (semakan petikan menolak satu bacaan dan benang itu tiada label sandaran); ulangan yang dirancang pada 18:33 memutuskan kesemua 472. 397 daripada 472 diputuskan dari label atau aktiviti pull request tanpa giliran model. Sapuan lebih awal memutuskan lebih sedikit, 301 daripada 431 pada 17 Disember pukul 02:43 dan jauh lebih sedikit dalam garis asas 15 Disember ([sapuan harian](docs/TEST-RESULTS.md)).
 - Persetujuan dengan label status ialah 0.171, 0.204 dan 0.195 (tiga larian ujian), jauh di bawah sasaran 0.80.
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
 - Tiada pull request pembaikan di huluan lagi. Empat dapatan OpenMinion sudah difailkan sebagai isu #1220 hingga #1223, semuanya terbuka tanpa balasan pada 16 Disember ([Huluan](#huluan)).

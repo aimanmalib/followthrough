@@ -53,9 +53,11 @@ def mentions() -> list[tuple[str, str, int]]:
     return found
 
 
-def test_baseline_numbers_are_published_on_the_main_surfaces() -> None:
+def test_baseline_numbers_stay_in_the_records() -> None:
+    """The READMEs and the landing page open with the frozen result (tests/test_readme_result.py); the baseline numbers
+    stay, dated, in the release notes and the test results."""
     names = {name for name, _, _ in mentions()}
-    assert {"README.md", "RELEASE.md", "locales/en.toml", "locales/ms.toml"} <= names
+    assert {"RELEASE.md", "docs/TEST-RESULTS.md"} <= names
 
 
 @pytest.mark.parametrize("name,text,at", mentions(), ids=lambda v: v if isinstance(v, str) and len(v) < 40 else "")
