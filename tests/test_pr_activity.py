@@ -215,6 +215,21 @@ def test_digest_line_names_the_pull_request_in_both_languages() -> None:
     assert digest.line(item, "ms").endswith("(dalam permintaan tarik #977)")
 
 
+@pytest.mark.parametrize("lang", config.LANGS)
+def test_digest_prints_every_decision_changed_by_pull_requests(policy: dict[str, Any], lang: str) -> None:
+    """The live sweep of 17 December 2026 stopped here: one reason text asked for a date the decision did not have."""
+    doc = _fixture()
+    now = datetime.fromisoformat(doc["as_of"])
+    rows = [(ReadOutcome(t["number"]), pr_activity.revise(_first(t), BUILDER.as_thread(t), now, policy))
+            for t in doc["threads"]]
+    assert {"pr_merged", "recent_activity", "maintainer_acted_last", "contributor_acted_last"} <= {
+        d.reason for _, d in rows}
+    built = digest.build("o/r", now, "fixture", "model", rows)
+    text = digest.render_md(built, lang, list(rules.ACTIONS))
+    assert all(f"#{t['number']}" in text for t in doc["threads"])
+    assert "{" not in "".join(digest.line(i, lang) for i in built["items"])
+
+
 def test_unknown_kind_in_policy_is_refused(policy: dict[str, Any]) -> None:
     bad = copy.deepcopy(policy)
     bad["pr_activity"]["kinds"] = ["opened", "emoji"]
