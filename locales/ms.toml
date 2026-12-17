@@ -251,7 +251,7 @@ text = "Draf paling banyak 120 patah perkataan memetik langkah CONTRIBUTING dan 
 sample = "allow_once atau deny"
 
 [landing.proof_measured.1]
-lead = "468 ujian lulus tanpa rangkaian."
+lead = "496 ujian lulus tanpa rangkaian."
 text = "Dalam CI tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan sapuan fixture dalam kedua-dua bahasa dan demo Docker tanpa kunci."
 
 [landing.proof_measured.2]

@@ -47,3 +47,4 @@ One line per working day.
 - 2026-12-17: Cortensor Portal added to the provider matrix as column `cortensor-portal` (openminion's own setup preset, model `oss-20b`, 480 s, one run per probe, `--provider` merges one column): plain turn completed in 105 s, the four tool and typed-output turns did not finish; 2,339 input and 341 output tokens reported. This corrects the earlier line saying the project had no Portal account.
 - 2026-12-17: offline test count 468 (Depot, f6e01fe) in README, README.ms, TEST-RESULTS and the page text.
 - 2026-12-17: open pull requests are decided from their own timeline, a separate subagent reads only the last maintainer message, and an issue and its pull request are one line (ADR 0027); 18 of 19 last messages read as by hand after two corrections; a trial sweep decided 440 of 441 open threads in 11.7 minutes with 948 GET requests.
+- 2026-12-17: offline test count 496 (Depot, 217f2e8) in README, README.ms, TEST-RESULTS and the page text.
