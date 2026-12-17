@@ -80,7 +80,7 @@ uv run followthrough sweep --fixture --lang ms
 ### Hidup, tanpa kunci model: satu baris
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) uvx --python 3.12 --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels --lang ms
+GITHUB_TOKEN=$(gh auth token) uvx --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels --lang ms
 ```
 
 Perlukan [uv](https://docs.astral.sh/uv/) dan token GitHub (akses baca repositori awam sudah cukup). Pembaca labels

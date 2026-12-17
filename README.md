@@ -92,7 +92,7 @@ uv run followthrough sweep --fixture --lang ms
 ### Live, with no model key: one line
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) uvx --python 3.12 --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels
+GITHUB_TOKEN=$(gh auth token) uvx --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels
 ```
 
 Needs [uv](https://docs.astral.sh/uv/) and a GitHub token (read access to public repositories is enough). The labels

@@ -29,9 +29,9 @@ for `config/` and `locales/` two folders above the installed module, so an insta
    with none of the mapped status labels gets a note that the rules follow the CONTRIBUTING guide named in
    `[labels] written_for`.
 5. The command in the README, the page and the submission text:
-   `GITHUB_TOKEN=$(gh auth token) uvx --python 3.12 --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels`.
-   `--python 3.12` is there because `uvx` given a built wheel picked a newer interpreter than `requires-python`
-   allows; the tool is tested on 3.12 only.
+   `GITHUB_TOKEN=$(gh auth token) uvx --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels`.
+   Built from source, `uvx` honours `requires-python` and runs Python 3.12. Given a built wheel it picked a newer
+   interpreter, so the CI steps that install the wheel pass `--python 3.12`; the tool is tested on 3.12 only.
 
 ## Evidence
 
