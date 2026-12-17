@@ -15,7 +15,7 @@ Sapuan baca-sahaja terkini atas repositori OpenMinion membuat 347 permintaan Git
 - ▶︎ [Video demo, 156 s](https://youtu.be/8ccccZDRquY) (Inggeris): sapuan baca-sahaja sebenar atas openminion/openminion, kemudian pintu kelulusan pada repositori kotak pasir.
 - Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian, dan [satu baris `uvx`](#hidup-tanpa-kunci-model-satu-baris) menyapu openminion/openminion secara hidup dengan token GitHub sahaja.
 - Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci, difailkan di huluan sebagai #1220 hingga #1223: [kedudukan setiap satu](#huluan).
-- Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
+- Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) memberi bukti bagi setiap kriteria penilaian (Inggeris).
 
 <p align="center"><img src="docs/images/digest-phone-ms-dark.png" width="300" alt="Ringkasan dalam Bahasa Melayu pada iPhone 13, skema gelap: 2 susulan perlu dihantar, 1 boleh diambil alih, 1 menunggu jawapan penyelenggara, 1 sedia untuk disahkan, 1 tiada tindakan"></p>
 

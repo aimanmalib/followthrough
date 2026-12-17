@@ -1,0 +1,51 @@
+# Follow-Through for judges
+
+One page per judging criterion: one line of evidence and one link for each. Every number comes from
+[`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), which also lists every failure.
+
+Start here:
+
+- Video, 2:36: [a real model-backed sweep, then the approval gate](https://youtu.be/8ccccZDRquY).
+- No key, Docker only: `bash demo/run.sh` ([demo guide](demo/README.md)).
+- Live on openminion/openminion with a GitHub token and no model key:
+
+  ```sh
+  GITHUB_TOKEN=$(gh auth token) uvx --from git+https://github.com/aimanmalib/followthrough followthrough sweep --live --repo openminion/openminion --reader labels
+  ```
+
+- The demo page: [aimanmalib.github.io/followthrough](https://aimanmalib.github.io/followthrough/).
+
+## Working functionality and useful outcome
+
+A live sweep of openminion/openminion sends only `GET` requests, every model reading quotes the comment it rests on, and a comment
+is posted only after a person approves it: `deny` posted 0 comments, `allow_once` posted exactly 1, byte-identical to
+the draft. Evidence: [Tests and measured results](README.md#tests-and-measured-results).
+
+## Meaningful OpenMinion SDK usage
+
+`subagent()`, typed `@tool` arguments, `output_type`, the dangerous-tool approval callback, cron, `doctor` and the
+provider `base_url` each carry a real step of the sweep; each block is listed with the line of code that uses it
+and its evidence: [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md).
+
+## Reproducibility and demo quality
+
+`demo/run.sh` replays recorded model answers offline, and public CI runs it, the offline suite and the fixture sweep in
+English and Malay on every push to `main`. Evidence: [`demo/README.md`](demo/README.md) and
+[`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
+
+## Building-block findings and improvement feedback
+
+Four OpenMinion findings, two bugs and two performance questions, are filed upstream as #1220 to #1223, each with a
+key-free script that talks only to 127.0.0.1. Evidence: [Upstream](README.md#upstream), [`repro/`](repro/README.md)
+and [`LEARNED.md`](LEARNED.md).
+
+## Relevance to Cortensor builder workflows
+
+It was built and measured on the OpenMinion repository itself, for its maintainers, and the SDK's Cortensor Portal
+preset was run on the same probes. Evidence: [Cortensor Portal in `LEARNED.md`](LEARNED.md#cortensor-portal).
+
+## What did not work
+
+Label agreement was 0.171, 0.204 and 0.195 against a 0.80 target, and no live sweep has read every open thread yet.
+Both are measured in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md) and explained in
+[Limits and honest notes](README.md#limits-and-honest-notes).

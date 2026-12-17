@@ -15,7 +15,7 @@ Its latest read-only sweep of the OpenMinion repository made 347 GitHub requests
 - ▶︎ [Demo video, 156 s](https://youtu.be/8ccccZDRquY): a real read-only sweep of openminion/openminion, then the approval gate on a sandbox repository.
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline, and [one `uvx` line](#live-with-no-model-key-one-line) sweeps openminion/openminion live with a GitHub token only.
 - Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script, filed upstream as #1220 to #1223: [where each one stands](#upstream).
-- What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md).
+- What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) gives the evidence for each judging criterion.
 
 <p align="center"><img src="docs/images/digest-desktop.png" width="660" alt="The digest page for the synthetic sample repository: 2 follow-ups due, 1 take-over allowed, 1 maintainer reply pending, 1 ready to verify, 1 with no action, each thread with its number, the date that drives it and a one-line reason"></p>
 
@@ -103,8 +103,8 @@ in; `config/` and `locales/` come with the package. For another repository, copy
 folder and edit the labels and windows: its rules follow the CONTRIBUTING guide of openminion/openminion
 ([ADR 0028](docs/decisions/0028-key-free-live-run.md)).
 
-Each sweep also writes `digest.md`, `digest.json`, `metrics.json` and a self-contained `digest.html` (the page in the
-screenshots) to `out/<date>/`.
+Each sweep also writes `out/<date>/digest.md`, `digest.json`, `metrics.json` and a self-contained `digest.html` (the
+page in the screenshots). The run creates `out/`; it is not part of the repository.
 
 ## Run it on your own repository: two steps
 

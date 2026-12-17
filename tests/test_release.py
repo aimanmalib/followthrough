@@ -63,3 +63,27 @@ def test_every_surface_names_the_same_sdk_pin() -> None:
     }
     for name, phrase in surfaces.items():
         assert phrase in (ROOT / name).read_text(encoding="utf-8"), name
+
+
+JUDGING_CRITERIA = (
+    "Working functionality and useful outcome",
+    "Meaningful OpenMinion SDK usage",
+    "Reproducibility and demo quality",
+    "Building-block findings and improvement feedback",
+    "Relevance to Cortensor builder workflows",
+)
+
+
+def test_judges_page_gives_each_criterion_evidence_and_a_working_link() -> None:
+    text = (ROOT / "JUDGES.md").read_text(encoding="utf-8")
+    assert len(text.splitlines()) <= 60
+    assert not re.search(r"\b(partly|partial)\b|\bopen\)", text, re.I)
+    sections = dict(re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", text, re.M | re.S))
+    for criterion in JUDGING_CRITERIA:
+        links = re.findall(r"\]\(([^)]+)\)", sections[criterion])
+        assert links, criterion
+        for target in links:
+            if not target.startswith("https://"):
+                assert (ROOT / target.split("#", 1)[0]).exists(), (criterion, target)
+    for name in ("README.md", "README.ms.md"):
+        assert "](JUDGES.md)" in (ROOT / name).read_text(encoding="utf-8")
