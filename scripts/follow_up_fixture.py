@@ -26,14 +26,15 @@ SCHEMA = 1
 
 
 def _post(item: dict[str, Any]) -> dict[str, Any]:
-    return {"created_at": item["created_at"], "author": {"maintainer": bool(item["author"]["maintainer"])}}
+    return {"at": item["created_at"], "maintainer": bool(item["author"]["maintainer"])}
 
 
 def strip(thread: dict[str, Any], first: dict[str, Any], bot_suffix: str) -> dict[str, Any]:
-    """The thread reduced to what the rule reads: roles and times of posts, the first decision, the activity."""
+    """The thread reduced to what the rule reads: role and time of each post (opening post first, bots left
+    out), the first decision, the activity. `as_thread` turns it back into the shape the rule takes."""
     comments = [c for c in thread.get("comments", [])
                 if not c["author"].get("login", "").lower().endswith(bot_suffix.lower())]
-    return {"number": thread["number"], **_post(thread), "comments": [_post(c) for c in comments],
+    return {"number": thread["number"], "posts": [_post(thread), *(_post(c) for c in comments)],
             "first": {k: first[k] for k in ("action", "reason", "dates", "source", "waiting_on")},
             pr_activity.FIELD: thread[pr_activity.FIELD]}
 
@@ -47,6 +48,12 @@ def build(snapshot: dict[str, Any], digest: dict[str, Any], client: Any, policy:
     return {"schema": SCHEMA, "repo": snapshot["repo"], "as_of": digest["as_of"],
             "note": "Numbers, roles, event kinds and times only. Built by scripts/follow_up_fixture.py.",
             "threads": threads}
+
+
+def as_thread(item: dict[str, Any]) -> dict[str, Any]:
+    """A fixture thread in snapshot shape (no text, no login), ready for `pr_activity.revise`."""
+    people = [{"created_at": p["at"], "author": {"maintainer": p["maintainer"]}} for p in item["posts"]]
+    return {"number": item["number"], **people[0], "comments": people[1:], pr_activity.FIELD: item[pr_activity.FIELD]}
 
 
 def dump(doc: dict[str, Any]) -> str:

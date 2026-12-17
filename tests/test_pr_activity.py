@@ -17,6 +17,10 @@ from followthrough.sweep import decide_all, with_pr_activity
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "fixtures/follow-up-2026-12-16.json"
+_SPEC = importlib.util.spec_from_file_location("follow_up_fixture", ROOT / "scripts/follow_up_fixture.py")
+assert _SPEC and _SPEC.loader
+BUILDER = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(BUILDER)
 NOW = datetime(2026, 12, 16, 6, 22, 48, tzinfo=UTC)
 
 # Hand-checked answers for the 55 threads the 16 December 2026 sweep put in a waiting action (each thread and its
@@ -52,7 +56,7 @@ def _fixture() -> dict[str, Any]:
 def test_fixture_keeps_numbers_roles_kinds_and_times_only() -> None:
     doc = _fixture()
     text = FIXTURE.read_text(encoding="utf-8")
-    for word in ('"login"', '"title"', '"body"', '"labels"'):
+    for word in ('"login"', '"title"', '"body"', '"labels"', '"author"', '"user"'):
         assert word not in text
     kinds = {e["kind"] for t in doc["threads"] for e in t[pr_activity.FIELD]["events"]}
     assert kinds <= set(pr_activity.KINDS)
@@ -63,7 +67,7 @@ def test_the_55_waiting_threads_match_the_hand_check(policy: dict[str, Any]) -> 
     doc = _fixture()
     now = datetime.fromisoformat(doc["as_of"])
     expected = {n: action for action, numbers in EXPECTED.items() for n in numbers}
-    got = {t["number"]: pr_activity.revise(_first(t), t, now, policy).action for t in doc["threads"]}
+    got = {t["number"]: pr_activity.revise(_first(t), BUILDER.as_thread(t), now, policy).action for t in doc["threads"]}
     assert set(got) == set(expected) | LEFT_FOR_READING
     first_wrong = sum(1 for t in doc["threads"] if t["number"] in expected and t["first"]["action"] != expected[t["number"]])
     assert first_wrong == 32  # the issue alone: 32 of the 54 wrong
@@ -229,10 +233,7 @@ def test_with_pr_activity_reads_only_the_waiting_threads(policy: dict[str, Any])
 
 
 def test_fixture_builder_strips_text(policy: dict[str, Any]) -> None:
-    spec = importlib.util.spec_from_file_location("follow_up_fixture", ROOT / "scripts/follow_up_fixture.py")
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = BUILDER
     snapshot = {"repo": "o/r", "threads": [_thread(7), _thread(8)]}
     digest_doc = {"as_of": "2026-12-16T06:22:48Z", "items": [
         {"number": 7, "action": rules.FOLLOW_UP_DUE, "reason": "r", "dates": {}, "source": "label", "waiting_on": None},
@@ -240,3 +241,4 @@ def test_fixture_builder_strips_text(policy: dict[str, Any]) -> None:
     doc = module.build(snapshot, digest_doc, FakeClient({}), policy)
     assert [t["number"] for t in doc["threads"]] == [7]
     assert json.loads(module.dump(doc)) == doc and '"login"' not in module.dump(doc)
+    assert module.as_thread(doc["threads"][0])["comments"][0]["author"] == {"maintainer": True}
