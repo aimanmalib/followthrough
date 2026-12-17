@@ -13,6 +13,7 @@ REPRO = ROOT / "repro"
 PIN = next(d.split("==")[1] for d in tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
            if d.startswith("openminion=="))
 UPSTREAM_ISSUES = "https://github.com/openminion/openminion/issues/"
+UPSTREAM_PULLS = "https://github.com/openminion/openminion/pull/"
 SECTIONS = ("## Steps", "## Expected", "## Actual", "## Safe evidence")
 # Source files BUILDING_BLOCKS.md cites by line; the test below checks each cited line still holds OpenMinion API use.
 CITED = {"src/followthrough/agents.py", "src/followthrough/drafter.py", "src/followthrough/omhome.py",
@@ -49,7 +50,7 @@ def test_links_in_findings_documents_resolve():
     for name in ("BUILDING_BLOCKS.md", "LEARNED.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)#]+)\)", text):
-            if target.startswith(UPSTREAM_ISSUES):  # filed findings link to the upstream tracker
+            if target.startswith((UPSTREAM_ISSUES, UPSTREAM_PULLS)):  # filed findings and fix proposals link upstream
                 continue
             assert (ROOT / target).exists(), (name, target)
         for folder in re.findall(r"`repro/([a-z0-9-]+)`", text):

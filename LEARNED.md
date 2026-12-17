@@ -52,17 +52,17 @@ none of the 125 open pull requests did, so the only way to know whose turn it is
    failed with `duplicate column name: canonical_event_id` (ADR 0004); concurrent first turns on one
    fresh runtime failed with `UNIQUE constraint failed: migrations.version`. Building runtimes one after
    another and one warm-up turn avoid both
-   (`repro/concurrent-first-turns-race-on-migrations`; asked upstream as [#1223](https://github.com/openminion/openminion/issues/1223)).
+   (`repro/concurrent-first-turns-race-on-migrations`; asked upstream as [#1223](https://github.com/openminion/openminion/issues/1223); fix proposed in [#1271](https://github.com/openminion/openminion/pull/1271), not merged).
    *Suggestion:* migrate under a lock when the runtime is built, not on first turn.
 4. **Unsupported tool argument types fail at run time.** A `datetime` parameter ends the turn before the
-   handler runs (`repro/tool-datetime-argument`; filed as [#1220](https://github.com/openminion/openminion/issues/1220)). *Suggestion:* serialise with a `default=` for dates, or
+   handler runs (`repro/tool-datetime-argument`; filed as [#1220](https://github.com/openminion/openminion/issues/1220); fix proposed in [#1231](https://github.com/openminion/openminion/pull/1231), not merged). *Suggestion:* serialise with a `default=` for dates, or
    reject the type when the function is decorated.
 5. **The freshness classifier can swallow a tool request.** A plain request whose payload contains dates
    was answered by the runtime itself with 0 tool calls; an explicit tool request avoids it (Sandbox approval
    demo). The accepted form changed in 0.1.24, see the next section. *Suggestion:* skip the freshness check when the turn's tools can answer it,
    or make it a per-agent setting.
 6. **Scheduling needs a daemon, and the CLI does not say so.** `cron run` reports ok and `queued` with no
-   daemon, and the run never starts (`repro/cron-run-ok-without-daemon`; filed as [#1221](https://github.com/openminion/openminion/issues/1221)). Every home also defaults to the
+   daemon, and the run never starts (`repro/cron-run-ok-without-daemon`; filed as [#1221](https://github.com/openminion/openminion/issues/1221); fix proposed in [#1232](https://github.com/openminion/openminion/pull/1232), not merged). Every home also defaults to the
    same daemon port, so a second home on one host needs its own `runtime.ipc_port` (Scheduling).
    *Suggestion:* warn in `cron run` when no daemon answers; pick a free port or name the port clash.
 7. **Memory could not answer "is this reminder still valid?" on 0.1.23.** `list` and the key lookup returned expired
@@ -72,6 +72,11 @@ none of the 125 open pull requests did, so the only way to know whose turn it is
 8. **Requests are not stable across runs.** Turn and capture ids, remaining time and the working folder
    are written into prompts, so a recorder must normalise them (Key-free demo). *Suggestion:* a
    "deterministic prompts" switch for tests.
+9. **`skill ingest` needs a passwd entry for the user id.** In a container started with `docker run --user 1000`
+   and no `USER`, `openminion skill ingest` exits 1 with `UNKNOWN` (`getpwuid(): uid not found`); setting `USER`
+   avoids it (filed as [#1245](https://github.com/openminion/openminion/issues/1245); fix proposed in
+   [#1246](https://github.com/openminion/openminion/pull/1246), not merged). *Suggestion:* decide what the operator id
+   should be when the user has no name, then either use it or say that `USER` must be set.
 
 ## Moving from 0.1.23 to 0.1.27
 

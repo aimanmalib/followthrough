@@ -2,7 +2,7 @@
 
 **Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
 
-**Upstream:** [#1221](https://github.com/openminion/openminion/issues/1221) (filed 16 December 2026; open, no reply yet on 16 December)
+**Upstream:** [#1221](https://github.com/openminion/openminion/issues/1221) (filed 16 December 2026; open). Fix proposed in [#1232](https://github.com/openminion/openminion/pull/1232) (opened 17 December 2026; changes requested on 17 December, not merged)
 
 ## Steps
 

@@ -24,6 +24,7 @@ Status of **Follow-Through** for Cortensor Hackathon #5. Every number here is fr
 - [x] November measurements on openminion 0.1.23, the newest release on 2026-11-21
 - [x] Upgrade to openminion 0.1.27: demo, approval gate and the four findings measured again (2026-12-16)
 - [x] The four findings filed upstream as issues #1220 to #1223 (2026-12-16; all open)
+- [x] A fifth bug filed as #1245, and fixes proposed in four upstream pull requests: #1231, #1232, #1246, #1271 (2026-12-17; all open, none merged) ([where each one stands](README.md#upstream))
 
 ## Not done, or not met
 

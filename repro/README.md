@@ -11,9 +11,9 @@ behaviour, a script that shows it, and why the script is safe to run. All script
 
 | Folder | Finding | Upstream |
 |---|---|---|
-| [`tool-datetime-argument`](tool-datetime-argument/README.md) | a `@tool` parameter typed `datetime` ends the turn with `RUNTIME_ERROR`; the handler never runs | [#1220](https://github.com/openminion/openminion/issues/1220), open |
+| [`tool-datetime-argument`](tool-datetime-argument/README.md) | a `@tool` parameter typed `datetime` ends the turn with `RUNTIME_ERROR`; the handler never runs | [#1220](https://github.com/openminion/openminion/issues/1220), open; fix proposed in [#1231](https://github.com/openminion/openminion/pull/1231) |
 | [`shared-runtime-turns-run-one-at-a-time`](shared-runtime-turns-run-one-at-a-time/README.md) | agents with decorated tools on one `APIRuntime` run their turns one at a time | [#1222](https://github.com/openminion/openminion/issues/1222), open (related: #371, closed) |
-| [`cron-run-ok-without-daemon`](cron-run-ok-without-daemon/README.md) | `cron run` reports ok and `queued` without a daemon; the run never starts | [#1221](https://github.com/openminion/openminion/issues/1221), open |
-| [`concurrent-first-turns-race-on-migrations`](concurrent-first-turns-race-on-migrations/README.md) | concurrent first turns, or runtimes built at once on one new SQLite file, fail on schema migrations | [#1223](https://github.com/openminion/openminion/issues/1223), open |
+| [`cron-run-ok-without-daemon`](cron-run-ok-without-daemon/README.md) | `cron run` reports ok and `queued` without a daemon; the run never starts | [#1221](https://github.com/openminion/openminion/issues/1221), open; fix proposed in [#1232](https://github.com/openminion/openminion/pull/1232) |
+| [`concurrent-first-turns-race-on-migrations`](concurrent-first-turns-race-on-migrations/README.md) | concurrent first turns, or runtimes built at once on one new SQLite file, fail on schema migrations | [#1223](https://github.com/openminion/openminion/issues/1223), open; fix proposed in [#1271](https://github.com/openminion/openminion/pull/1271) |
 
 Measured results are in `docs/TEST-RESULTS.md` (OpenMinion findings).
