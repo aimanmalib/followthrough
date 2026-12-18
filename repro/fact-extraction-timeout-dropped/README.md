@@ -2,7 +2,7 @@
 
 **Version:** openminion 0.1.27 (also on `dev` at `fb0095b2`) · Python 3.12 · Linux
 
-**Upstream:** [#1293](https://github.com/openminion/openminion/issues/1293) (filed by this project on 18 December 2026; open). Related: [#634](https://github.com/openminion/openminion/issues/634) (filed 5 November 2026 by another reporter, on the same setting; open), which traces the setting to a per-read socket timeout. This folder shows an earlier step: the value is dropped before the request is built, so no timeout from this setting is applied at all.
+**Upstream:** [#1293](https://github.com/openminion/openminion/issues/1293) (filed by this project on 18 December 2026; open; an opt-in fix is proposed in [#1296](https://github.com/openminion/openminion/pull/1296), a draft, not merged). Related: [#634](https://github.com/openminion/openminion/issues/634) (filed 5 November 2026 by another reporter, on the same setting; open), which traces the setting to a per-read socket timeout. This folder shows an earlier step: the value is dropped before the request is built, so no timeout from this setting is applied at all.
 
 ## Steps
 
