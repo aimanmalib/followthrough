@@ -45,7 +45,9 @@ key-free script that talks only to 127.0.0.1. Evidence: [Upstream](README.md#ups
 and [`LEARNED.md`](LEARNED.md).
 A fifth bug, `skill ingest` failing when the user id has no passwd entry, is filed as #1245. Fixes are proposed in
 four upstream pull requests (#1231, #1232, #1246, #1271); none is merged yet, and on 17 and 18 December a maintainer asked for
-changes on all four.
+changes on all four. The last row of the Upstream table, automatic fact extraction's `timeout_seconds` dropped before
+its request (seen on the Cortensor Portal), is our own measurement, related to #634 (another reporter, a different
+layer) and kept in this repository until it has its own issue.
 
 ## Relevance to Cortensor builder workflows
 

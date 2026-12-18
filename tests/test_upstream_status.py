@@ -65,3 +65,19 @@ def test_no_document_still_says_no_fix_pull_request_was_opened():
         text = (ROOT / name).read_text(encoding="utf-8")
         for phrase in STALE:
             assert phrase not in text, (name, phrase)
+
+
+# Nothing from this project was posted on #634: the Portal finding is our own measurement, kept here until it has
+# its own issue. A state document may call #634 related; it may not say the finding was added to that thread.
+POSTED_ON_634 = (r"adds a measurement\s+to\s+it", r"measurement\s+for\s+another\s+reporter's\s+issue",
+                 r"menambah\s+ukuran\s+kepadanya", r"ukuran\s+Portal\s+Cortensor\s+untuk\s+isu\s+pelapor\s+lain")
+OWN_MEASUREMENT = {"README.md": "our own measurement, related to #634", "README.ms.md": "ukuran kami sendiri, berkaitan dengan #634"}
+
+
+def test_the_portal_finding_is_our_own_measurement_and_not_a_comment_on_634():
+    for name in STATE_DOCS:
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for pattern in POSTED_ON_634:
+            assert not re.search(pattern, text), (name, pattern)
+    for name, phrase in OWN_MEASUREMENT.items():
+        assert phrase in _section(name), (name, phrase)
