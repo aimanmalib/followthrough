@@ -36,5 +36,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0030](decisions/0030-frozen-results-page.md) | A frozen results page where every number links to its thread | accepted | 2026-12-17 |
 | [0031](decisions/0031-open-on-the-frozen-result.md) | The README, the landing hero and the video poster open on the frozen result | accepted | 2026-12-17 |
 | [0032](decisions/0032-waiting-on-follows-the-action.md) | "Waiting on" follows the action; the status label is shown on its own | accepted | 2026-12-18 |
+| [0033](decisions/0033-check-the-frozen-result.md) | A separate script checks every action row of the frozen result against GitHub | accepted | 2026-12-18 |
 
 A new decision adds a file in `decisions/` and a row here.

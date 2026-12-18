@@ -12,7 +12,7 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 
 ## Judges in 2 minutes
 
-- ▶︎ [Demo video, 154 s](https://youtu.be/-dhE8pWmJqM): the frozen result for openminion/openminion, one thread traced to its pull request, then the approval gate on a sandbox repo.
+- ▶︎ [Demo video, 154 s](https://youtu.be/-dhE8pWmJqM): the frozen result for openminion/openminion, one thread traced to its pull request, then the approval gate on a sandbox repo. Checked: 48 of the result's 50 rows that ask someone to act match the GitHub record on who acted last and when; none disagrees, and 2 threads were deleted after the result froze ([`scripts/check_results.py`](scripts/check_results.py), 18 December 2026 UTC).
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays 86 recorded model answers offline. [One `uvx` line](#live-with-no-model-key-one-line) sweeps openminion/openminion live with a GitHub token only.
 - Five OpenMinion findings filed upstream (#1220 to #1223, #1245), four with key-free scripts in [`repro/`](repro/README.md). Fixes proposed in #1231, #1232, #1246 and #1271, none merged yet: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) gives the evidence for each judging criterion.
@@ -229,6 +229,10 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
   stayed under USD 1.00. On 17 December 2026 (UTC) the 18:33 sweep decided all 472 open threads in 4.4 minutes with
   976 `GET` requests; the first run that evening decided 470 of 471 (see Limits). Every thread of that sweep, with its
   action and reason, is on the [frozen result page](https://aimanmalib.github.io/followthrough/openminion/).
+- **Independent check of the frozen result:** `scripts/check_results.py` compared all 50 rows that ask someone to act
+  with GitHub on 18 December 2026 (UTC), reading the threads and their linked pull requests with 206 `GET` requests and
+  no model. 48 match on who acted last, on which day, and on the age the rule needs; 0 disagree; 2 threads (#1074,
+  #1075) were deleted after the result froze and cannot be checked.
 - **Quote check (H6):** on fresh live readings in November it rejected 29 of 64 (0.45): 22 of 41 in runs 2 to 4 and
   7 of 23 in the final run. In 28 of the 29 the model gave a follow-up time that matches no maintainer post.
 - **Follow-up audit:** all 29 "follow-up due" threads of the 16 December sweep were checked against the linked pull

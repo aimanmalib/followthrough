@@ -104,3 +104,30 @@ price = { input_per_mtok = 0.0, output_per_mtok = 0.0 }  # the Portal free previ
 max_threads = 30             # FOLLOW_UP_DUE items audited per run, in digest order
 maintainer_associations = ["OWNER", "MEMBER", "COLLABORATOR"]
 review_states = ["changes_requested", "commented"]  # a review in these states counts as a maintainer request; "approved" does not
+
+[check_results]
+# scripts/check_results.py (ADR 0033): every row of a frozen result file that asks someone to act is compared with the
+# GitHub record of the thread and its linked pull requests (GET only). Its own maintainer set, like [audit], so the
+# check does not share the setting it is checking. Windows come from policy.toml [windows].
+results = "docs/results/openminion-2026-12-17.json"
+output = "out/check_results.json"     # per-row file: numbers, roles and dates only; under the ignored output dir
+maintainer_associations = ["OWNER", "MEMBER", "COLLABORATOR"]
+ignore_login_suffix = "[bot]"
+gone_statuses = [404, 410]            # thread deleted or hidden since as_of: counted as "gone", cannot be checked
+
+# Per action: who must have acted last, which date in the row's `dates` names that last action (first key present),
+# and which policy.toml [windows] key the age of that action must reach.
+[check_results.actions.FOLLOW_UP_DUE]
+last_actor = "maintainer"
+date_keys = ["acted_on", "requested_on"]
+window = "follow_up_days"
+
+[check_results.actions.TAKEOVER_ALLOWED]
+last_actor = "maintainer"
+date_keys = ["followed_up_on"]
+window = "after_follow_up_days"
+
+[check_results.actions.MAINTAINER_REPLY_PENDING]
+last_actor = "contributor"
+date_keys = ["asked_on"]
+window = "maintainer_reply_days"

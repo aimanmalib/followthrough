@@ -907,6 +907,36 @@ such as `tool-registry lock`, `migrations.version`, `sqlite migration race`): 0 
 closed shared-runtime handoff issue (#371) is referenced, not repeated; one merged pull request on competing schema
 starts is named in the migration question. The race counts vary between runs because they depend on timing.
 
+## Independent check of the frozen result
+
+Is each row of the frozen result that asks someone to act right? `scripts/check_results.py` (ADR 0033) reads the
+frozen result file `docs/results/openminion-2026-12-17.json` (`as_of` 2026-12-17 18:33:35 UTC) and, for each of its
+50 rows with FOLLOW_UP_DUE, TAKEOVER_ALLOWED or MAINTAINER_REPLY_PENDING, the GitHub record of the thread and of the
+pull requests the row links: opened, comments, submitted reviews, inline review comments, commits. Events after `as_of`
+and `[bot]` accounts are dropped. A row matches when the last event is by the side the action names (a maintainer for a
+follow-up or takeover, a contributor for a reply owed by a maintainer), falls on the row's date (UTC), and is at least
+the policy window old (7, 3 and 7 days).
+
+Run on 2026-12-18 13:00 UTC with the script of the commit that adds this section, follow-through 1.1.0, openminion 0.1.27:
+
+```sh
+GITHUB_TOKEN=... uv run python scripts/check_results.py
+```
+
+| Action | Rows | Match | Disagree | Thread deleted |
+|---|---:|---:|---:|---:|
+| FOLLOW_UP_DUE | 19 | 19 | 0 | 0 |
+| TAKEOVER_ALLOWED | 1 | 1 | 0 | 0 |
+| MAINTAINER_REPLY_PENDING | 30 | 28 | 0 | 2 |
+| **All** | **50** | **48** | **0** | **2** |
+
+206 requests, all `GET`, 0 others, 172.8 s, no model. #1074 and #1075 answer HTTP 404 on 18 December, both on the REST
+API and on the web page: they were deleted after the result froze, so the script cannot read them and counts them as
+deleted, not as matches. The frozen result is not changed. The script prints numbers, roles and dates only; its
+per-row file goes to `out/`, which git ignores. The cases it decides (match, changed last actor, `[bot]` dropped, event
+after `as_of` dropped, window not reached, deleted thread) are tests in `tests/test_check_results.py`, on made-up
+records in `fixtures/check-results-2026-12-17.json`.
+
 ## Follow-up due audit (2026-12-16)
 
 **Correction, 17 December 2026:** the first run below read the issues only and confirmed 23 of 29. That was wrong. The

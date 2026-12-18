@@ -41,6 +41,8 @@ Opener = Callable[..., Any]
 class GitHubError(Exception):
     """A GitHub call failed in a way the sweep should report."""
 
+    status: int | None = None  # HTTP status when GitHub answered with an error
+
 
 class WriteRefused(GitHubError):
     """Something asked the read-only client to send a non-GET request."""
@@ -193,7 +195,9 @@ class GitHub:
                 limited = RateLimited(rate_limit_message(err.headers.get("X-RateLimit-Reset")))
                 limited.wait = wait
                 raise limited from None
-            raise GitHubError(t("github.http_error", status=err.code, path=path)) from None
+            failure = GitHubError(t("github.http_error", status=err.code, path=path))
+            failure.status = err.code
+            raise failure from None
         self.requests.append((READ_METHOD, path, status))
         match = _NEXT_LINK.search(link or "")
         nxt = match.group(1) if match else None
@@ -244,6 +248,15 @@ class GitHub:
 
     def timeline(self, owner: str, repo: str, number: int) -> list[dict[str, Any]]:
         return self._get_all(f"/repos/{owner}/{repo}/issues/{number}/timeline")
+
+    def reviews(self, owner: str, repo: str, number: int) -> list[dict[str, Any]]:
+        return self._get_all(f"/repos/{owner}/{repo}/pulls/{number}/reviews")
+
+    def review_comments(self, owner: str, repo: str, number: int) -> list[dict[str, Any]]:
+        return self._get_all(f"/repos/{owner}/{repo}/pulls/{number}/comments")
+
+    def pull_commits(self, owner: str, repo: str, number: int) -> list[dict[str, Any]]:
+        return self._get_all(f"/repos/{owner}/{repo}/pulls/{number}/commits")
 
     def releases(self, owner: str, repo: str) -> list[dict[str, Any]]:
         return self._get(f"/repos/{owner}/{repo}/releases", per_page=self.per_page) or []

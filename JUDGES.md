@@ -22,7 +22,9 @@ Start here:
 
 A live sweep of openminion/openminion sends only `GET` requests, every model reading quotes the comment it rests on, and a comment
 is posted only after a person approves it: `deny` posted 0 comments, `allow_once` posted exactly 1, byte-identical to
-the draft. Evidence: [Tests and measured results](README.md#tests-and-measured-results).
+the draft. The 50 rows of the frozen result that ask someone to act were checked against GitHub by a separate script,
+[`scripts/check_results.py`](scripts/check_results.py), on 18 December 2026 (UTC): 48 match on who acted last and when,
+0 disagree, and 2 threads were deleted after the result froze. Evidence: [Tests and measured results](README.md#tests-and-measured-results).
 
 ## Meaningful OpenMinion SDK usage
 

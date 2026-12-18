@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Independent check of the frozen result (ADR 0033): `scripts/check_results.py` compares each row that asks someone
+  to act with GitHub (who acted last, on which day, how long ago), GET only, and names deleted threads apart from
+  matches. `followthrough.github` reads pull request reviews, inline comments and commits, and its errors carry the
+  HTTP status.
 - Provider matrix in BUILDING_BLOCKS.md (ADR 0024): `scripts/provider_matrix.py` runs each block we rely on
   against `echo`, the `anthropic` adapter on a scripted local endpoint, and (with `--live`) the real API, three
   runs per probe. Results in `docs/provider-matrix.json`; a test checks the table matches them.
