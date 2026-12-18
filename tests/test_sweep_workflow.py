@@ -55,7 +55,7 @@ def test_same_pages_group_and_whole_site_built() -> None:
     text = _text()
     assert "group: pages" in text and "cancel-in-progress: false" in text
     assert "scripts/build_pages.py runs _site runs-latest" in text
-    assert 'find _site -name index.html | wc -l)" = 8' in text
+    assert "find _site -name index.html | wc -l" in text  # the number is checked against a real build (test_pages_workflow)
     assert "key: latest-run-${{ github.run_id }}" in text  # pages.yml restores it (test_pages_workflow)
 
 

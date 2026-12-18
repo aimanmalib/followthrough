@@ -43,7 +43,7 @@ jobs:
             uv run --frozen followthrough sweep --fixture --lang "$lang" --out "runs/$lang" >/dev/null
           done
           uv run --frozen python scripts/build_pages.py runs _site runs-latest
-          test "$(find _site -name index.html | wc -l)" = 8
+          test "$(find _site -name index.html | wc -l)" = 10
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
