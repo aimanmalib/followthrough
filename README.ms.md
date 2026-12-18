@@ -1,4 +1,4 @@
-> **English:** this is the Malay README. The English one is [README.md](README.md).
+> **English:** this is the Malay README. The full README in English is [README.md](README.md).
 
 <p align="center"><img src="brand/logo-512.png" width="112" height="112" alt="Follow-Through"></p>
 
@@ -7,7 +7,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Keluaran terkini"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Lesen: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.27/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.27-1c1f26" alt="Dibina atas OpenMinion SDK 0.1.27"></a></p>
 
 <p align="center"><b>Your CONTRIBUTING follow-up rules, applied every day, with a human approving every comment.</b> · <i>Peraturan susulan CONTRIBUTING anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen.</i><br>
-<a href="https://youtu.be/-dhE8pWmJqM">▶︎ video demo, 2:34</a> · <a href="https://aimanmalib.github.io/followthrough/ms/">halaman demo</a> · <a href="#cuba-tanpa-kunci-satu-arahan">demo satu arahan</a> · <a href="#jalankan-pada-repositori-anda-dua-langkah">jalankan pada repo anda</a> · <a href="#cara-follow-through-memakai-openminion-sdk">cara ia memakai OpenMinion</a> · <a href="README.md">English</a> · <a href="CHANGELOG.md">changelog</a><br>
+<a href="https://youtu.be/-dhE8pWmJqM">▶︎ video demo, 154 s</a> · <a href="https://aimanmalib.github.io/followthrough/ms/">halaman demo</a> · <a href="#cuba-tanpa-kunci-satu-arahan">demo satu arahan</a> · <a href="#jalankan-pada-repositori-anda-dua-langkah">jalankan pada repo anda</a> · <a href="#cara-follow-through-memakai-openminion-sdk">cara ia memakai OpenMinion</a> · <a href="README.md">English</a> · <a href="CHANGELOG.md">changelog</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 **17 Disember 2026 (UTC): 472 benang terbuka dalam openminion/openminion. 19 perlu susulan, 30 menunggu penyelenggara, 68 boleh disemak dalam keluaran terkini.** [Lihat senarai](https://aimanmalib.github.io/followthrough/ms/openminion/) · 976 permintaan GitHub, semuanya `GET`, 0 tulisan.
