@@ -113,9 +113,14 @@ counted, never saved, and the thread stays in the digest.
 `docs/results/openminion-2026-12-17.json` whose action needs a draft (19 × FOLLOW_UP_DUE, 1 × TAKEOVER_ALLOWED).
 The drafter saw each row's action, reason, dates and CONTRIBUTING step only; no thread text, no GitHub request.
 
-| Rows | Saved on attempt 1 | Retries | Words (saved) | USD (ledger) | Seconds |
-|---:|---:|---:|---|---:|---:|
-| 20 | 20 | 0 | 70 to 89 | 0.40 | 928.7 |
+| Rows | Saved on attempt 1 | Retries | Words (saved) | USD booked (ledger) | Estimated turns | Seconds |
+|---:|---:|---:|---|---:|---:|---:|
+| 20 | 20 | 0 | 70 to 89 | 0.40 | 20 of 20 | 928.7 |
+
+All 20 turns ended with an output-validation error on the final reply; each draft was taken from the arguments of
+the typed `submit_draft` tool call, then checked. Each of those turns was booked at the 0.02 per-turn reserve
+(budget ledger entry `results-drafts:20261218T210546Z`: 20 turns, 20 estimated), so USD 0.40 is the booked amount,
+not a cost priced from tokens.
 
 Every saved draft passed the drafter's checks (≤ 120 words, every computed date verbatim, no @mentions). The drafts
 are in `docs/results/openminion-2026-12-17.drafts.json` and fold under their rows on the result page; none is posted.

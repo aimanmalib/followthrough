@@ -233,7 +233,8 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
   976 `GET` requests; the first run that evening decided 470 of 471 (see Limits). Every thread of that sweep, with its
   action and reason, is on the [frozen result page](https://aimanmalib.github.io/followthrough/openminion/).
   On 18 December 2026 (UTC) the drafter wrote the follow-up for its 20 action rows (19 due, 1 takeover) from their
-  dates only, USD 0.40; all 20 passed the checks and fold under their rows there, not posted ([ADR 0035](docs/decisions/0035-drafts-next-to-the-frozen-result.md)).
+  dates only (USD 0.40 booked: each draft came from the draft tool call, not the final reply, so each turn was
+  booked at its reserve); all 20 passed the checks and fold under their rows there, not posted ([ADR 0035](docs/decisions/0035-drafts-next-to-the-frozen-result.md)).
 - **Independent check of the frozen result:** `scripts/check_results.py` compared all 50 rows that ask someone to act
   with GitHub on 18 December 2026 (UTC), reading the threads and their linked pull requests with 206 `GET` requests and
   no model. 48 match on who acted last, on which day, and on the age the rule needs; 0 disagree; 2 threads (#1074,
