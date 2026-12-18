@@ -1,3 +1,5 @@
+> **English:** this is the Malay README. The English one is [README.md](README.md).
+
 <p align="center"><img src="brand/logo-512.png" width="112" height="112" alt="Follow-Through"></p>
 
 <h1 align="center">Follow-Through</h1>
@@ -5,16 +7,16 @@
 <p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Keluaran terkini"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Lesen: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.27/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.27-1c1f26" alt="Dibina atas OpenMinion SDK 0.1.27"></a></p>
 
 <p align="center"><b>Your CONTRIBUTING follow-up rules, applied every day, with a human approving every comment.</b> · <i>Peraturan susulan CONTRIBUTING anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen.</i><br>
-<a href="https://youtu.be/8ccccZDRquY">▶︎ video demo, 2:36</a> · <a href="https://aimanmalib.github.io/followthrough/ms/">halaman demo</a> · <a href="#cuba-tanpa-kunci-satu-arahan">demo satu arahan</a> · <a href="#jalankan-pada-repositori-anda-dua-langkah">jalankan pada repo anda</a> · <a href="#cara-follow-through-memakai-openminion-sdk">cara ia memakai OpenMinion</a> · <a href="README.md">English</a> · <a href="CHANGELOG.md">changelog</a><br>
+<a href="https://youtu.be/-dhE8pWmJqM">▶︎ video demo, 2:34</a> · <a href="https://aimanmalib.github.io/followthrough/ms/">halaman demo</a> · <a href="#cuba-tanpa-kunci-satu-arahan">demo satu arahan</a> · <a href="#jalankan-pada-repositori-anda-dua-langkah">jalankan pada repo anda</a> · <a href="#cara-follow-through-memakai-openminion-sdk">cara ia memakai OpenMinion</a> · <a href="README.md">English</a> · <a href="CHANGELOG.md">changelog</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 **17 Disember 2026 (UTC): 472 benang terbuka dalam openminion/openminion. 19 perlu susulan, 30 menunggu penyelenggara, 68 boleh disemak dalam keluaran terkini.** [Lihat senarai](https://aimanmalib.github.io/followthrough/ms/openminion/) · 976 permintaan GitHub, semuanya `GET`, 0 tulisan.
 
 ## Juri dalam 2 minit
 
-- ▶︎ [Video demo, 156 s](https://youtu.be/8ccccZDRquY) (Inggeris): sapuan baca-sahaja sebenar atas openminion/openminion, kemudian pintu kelulusan pada repositori kotak pasir.
-- Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula jawapan model yang dirakam, tanpa rangkaian, dan [satu baris `uvx`](#hidup-tanpa-kunci-model-satu-baris) menyapu openminion/openminion secara hidup dengan token GitHub sahaja.
-- Empat dapatan OpenMinion SDK, dua pepijat dan dua soalan prestasi, setiap satu dengan skrip penghasilan semula tanpa kunci, difailkan di huluan sebagai #1220 hingga #1223, serta pepijat kelima sebagai #1245; pembaikan dicadangkan dalam empat pull request, belum digabung: [kedudukan setiap satu](#huluan).
+- ▶︎ [Video demo, 154 s](https://youtu.be/-dhE8pWmJqM) (Inggeris): hasil beku bagi openminion/openminion, satu benang dijejak hingga pull request miliknya, kemudian pintu kelulusan pada repo kotak pasir.
+- Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula 86 jawapan model yang dirakam, tanpa rangkaian. [Satu baris `uvx`](#hidup-tanpa-kunci-model-satu-baris) menyapu openminion/openminion secara hidup dengan token GitHub sahaja.
+- Lima dapatan OpenMinion difailkan di huluan (#1220 hingga #1223, #1245), empat dengan skrip tanpa kunci dalam [`repro/`](repro/README.md). Pembaikan dicadangkan dalam #1231, #1232, #1246 dan #1271, belum digabung: [kedudukan setiap satu](#huluan).
 - Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) memberi bukti bagi setiap kriteria penilaian (Inggeris).
 
 <p align="center"><a href="https://aimanmalib.github.io/followthrough/ms/openminion/"><img src="docs/images/results-phone-ms-dark.png" width="300" alt="Halaman hasil dalam Bahasa Melayu pada iPhone 13, skema gelap: openminion/openminion pada 17 Disember 2026 (UTC), 472 benang terbuka, 19 susulan perlu dihantar, 30 menunggu penyelenggara dan 68 sedia untuk disahkan"></a></p>

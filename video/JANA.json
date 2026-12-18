@@ -1,14 +1,14 @@
 {
  "enjin": "pakej-juri",
- "versi": "3cb5045e2ae4",
- "masa": "2026-12-16T10:51:32Z",
+ "versi": "15e597a0ee08",
+ "masa": "2026-12-17T23:05:28Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "285c43bdec4d987b175ead74f7aff4f45e6a8cf40a06a6de26946fd285936e4f",
- "bait_mp4": 10548317,
+ "sha256_mp4": "6772f7968e2e6a0ef736db53be5c0403f074f9d7cf39136b9bff2a188b4745d6",
+ "bait_mp4": 14383042,
  "ukur": {
   "fail": "video/demo.mp4",
-  "tempoh_video": 156.333,
-  "tempoh_audio": 156.33,
+  "tempoh_video": 154.0,
+  "tempoh_audio": 153.984,
   "lufs": -16.5,
   "puncak_dbtp": -2.8,
   "lebar": 1920,
@@ -21,7 +21,7 @@
   "lulus": true
  },
  "sebelum": {
-  "lufs": -16.9,
+  "lufs": -16.8,
   "puncak_dbtp": -3.2
  },
  "suara": {
@@ -29,16 +29,20 @@
   "bahasa": "en",
   "baris": [
    {
-    "id": "hook",
-    "sha256": "ac203761b7af5375de0a34211053602f55994a70dcb165622e6c394c495c6072"
+    "id": "open",
+    "sha256": "9924476f0dbdd39b8ca5430b2747a5abc389de9afe96b42f86e4f3d87eb798c1"
    },
    {
-    "id": "reveal",
-    "sha256": "717b4734ebf22c4ebeab15fdda6091c1610f1ee7ac49016f387ad1f5a1f1f90e"
+    "id": "read",
+    "sha256": "48d557d861c047e75497301d115c40c730422bc8b9e90d81c4a4a4cbbd8121bc"
    },
    {
-    "id": "live",
-    "sha256": "062f5a62d3e33db3e78678a75712ab50d8c82f7261505d18bc889335a2e978f1"
+    "id": "thread",
+    "sha256": "1ef4b45d1546eed58dfd724d58aa74663e71fabc7ffee3bdf9fc266533d6e993"
+   },
+   {
+    "id": "cmd",
+    "sha256": "1d69fb88295f3aa8413f8126d09bc2872089a3da599e5490f5f6456db5f8dd5e"
    },
    {
     "id": "agents",
@@ -46,7 +50,7 @@
    },
    {
     "id": "digest",
-    "sha256": "169e0e150be11da408957338e4ce3d154249d98a9ca832731d2eb413072b5f4c"
+    "sha256": "2248e0b07748cd6503a677d927ecea3097f69f57fd2c462fa31b5684a88f8f22"
    },
    {
     "id": "quote",
@@ -78,7 +82,7 @@
    },
    {
     "id": "honest",
-    "sha256": "ac0038201c0c559ba0461eb20d4025c7b518a0214a4d064079b7fee8c958d175"
+    "sha256": "b2f9d9d6f0f2f2198d4f16c05a9d2648961e288c73db54a7d7e82875c4214cd8"
    },
    {
     "id": "replay",

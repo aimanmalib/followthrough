@@ -8,7 +8,7 @@ Start here:
 - The result: [one live sweep of openminion/openminion, frozen at 2026-12-17 18:33 UTC](https://aimanmalib.github.io/followthrough/openminion/):
   472 of 472 open threads decided, every thread number linked to its issue or pull request with its status label, dates and action
   ([today's sweep](https://aimanmalib.github.io/followthrough/openminion/latest/) is rebuilt daily).
-- Video, 2:36: [a real model-backed sweep, then the approval gate](https://youtu.be/8ccccZDRquY).
+- Video, 2:34: [the frozen result, one thread traced to its pull request, then the approval gate](https://youtu.be/-dhE8pWmJqM).
 - No key, Docker only: `bash demo/run.sh` ([demo guide](demo/README.md)).
 - Live on openminion/openminion with a GitHub token and no model key:
 

@@ -2,18 +2,24 @@
  "_note": "Demo video script. 'sari' is the caption, 'baca' is the same line spelled out for the narration. Every number comes from docs/TEST-RESULTS.md.",
  "baris": [
   {
-   "id": "hook",
-   "sari": "The contributing guide says: follow up after seven days without an answer. In 31 days, OpenMinion received 188 issues and 318 pull requests. Nobody can check every thread by hand.",
-   "baca": "The contributing guide says: follow up after seven days without an answer. In thirty-one days, OpenMinion received one hundred eighty-eight issues, and three hundred eighteen pull requests. Nobody can check every thread by hand."
+   "id": "open",
+   "sari": "OpenMinion has more than 400 open issues and pull requests. Who is waiting for whom?",
+   "baca": "OpenMinion has more than four hundred open issues and pull requests. Who is waiting for whom?"
   },
   {
-   "id": "reveal",
-   "sari": "Follow-Through is an agent built on the OpenMinion SDK. It makes that check every day, then waits for a person."
+   "id": "read",
+   "sari": "Follow-Through checked all 472 on 17 December. 19 need a follow-up. 30 are waiting for a maintainer.",
+   "baca": "Follow-Through checked all of them on the seventeenth of December. Nineteen need a follow-up. Thirty are waiting for a maintainer."
   },
   {
-   "id": "live",
-   "sari": "This is a real run on OpenMinion's live repository, read-only. The recording is sped up; the clock on screen is the run's own. 405 open threads. 705 requests, every one a GET.",
-   "baca": "This is a real run, on OpenMinion's live repository, read-only. The recording is sped up. The clock on screen is the run's own. Four hundred five open threads. Seven hundred five requests, every one a get."
+   "id": "thread",
+   "sari": "Take number 926. Its label says the contributor is working on it. But the contributor opened pull request 977, updated it on 4 December, and has been waiting since.",
+   "baca": "Take number nine two six. Its label says the contributor is working on it. But the contributor opened pull request nine seven seven, updated it on the fourth of December, and has been waiting since."
+  },
+  {
+   "id": "cmd",
+   "sari": "One command reads the repository. Every request is a GET. Nothing is written.",
+   "baca": "One command reads the repository. Every request is a get. Nothing is written."
   },
   {
    "id": "agents",
@@ -22,8 +28,8 @@
   },
   {
    "id": "digest",
-   "sari": "After 17 minutes it reached its time limit, so the digest says partial. 283 of 405 threads have a decision, for 25 cents of model cost.",
-   "baca": "After seventeen minutes it reached its time limit, so the digest says: partial. Two hundred eighty-three of four hundred five threads have a decision, for twenty-five cents of model cost."
+   "sari": "That first run, on 16 December, stopped at its time limit, so its digest says partial: 283 of 405 threads. A day later, with labels and pull request activity deciding first, the sweep covered all 472 in under five minutes.",
+   "baca": "That first run, on the sixteenth of December, stopped at its time limit, so its digest says: partial. Two hundred eighty-three of four hundred five threads. A day later, with labels and pull request activity deciding first, the sweep covered all four hundred seventy-two, in under five minutes."
   },
   {
    "id": "quote",
@@ -56,8 +62,8 @@
   },
   {
    "id": "honest",
-   "sari": "What did not work? Agreement with the maintainers' own labels was 0.195. Our target was 0.80. Coverage did improve between two sweeps, from 8% to 70%, mostly because labels now decide first.",
-   "baca": "What did not work? Agreement with the maintainers' own labels was zero point one nine five. Our target was zero point eight. Coverage did improve between two sweeps, from eight percent to seventy, mostly because labels now decide first."
+   "sari": "What did not work? Agreement with the maintainers' own labels was 0.195. Our target was 0.80.",
+   "baca": "What did not work? Agreement with the maintainers' own labels was zero point one nine five. Our target was zero point eight."
   },
   {
    "id": "replay",

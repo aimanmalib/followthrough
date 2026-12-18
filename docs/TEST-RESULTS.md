@@ -475,6 +475,11 @@ How the recordings are shown:
 The first cut (2026-11-18, shortened 2026-12-09, 115.3 s) is replaced: it showed recorded readings and captures, but no
 model-backed run. The new cut (156 s) is published, unlisted: https://youtu.be/8ccccZDRquY.
 
+On 2026-12-17 (UTC) a 154 s cut replaces the 156 s one (sha256 `6772f7968e2e6a0ef736db53be5c0403f074f9d7cf39136b9bff2a188b4745d6`,
+1920x1080, -16.5 LUFS, -2.8 dBTP, measured in `video/JANA.json`). Its first 31 s show the frozen 17 December result and one
+thread traced to its pull request, with names and titles blurred; the rest reuses the same recorded runs. Transcript against
+the script: match ratio 0.96 (the difference is how numbers are spelled). Published unlisted: https://youtu.be/-dhE8pWmJqM.
+
 ## Release
 
 `v1.0.0`, tag on commit 06bcab0, published 2026-11-18 11:35 UTC (notes: `RELEASE.md`).

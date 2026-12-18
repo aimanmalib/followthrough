@@ -5,16 +5,16 @@
 <p align="center"><a href="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/followthrough/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/followthrough/releases/latest"><img src="https://img.shields.io/github/v/release/aimanmalib/followthrough" alt="Latest release"></a> <a href="https://github.com/aimanmalib/followthrough/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/followthrough" alt="Licence: MIT"></a> <a href="https://pypi.org/project/openminion/0.1.27/"><img src="https://img.shields.io/badge/OpenMinion%20SDK-0.1.27-1c1f26" alt="Built on the OpenMinion SDK 0.1.27"></a></p>
 
 <p align="center"><b>Your CONTRIBUTING follow-up rules, applied every day, with a human approving every comment.</b> · <i>Peraturan susulan CONTRIBUTING anda, dijalankan setiap hari, dengan manusia meluluskan setiap komen.</i><br>
-<a href="https://youtu.be/8ccccZDRquY">▶︎ demo video, 2:36</a> · <a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://youtu.be/-dhE8pWmJqM">▶︎ demo video, 2:34</a> · <a href="https://aimanmalib.github.io/followthrough/">live demo page</a> · <a href="#try-it-without-a-key-one-command">one-command demo</a> · <a href="#run-it-on-your-own-repository-two-steps">run on your repo</a> · <a href="#how-follow-through-uses-the-openminion-sdk">how it uses OpenMinion</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 **17 December 2026 (UTC): 472 open threads in openminion/openminion. 19 need a follow-up, 30 are waiting for a maintainer, 68 can be checked in the latest release.** [See the list](https://aimanmalib.github.io/followthrough/openminion/) · 976 GitHub requests, all `GET`, 0 writes.
 
 ## Judges in 2 minutes
 
-- ▶︎ [Demo video, 156 s](https://youtu.be/8ccccZDRquY): a real read-only sweep of openminion/openminion, then the approval gate on a sandbox repository.
-- Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays recorded model answers offline, and [one `uvx` line](#live-with-no-model-key-one-line) sweeps openminion/openminion live with a GitHub token only.
-- Four OpenMinion SDK findings, two bugs and two performance questions, each with a key-free reproduction script, filed upstream as #1220 to #1223, plus a fifth bug as #1245; fixes proposed in four pull requests, none merged yet: [where each one stands](#upstream).
+- ▶︎ [Demo video, 154 s](https://youtu.be/-dhE8pWmJqM): the frozen result for openminion/openminion, one thread traced to its pull request, then the approval gate on a sandbox repo.
+- Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays 86 recorded model answers offline. [One `uvx` line](#live-with-no-model-key-one-line) sweeps openminion/openminion live with a GitHub token only.
+- Five OpenMinion findings filed upstream (#1220 to #1223, #1245), four with key-free scripts in [`repro/`](repro/README.md). Fixes proposed in #1231, #1232, #1246 and #1271, none merged yet: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) gives the evidence for each judging criterion.
 
 <p align="center"><a href="https://aimanmalib.github.io/followthrough/openminion/"><img src="docs/images/results-desktop.png" width="660" alt="The result page for openminion/openminion on 17 December 2026 (UTC): 472 open threads, 19 follow-ups due, 30 waiting for a maintainer and 68 ready to verify, each thread number linked to GitHub"></a></p>
@@ -214,7 +214,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 | Building Blocks Tested note | [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md), 14 blocks |
 | What We Learned note | [`LEARNED.md`](LEARNED.md) |
 | Bugs with reproduction steps, expected and actual results, safe evidence | [`repro/`](repro/README.md), 4 key-free scripts that talk only to 127.0.0.1 |
-| 1 to 5 minute demo video | [2:36 on YouTube](https://youtu.be/8ccccZDRquY), a real model-backed run |
+| 1 to 5 minute demo video | [2:34 on YouTube](https://youtu.be/-dhE8pWmJqM), a real model-backed run |
 
 ## Tests and measured results
 
