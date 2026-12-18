@@ -126,7 +126,7 @@ apa yang berfungsi dan apa yang patah ada dalam [`BUILDING_BLOCKS.md`](BUILDING_
 
 Dapatan semasa membina atas OpenMinion, dan kedudukan setiap satu. Disemak dengan carian GitHub pada 17 Disember 2026 (UTC):
 pengarang projek ini mempunyai 5 isu (#1220 hingga #1223 dan #1245, semuanya terbuka) dan 4 pull request pembaikan (semuanya
-terbuka, belum digabung) dalam `openminion/openminion`. Pada 17 Disember seorang penyelenggara menyemak #1231, #1232 dan #1246
+terbuka, belum digabung) dalam `openminion/openminion`. Pada 17 dan 18 Disember seorang penyelenggara menyemak keempat-empatnya
 dan meminta perubahan; CI huluan belum berjalan pada keempat-empatnya (aliran kerja dari fork menunggu kelulusan penyelenggara).
 
 | Dapatan | Penghasilan semula | Isu | Pull request pembaikan | Status |
@@ -134,7 +134,7 @@ dan meminta perubahan; CI huluan belum berjalan pada keempat-empatnya (aliran ke
 | Pepijat: parameter `@tool` bertaip `datetime` menamatkan giliran sebelum pengendali berjalan | [`tool-datetime-argument`](repro/tool-datetime-argument/README.md) | [#1220](https://github.com/openminion/openminion/issues/1220), terbuka | dicadangkan dalam [#1231](https://github.com/openminion/openminion/pull/1231); perubahan diminta | masih ada dalam 0.1.27; pembaikan sedang disemak |
 | Pepijat: `cron run` melaporkan ok tanpa daemon, dan larian tidak pernah bermula | [`cron-run-ok-without-daemon`](repro/cron-run-ok-without-daemon/README.md) | [#1221](https://github.com/openminion/openminion/issues/1221), terbuka | dicadangkan dalam [#1232](https://github.com/openminion/openminion/pull/1232); perubahan diminta | masih ada dalam 0.1.27; pembaikan sedang disemak |
 | Soalan prestasi: ejen dengan alat berhias atas satu runtime bergilir satu demi satu | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | [#1222](https://github.com/openminion/openminion/issues/1222), terbuka (berkaitan: [#371](https://github.com/openminion/openminion/issues/371), ditutup) | tidak dirancang | masih ada dalam 0.1.27; penyelenggara membalas pada 17 Disember |
-| Soalan prestasi: giliran pertama serentak atas fail SQLite baharu berlumba pada migrasi | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | [#1223](https://github.com/openminion/openminion/issues/1223), terbuka | dicadangkan dalam [#1271](https://github.com/openminion/openminion/pull/1271); menunggu semakan | masih ada dalam 0.1.27; penyelenggara membalas pada 17 Disember |
+| Soalan prestasi: giliran pertama serentak atas fail SQLite baharu berlumba pada migrasi | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | [#1223](https://github.com/openminion/openminion/issues/1223), terbuka | dicadangkan dalam [#1271](https://github.com/openminion/openminion/pull/1271); perubahan diminta; disemak semula tanpa kunci, draf | masih ada dalam 0.1.27; dijejak pada 18 Disember kepada tiga pemilik; semakan semula meliputi dua, yang ketiga menunggu keputusan penyelenggara |
 | Pepijat: `openminion skill ingest` gagal dengan `UNKNOWN` bila id pengguna tiada entri passwd (`docker run --user 1000`) | satu arahan `docker run` dalam isu; ujian regresi dalam pull request | [#1245](https://github.com/openminion/openminion/issues/1245), terbuka | dicadangkan dalam [#1246](https://github.com/openminion/openminion/pull/1246); perubahan diminta | masih ada dalam 0.1.27; pembaikan sedang disemak |
 
 ## Ujian dan hasil yang diukur
@@ -154,7 +154,7 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 - H1 dicapai pada larian ulangan, bukan larian pertama: pada 17 Disember 2026 (UTC) sapuan 18:21 memutuskan 470 daripada 471 benang (semakan petikan menolak satu bacaan dan benang itu tiada label sandaran); ulangan yang dirancang pada 18:33 memutuskan kesemua 472. 397 daripada 472 diputuskan dari label atau aktiviti pull request tanpa giliran model. Sapuan lebih awal memutuskan lebih sedikit, 301 daripada 431 pada 17 Disember pukul 02:43 dan jauh lebih sedikit dalam garis asas 15 Disember ([sapuan harian](docs/TEST-RESULTS.md)).
 - Persetujuan dengan label status ialah 0.171, 0.204 dan 0.195 (tiga larian ujian), jauh di bawah sasaran 0.80.
 - Semakan petikan menolak kira-kira separuh bacaan hidup yang segar.
-- Belum ada pembaikan yang digabung di huluan. Pembaikan dicadangkan dalam empat pull request terbuka (#1231, #1232, #1246, #1271); pada 17 Disember seorang penyelenggara meminta perubahan pada tiga daripadanya ([Huluan](#huluan)).
+- Belum ada pembaikan yang digabung di huluan. Pembaikan dicadangkan dalam empat pull request terbuka (#1231, #1232, #1246, #1271); pada 17 dan 18 Disember seorang penyelenggara meminta perubahan pada keempat-empatnya ([Huluan](#huluan)).
 - Sapuan tidak memakai rangkaian inferens Cortensor; ejen memanggil model Anthropic melalui penyedia terbina OpenMinion.
   Portal Cortensor (`oss-20b`, 17 Disember 2026, tiga larian setiap satu) lulus giliran biasa 3 daripada 3 dan output
   bertaip 2 daripada 3, tetapi tiada giliran yang memerlukan panggilan alat selesai: 0 daripada 9 ujian alat dan 0

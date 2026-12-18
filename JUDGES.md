@@ -42,8 +42,8 @@ Four OpenMinion findings, two bugs and two performance questions, are filed upst
 key-free script that talks only to 127.0.0.1. Evidence: [Upstream](README.md#upstream), [`repro/`](repro/README.md)
 and [`LEARNED.md`](LEARNED.md).
 A fifth bug, `skill ingest` failing when the user id has no passwd entry, is filed as #1245. Fixes are proposed in
-four upstream pull requests (#1231, #1232, #1246, #1271); none is merged yet, and on 17 December a maintainer asked for
-changes on #1231, #1232 and #1246.
+four upstream pull requests (#1231, #1232, #1246, #1271); none is merged yet, and on 17 and 18 December a maintainer asked for
+changes on all four.
 
 ## Relevance to Cortensor builder workflows
 

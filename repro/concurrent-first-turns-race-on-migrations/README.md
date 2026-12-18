@@ -2,7 +2,7 @@
 
 **Version:** openminion 0.1.27 (first seen on 0.1.23) · Python 3.12 · Linux
 
-**Upstream:** [#1223](https://github.com/openminion/openminion/issues/1223) (filed 16 December 2026; open; maintainer replied on 17 December). Fix proposed in [#1271](https://github.com/openminion/openminion/pull/1271) (opened 17 December 2026; awaiting review, not merged)
+**Upstream:** [#1223](https://github.com/openminion/openminion/issues/1223) (filed 16 December 2026; open; maintainer replied on 17 December). Fix proposed in [#1271](https://github.com/openminion/openminion/pull/1271) (opened 17 December 2026; changes requested on 18 December; revised without a process lock or retry, now a draft: the module Alembic upgrades still race and wait for a maintainer decision; not merged)
 
 ## Steps
 

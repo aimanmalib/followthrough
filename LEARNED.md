@@ -53,7 +53,13 @@ none of the 125 open pull requests did, so the only way to know whose turn it is
    fresh runtime failed with `UNIQUE constraint failed: migrations.version`. Building runtimes one after
    another and one warm-up turn avoid both
    (`repro/concurrent-first-turns-race-on-migrations`; asked upstream as [#1223](https://github.com/openminion/openminion/issues/1223); fix proposed in [#1271](https://github.com/openminion/openminion/pull/1271), not merged).
-   *Suggestion:* migrate under a lock when the runtime is built, not on first turn.
+   A traced run on 18 December names two owners: the session store migration (each agent's first turn
+   builds its own store on `brain/sessions.db`, so its instance lock does not serialise them) and the runtime
+   ledger migration on `openminion.db`. A maintainer asked for no process-wide lock and no retry. With both
+   rechecked inside their write transactions, runtimes built together reach a third owner, the module Alembic
+   upgrades, which share Alembic's process-wide context: fixing one race uncovered the next.
+   *Suggestion:* recheck a pending migration inside its own write transaction, and build the session
+   store once per runtime rather than once per agent.
 4. **Unsupported tool argument types fail at run time.** A `datetime` parameter ends the turn before the
    handler runs (`repro/tool-datetime-argument`; filed as [#1220](https://github.com/openminion/openminion/issues/1220); fix proposed in [#1231](https://github.com/openminion/openminion/pull/1231), not merged). *Suggestion:* serialise with a `default=` for dates, or
    reject the type when the function is decorated.
