@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from followthrough.agents import ReadOutcome
-from followthrough.config import t
+from followthrough.config import load, t
 from followthrough.github import iso
 from followthrough.rules import ACTIONS, NO_ACTION, Decision
 
@@ -26,7 +26,13 @@ LABELS_READER = "labels_reader"  # ReadOutcome.source set by sweep.read_with_lab
 LABEL = "label"  # Decision.source when the maintainers' status label said who waits (ADR 0019)
 
 
-def _item(outcome: ReadOutcome, decision: Decision | None) -> dict[str, Any]:
+def waiting_for(action: str, said: str | None, by_action: Mapping[str, str]) -> str | None:
+    """Who has to act next: the party `[waiting_by_action]` names for `action` (ADR 0032), else what the reading or
+    the status label `said` (NO_ACTION lines). The status label itself is shown on its own, never as "Waiting on"."""
+    return by_action.get(action, said)
+
+
+def _item(outcome: ReadOutcome, decision: Decision | None, by_action: Mapping[str, str]) -> dict[str, Any]:
     if decision is None:
         reason = NOT_READ if outcome.source == LABELS_READER else READ_FAILED
         return {"number": outcome.number, "action": NO_ACTION, "reason": reason, "dates": {},
@@ -35,7 +41,8 @@ def _item(outcome: ReadOutcome, decision: Decision | None) -> dict[str, Any]:
     return {"number": decision.number, "action": decision.action, "reason": decision.reason, "dates": dates,
             "release_tag": decision.release_tag,
             "guard_rejected": bool(outcome.checked and outcome.checked.rejected),
-            "source": decision.source, "waiting_on": _waiting_on(outcome, decision), "pr": decision.where,
+            "source": decision.source, "waiting_on": waiting_for(decision.action, _waiting_on(outcome, decision), by_action),
+            "pr": decision.where,
             **({"folded_into": decision.folded_into} if decision.folded_into is not None else {})}
 
 
@@ -52,11 +59,13 @@ def listed(items: Iterable[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
 
 def build(repo: str, now: datetime, mode: str, reader: str,
           rows: Iterable[tuple[ReadOutcome, Decision | None]], *, stopped: str | None = None,
-          extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
+          extra: Mapping[str, Any] | None = None, waiting_by_action: Mapping[str, str] | None = None) -> dict[str, Any]:
     """One digest as plain JSON. Items are ordered by action (as in `rules.ACTIONS`), then number.
 
-    `counts` count lines: an issue and the open pull request folded into it (ADR 0027) count once."""
-    items = [_item(outcome, decision) for outcome, decision in rows]
+    `counts` count lines: an issue and the open pull request folded into it (ADR 0027) count once.
+    `waiting_by_action` defaults to config/policy.toml [waiting_by_action]."""
+    by_action = load("policy")["waiting_by_action"] if waiting_by_action is None else waiting_by_action
+    items = [_item(outcome, decision, by_action) for outcome, decision in rows]
     items.sort(key=lambda i: (ACTIONS.index(i["action"]), i["number"]))
     return {
         "schema": DIGEST_SCHEMA,

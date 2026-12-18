@@ -53,6 +53,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
         "labels.awaiting_release",
         "labels.status_prefix",
         "labels.waiting_on",
+        "waiting_by_action",
         "roles.maintainer_associations",
         "roles.maintainers_extra",
         "guard.quote_max_chars",

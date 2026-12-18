@@ -18,8 +18,8 @@ from string import Template
 from typing import Any
 
 from followthrough import __version__
-from followthrough.config import t
-from followthrough.digest import line, listed
+from followthrough.config import load, t
+from followthrough.digest import line, listed, waiting_for
 from followthrough.page import TEMPLATES, _usd, _when
 
 RESULTS_SCHEMA = 1
@@ -37,8 +37,12 @@ def status_labels(labels: Sequence[Any], prefix: str) -> list[str]:
 
 
 def document(digest: Mapping[str, Any], metrics: Mapping[str, Any] | None, snapshot: Mapping[str, Any] | None,
-             status_prefix: str) -> dict[str, Any]:
-    """The page data. Without a snapshot, `kind` and `status_labels` are None (not known), never guessed."""
+             status_prefix: str, waiting_by_action: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """The page data. Without a snapshot, `kind` and `status_labels` are None (not known), never guessed.
+
+    `waiting_on` is derived again from each line's action (ADR 0032; map defaults to config/policy.toml
+    [waiting_by_action]), so a digest written before that rule gives the same page as a new one."""
+    by_action = load("policy")["waiting_by_action"] if waiting_by_action is None else waiting_by_action
     known = {int(th["number"]): th for th in (snapshot or {}).get("threads", [])}
     folded: dict[int, list[int]] = defaultdict(list)
     for item in digest["items"]:
@@ -49,6 +53,7 @@ def document(digest: Mapping[str, Any], metrics: Mapping[str, Any] | None, snaps
         number = int(item["number"])
         thread = known.get(number)
         row = {key: item.get(key) for key in _ROW_KEYS}
+        row["waiting_on"] = waiting_for(str(row["action"]), row["waiting_on"], by_action)
         row["kind"] = None if thread is None else ("pr" if thread.get("is_pr") else "issue")
         row["status_labels"] = None if thread is None else status_labels(thread.get("labels", []), status_prefix)
         row["with_prs"] = sorted(folded.get(number, []))
@@ -104,7 +109,7 @@ def _row(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any],
     if row["kind"]:
         facts.append(f'<span class="kind">{escape(t(f"results.kind_{row["kind"]}", lang))}</span>')
     for label in row["status_labels"] or []:
-        facts.append(f'<span class="label-chip">{escape(label)}</span>')
+        facts.append(f'<span class="label-chip">{escape(t("results.label_chip", lang, label=label))}</span>')
     if row["waiting_on"]:
         facts.append(f'<span class="who">{escape(t(f"results.waiting_{row["waiting_on"]}", lang))}</span>')
     for pr in (n for n in row["with_prs"] if n != row["pr"]):  # the reason line already names row["pr"]

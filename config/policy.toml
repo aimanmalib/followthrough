@@ -23,6 +23,15 @@ label_first = true
 "status:awaiting-contributor" = "contributor"
 "status:awaiting-release" = "release"
 
+# Who has to act next, by action (ADR 0032). The digest's and the results page's "Waiting on" comes from here, not from
+# the reading or the status label, so it always agrees with the action. Actions not listed (NO_ACTION) keep what the
+# reading or label said. The status label is shown on its own ("Label: ...").
+[waiting_by_action]
+FOLLOW_UP_DUE = "contributor"
+TAKEOVER_ALLOWED = "contributor"
+MAINTAINER_REPLY_PENDING = "maintainer"
+READY_TO_VERIFY = "release"
+
 [roles]
 # GitHub author_association values that count as maintainer.
 maintainer_associations = ["OWNER", "MEMBER", "COLLABORATOR"]
