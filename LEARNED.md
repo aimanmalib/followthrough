@@ -76,7 +76,10 @@ none of the 125 open pull requests did, so the only way to know whose turn it is
    and no `USER`, `openminion skill ingest` exits 1 with `UNKNOWN` (`getpwuid(): uid not found`); setting `USER`
    avoids it (filed as [#1245](https://github.com/openminion/openminion/issues/1245); fix proposed in
    [#1246](https://github.com/openminion/openminion/pull/1246), not merged). *Suggestion:* decide what the operator id
-   should be when the user has no name, then either use it or say that `USER` must be set.
+   should be when the user has no name, then either use it or say that `USER` must be set. The error has a different
+   shape on each Python version (measured 18 December 2026 with `docker run --user 4242`): Python 3.12 raises `KeyError`,
+   and Python 3.13 raises `OSError` with that `KeyError` as `__cause__`. A fix can tell a missing user from a
+   `PermissionError` by type and cause, without reading the message text.
 
 ## Moving from 0.1.23 to 0.1.27
 
