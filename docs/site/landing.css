@@ -84,6 +84,14 @@ p { margin: 0; text-wrap: pretty; }
   .hero .lede { order: 3; margin-top: calc(var(--jarak-unit) * 6); }
   .hero .note { order: 4; }
 }
+/* Phones: a smaller headline that runs the full width (four lines instead of five in Malay) and tighter steps, so the
+   browser frame starts in the upper half of the first screen and the phone frame is on it. */
+@media (max-width: 430px) {
+  .hero { padding-top: calc(var(--jarak-unit) * 2); }
+  .hero h1 { font-size: clamp(var(--saiz-telefon-h1) * .5, 7.4vw, var(--saiz-telefon-h1) * .56); max-width: none; }
+  .hero .actions { margin-top: calc(var(--jarak-unit) * 2.5); }
+  .hero .stage { margin-top: calc(var(--jarak-unit) * 3); }
+}
 @media (min-width: 960px) {
   .hero { grid-template-columns: 6fr 6fr; align-items: center; gap: calc(var(--jarak-unit) * 8);
     padding-block: calc(var(--jarak-unit) * 6) calc(var(--jarak-bahagian) * 1.5); }

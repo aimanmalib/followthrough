@@ -168,6 +168,21 @@ def test_one_column_hero_shows_the_product_before_the_lede() -> None:
     assert order["actions"] < order["stage"] < order["lede"] < order["note"], order
 
 
+def test_phone_hero_headline_is_smaller_so_the_product_starts_on_the_first_screen() -> None:
+    """On a phone (≤ 430 px) the headline is set smaller and runs the full width, so the frames move up into the first screen."""
+    css = re.sub(r"/\*.*?\*/", "", (SITE_SRC / "landing.css").read_text(encoding="utf-8"), flags=re.S)
+    block = re.search(r"@media \(max-width: 430px\) \{(.*?)\n\}", css, flags=re.S)
+    assert block, "no phone hero rule"
+    rules = block.group(1)
+    h1 = re.search(r"\.hero h1 \{([^}]*)\}", rules)
+    assert h1, "the phone rule does not set the headline"
+    assert "max-width: none" in h1.group(1)
+    size = re.search(r"font-size: clamp\(var\(--saiz-telefon-h1\) \* ([\d.]+),", h1.group(1))
+    wide = re.search(r"\.hero h1 \{ font-size: clamp\(var\(--saiz-telefon-h1\) \* ([\d.]+),", css)
+    assert size and wide and float(size.group(1)) < float(wide.group(1)), "the phone headline is not smaller"
+    assert re.search(r"\.hero \.stage \{ margin-top: calc\(var\(--jarak-unit\) \* [\d.]+\); \}", rules)
+
+
 def test_no_blur_glass_or_shouting_labels() -> None:
     for path in SITE_SRC.glob("*.*"):
         if path.suffix not in {".css", ".html", ".js"}:
