@@ -204,8 +204,10 @@ label_chip = "Label: {label}"
 with_pr = "bersama permintaan tarik {pr}"
 show_all = "Tunjuk semua"
 none_here = "Tiada benang dengan tindakan ini."
+draft_summary = "Draf susulan, belum dipos"
+draft_note = "Ditulis oleh model penulis draf daripada tindakan dan tarikh baris ini sahaja, bukan daripada benang. Draf dalam bahasa Inggeris kerana itu bahasa repositori; penyelenggara meluluskannya sebelum apa-apa dipos."
 data_link = "Data di sebalik halaman ini (JSON)"
-privacy_note = "Halaman ini hanya memuatkan nombor benang, pautan, label status, tarikh dan alasan satu baris kami sendiri; tiada tajuk, nama pengguna atau teks daripada benang."
+privacy_note = "Halaman ini hanya memuatkan nombor benang, pautan, label status, tarikh, alasan satu baris serta draf susulan kami sendiri; tiada tajuk, nama pengguna atau teks daripada benang."
 
 [pages]
 results_description = "Satu sapuan hidup {repo} yang dibekukan oleh Follow-Through: setiap benang terbuka diputuskan, setiap nombor dipaut ke benangnya, dengan label status, tarikh dan tindakan."

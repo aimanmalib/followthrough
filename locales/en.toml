@@ -204,8 +204,10 @@ label_chip = "Label: {label}"
 with_pr = "with pull request {pr}"
 show_all = "Show all"
 none_here = "No thread has this action."
+draft_summary = "Draft follow-up, not posted"
+draft_note = "Written by the drafter model from this row's action and dates only, never from the thread. A maintainer approves it before anything is posted."
 data_link = "The data behind this page (JSON)"
-privacy_note = "This page holds thread numbers, links, status labels, dates and our own one-line reasons; no titles, user names or text from the threads."
+privacy_note = "This page holds thread numbers, links, status labels, dates, our own one-line reasons and our own follow-up drafts; no titles, user names or text from the threads."
 
 [pages]
 results_description = "One frozen live sweep of {repo} by Follow-Through: every open thread decided, each number linked to its thread, with its status label, dates and action."

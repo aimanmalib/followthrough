@@ -26,7 +26,7 @@ from string import Template
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from followthrough import __version__, page, results
+from followthrough import __version__, drafts_page, page, results
 from followthrough.config import load, t
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -144,10 +144,14 @@ def write_results(cfg: dict, site: Path, root: Path = ROOT) -> list[Path]:
     policy = load("policy")
     logo = results.logo(root / cfg["landing"]["logo"])
     data_url = cfg["landing"]["repo_url"] + cfg["data_link_path"] + cfg["results_file"]
+    found = drafts_page.load(root / cfg["results_drafts_file"])
+    if found is not None and drafts_page.problems(doc, found, cfg["results_draft_actions"]):
+        raise ValueError(f"{cfg['results_drafts_file']} does not match {cfg['results_file']}")
+    drafts = drafts_page.by_number(found)
     written = []
     for lang, path in cfg["results_paths"].items():
         html = results.render(doc, lang, cfg, frozen=True, logo_svg=logo,
-                              list_actions=policy["digest"]["list_actions"], data_url=data_url)
+                              list_actions=policy["digest"]["list_actions"], data_url=data_url, drafts=drafts)
         tags = head_tags(cfg, lang, page_title(html), cfg["results_paths"], "pages.results_description",
                          repo=doc["repo"])
         written.append(write(site / path / "index.html", with_tags(html, tags)))

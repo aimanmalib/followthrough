@@ -13,6 +13,10 @@ latest_paths = { en = "openminion/latest/", ms = "ms/openminion/latest/" }
 # status labels, dates, actions; no thread text) and published in each language. README, video and JUDGES quote it.
 results_file = "docs/results/openminion-2026-12-17.json"
 results_paths = { en = "openminion/", ms = "ms/openminion/" }
+# Follow-up drafts for the frozen result (ADR 0035), made once by scripts/results_drafts.py from the rows whose action
+# is listed here; each shows folded under its row. Missing file = the page shows no drafts.
+results_drafts_file = "docs/results/openminion-2026-12-17.drafts.json"
+results_draft_actions = ["FOLLOW_UP_DUE", "TAKEOVER_ALLOWED"]
 # Link of every thread number: {repo}, {path} from thread_paths by kind, {number}. Unknown kind uses the issue path.
 thread_url = "https://github.com/{repo}/{path}/{number}"
 thread_paths = { issue = "issues", pr = "pull" }

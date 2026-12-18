@@ -38,5 +38,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0032](decisions/0032-waiting-on-follows-the-action.md) | "Waiting on" follows the action; the status label is shown on its own | accepted | 2026-12-18 |
 | [0033](decisions/0033-check-the-frozen-result.md) | A separate script checks every action row of the frozen result against GitHub | accepted | 2026-12-18 |
 | [0034](decisions/0034-check-one-thread-in-the-browser.md) | Check one thread in the browser with the same Python files | accepted | 2026-12-18 |
+| [0035](decisions/0035-drafts-next-to-the-frozen-result.md) | Follow-up drafts next to the frozen result | accepted | 2026-12-18 |
 
 A new decision adds a file in `decisions/` and a row here.

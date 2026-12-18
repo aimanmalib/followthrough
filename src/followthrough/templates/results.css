@@ -63,6 +63,23 @@
 .row .num a { color: var(--tone); }
 .why { margin: 0; overflow-wrap: anywhere; }
 .facts { margin: 0.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.875rem; color: var(--ink-soft); }
+.action .draft summary {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 0.9375rem;
+  text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px;
+}
+.action .draft summary::before {
+  content: ""; width: 0.4rem; height: 0.4rem; flex: none; border: solid var(--tone, var(--ink)); border-width: 0 2px 2px 0;
+  transform: rotate(-45deg); transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.action .draft[open] summary::before { transform: rotate(45deg); }
+.action .draft summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.draft-note { max-width: 65ch; margin: 0; font-size: 0.875rem; color: var(--ink-soft); }
+.draft-text {
+  max-width: 65ch; margin: 0.5rem 0 0.25rem; padding: 0.75rem 1rem; background: var(--card);
+  border: 1px solid var(--rule); border-radius: 6px;
+}
+.draft-text p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.55; }
+@media (prefers-reduced-motion: reduce) { .action .draft summary::before { transition: none; } }
 .label-chip { font-family: var(--mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
 .empty { margin: 0.75rem 0 0; color: var(--ink-soft); }
 .results .foot { max-width: 46rem; }

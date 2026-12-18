@@ -20,6 +20,7 @@ from typing import Any
 from followthrough import __version__
 from followthrough.config import load, t
 from followthrough.digest import line, listed, waiting_for
+from followthrough.drafts_page import block as draft_block
 from followthrough.page import TEMPLATES, _usd, _when
 
 RESULTS_SCHEMA = 1
@@ -102,7 +103,8 @@ def _why(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any],
     return escape(line({**row, "pr": _SLOT}, lang)).replace(f"#{_SLOT}", pr_link).replace(_SLOT, pr_link)
 
 
-def _row(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any], lang: str) -> str:
+def _row(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any], lang: str,
+         draft: str | None = None) -> str:
     number = int(row["number"])
     link = _a(_thread_url(cfg, doc["repo"], number, row["kind"]), f"#{number}", external=True)
     facts = []
@@ -116,14 +118,15 @@ def _row(cfg: Mapping[str, Any], doc: Mapping[str, Any], row: Mapping[str, Any],
         facts.append(f'<span class="with">{escape(t("results.with_pr", lang, pr=_SLOT)).replace(_SLOT, _pr_link(cfg, doc, pr))}</span>')
     return (f'<li class="row"><span class="num">{link}</span><div class="what">'
             f'<p class="why">{_why(cfg, doc, row, lang)}</p>'
-            f'<p class="facts">{"".join(facts)}</p></div></li>')
+            f'<p class="facts">{"".join(facts)}</p>{draft_block(draft, lang) if draft else ""}</div></li>')
 
 
-def _section(cfg: Mapping[str, Any], doc: Mapping[str, Any], action: str, lang: str, folded: bool) -> str:
+def _section(cfg: Mapping[str, Any], doc: Mapping[str, Any], action: str, lang: str, folded: bool,
+             drafts: Mapping[int, str]) -> str:
     rows = [r for r in doc["items"] if r["action"] == action]
     slug = escape(action.lower())
     heading = (f'{escape(t(f"actions.{action}", lang))} <span class="count">{len(rows)}</span>')
-    body = ('<ol class="rows">\n' + "\n".join(_row(cfg, doc, r, lang) for r in rows) + '\n</ol>') if rows else \
+    body = ('<ol class="rows">\n' + "\n".join(_row(cfg, doc, r, lang, drafts.get(int(r["number"]))) for r in rows) + '\n</ol>') if rows else \
         f'<p class="empty">{escape(t("results.none_here", lang))}</p>'
     if folded:
         return (f'<section class="action tone-{escape(action)}" id="{slug}">\n<details>\n'
@@ -161,8 +164,9 @@ def _how(doc: Mapping[str, Any], lang: str) -> str:
 
 
 def render(doc: Mapping[str, Any], lang: str, cfg: Mapping[str, Any], *, frozen: bool, logo_svg: str,
-           list_actions: Sequence[str], data_url: str = "") -> str:
-    """The page as a string. `cfg` = config/pages.toml; every value from the document is HTML-escaped."""
+           list_actions: Sequence[str], data_url: str = "", drafts: Mapping[int, str] | None = None) -> str:
+    """The page as a string. `cfg` = config/pages.toml; every value from the document is HTML-escaped.
+    `drafts` = thread number -> follow-up draft (drafts_page.by_number), shown folded under its row."""
     site = cfg["site_url"]
     here, there = (cfg["results_paths"], cfg["latest_paths"]) if frozen else (cfg["latest_paths"], cfg["results_paths"])
     assets = "../" * here[lang].count("/") + cfg["landing"]["assets_out"]  # relative: works on any host or copy
@@ -170,7 +174,8 @@ def render(doc: Mapping[str, Any], lang: str, cfg: Mapping[str, Any], *, frozen:
     mode = t(f"page.reader_{doc['reader']}", lang)
     intro_key = "results.intro_frozen" if frozen else "results.intro_latest"
     intro = escape(t(intro_key, lang, as_of=_SLOT, threads=int(doc["threads"]), reader=mode)).replace(_SLOT, stamp)
-    sections = [_section(cfg, doc, a, lang, folded=a not in list_actions) for a in doc["counts"]]
+    sections = [_section(cfg, doc, a, lang, folded=a not in list_actions, drafts=drafts or {})
+                for a in doc["counts"]]
     data = (f'<p>{_a(data_url, escape(t("results.data_link", lang)), external=True)}</p>' if data_url else "")
     fields = {
         "lang": escape(lang),

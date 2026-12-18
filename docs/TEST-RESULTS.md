@@ -107,6 +107,19 @@ in every request). Total spend for the four runs: USD 0.36; budget ledger total 
 Both failure messages come from the OpenMinion runtime, not from the model's draft; they are
 counted, never saved, and the thread stays in the digest.
 
+### Drafts for the frozen result (ADR 0035, 2026-12-18 UTC)
+
+`scripts/results_drafts.py`, started 2026-12-18T21:05:46Z, drafter `claude-sonnet-5-5`, over the 20 rows of
+`docs/results/openminion-2026-12-17.json` whose action needs a draft (19 × FOLLOW_UP_DUE, 1 × TAKEOVER_ALLOWED).
+The drafter saw each row's action, reason, dates and CONTRIBUTING step only; no thread text, no GitHub request.
+
+| Rows | Saved on attempt 1 | Retries | Words (saved) | USD (ledger) | Seconds |
+|---:|---:|---:|---|---:|---:|
+| 20 | 20 | 0 | 70 to 89 | 0.40 | 928.7 |
+
+Every saved draft passed the drafter's checks (≤ 120 words, every computed date verbatim, no @mentions). The drafts
+are in `docs/results/openminion-2026-12-17.drafts.json` and fold under their rows on the result page; none is posted.
+
 ## Approval gate (H4, offline)
 
 `tests/test_post.py` runs the publisher on the real OpenMinion runtime against a local fake model
