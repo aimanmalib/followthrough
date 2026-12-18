@@ -13,7 +13,6 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 ## Judges in 2 minutes
 
 - ▶︎ [Demo video, 154 s](https://youtu.be/-dhE8pWmJqM): the frozen result for openminion/openminion, one thread traced to its pull request, then the approval gate on a sandbox repo. Checked: 48 of the result's 50 rows that ask someone to act match the GitHub record on who acted last and when; none disagrees, and 2 threads were deleted after the result froze ([`scripts/check_results.py`](scripts/check_results.py), 18 December 2026 UTC).
-- On the same page, each of the 20 threads that need action has the follow-up the drafter model wrote for a maintainer to approve, folded under its row: 19 follow-ups and 1 takeover, USD 0.40 for all 20, 18 December 2026 UTC. None was posted ([ADR 0035](docs/decisions/0035-drafts-next-to-the-frozen-result.md)).
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays 86 recorded model answers offline. [One `uvx` line](#live-with-no-model-key-one-line) sweeps openminion/openminion live with a GitHub token only. Or [check one thread in your browser](https://aimanmalib.github.io/followthrough/check/): the same rule files run through Pyodide and read that thread from GitHub without signing in.
 - Five OpenMinion findings filed upstream (#1220 to #1223, #1245), and one Cortensor Portal finding that is our own measurement, related to #634 (another reporter, a different layer) and kept in this repository until it has its own issue; five have key-free scripts in [`repro/`](repro/README.md). Fixes proposed in #1231, #1232, #1246 and #1271, none merged yet: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) gives the evidence for each judging criterion.
@@ -233,6 +232,8 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
   stayed under USD 1.00. On 17 December 2026 (UTC) the 18:33 sweep decided all 472 open threads in 4.4 minutes with
   976 `GET` requests; the first run that evening decided 470 of 471 (see Limits). Every thread of that sweep, with its
   action and reason, is on the [frozen result page](https://aimanmalib.github.io/followthrough/openminion/).
+  On 18 December 2026 (UTC) the drafter wrote the follow-up for its 20 action rows (19 due, 1 takeover) from their
+  dates only, USD 0.40; all 20 passed the checks and fold under their rows there, not posted ([ADR 0035](docs/decisions/0035-drafts-next-to-the-frozen-result.md)).
 - **Independent check of the frozen result:** `scripts/check_results.py` compared all 50 rows that ask someone to act
   with GitHub on 18 December 2026 (UTC), reading the threads and their linked pull requests with 206 `GET` requests and
   no model. 48 match on who acted last, on which day, and on the age the rule needs; 0 disagree; 2 threads (#1074,
