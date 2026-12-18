@@ -41,13 +41,11 @@ English and Malay on every push to `main`. Evidence: [`demo/README.md`](demo/REA
 ## Building-block findings and improvement feedback
 
 Four OpenMinion findings, two bugs and two performance questions, are filed upstream as #1220 to #1223, each with a
-key-free script that talks only to 127.0.0.1. Evidence: [Upstream](README.md#upstream), [`repro/`](repro/README.md)
-and [`LEARNED.md`](LEARNED.md).
-A fifth bug, `skill ingest` failing when the user id has no passwd entry, is filed as #1245. Fixes are proposed in
-four upstream pull requests (#1231, #1232, #1246, #1271); none is merged yet, and on 17 and 18 December a maintainer asked for
-changes on all four. The last row of the Upstream table, automatic fact extraction's `timeout_seconds` dropped before
-its request (seen on the Cortensor Portal), is our own measurement, related to #634 (another reporter, a different
-layer) and kept in this repository until it has its own issue.
+key-free script that talks only to 127.0.0.1; a fifth bug, `skill ingest` failing when the user id has no passwd
+entry, is filed as #1245. Fixes are proposed in four upstream pull requests (#1231, #1232, #1246, #1271); none is
+merged yet; a maintainer asked for changes on all four (17 and 18 December). The Portal finding is our own
+measurement, related to #634 (another reporter, a different layer) and kept in this repository until it has its own
+issue. Evidence: [Upstream](README.md#upstream), [`repro/`](repro/README.md) and [`LEARNED.md`](LEARNED.md).
 
 ## Relevance to Cortensor builder workflows
 
