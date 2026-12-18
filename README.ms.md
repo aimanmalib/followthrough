@@ -16,7 +16,7 @@ Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a h
 
 - ▶︎ [Video demo, 154 s](https://youtu.be/-dhE8pWmJqM) (Inggeris): hasil beku bagi openminion/openminion, satu benang dijejak hingga pull request miliknya, kemudian pintu kelulusan pada repo kotak pasir. Disemak: 48 daripada 50 baris hasil itu yang meminta seseorang bertindak sepadan dengan rekod GitHub tentang siapa bertindak terakhir dan bila; tiada yang bercanggah, dan 2 benang dipadam selepas hasil dibekukan ([`scripts/check_results.py`](scripts/check_results.py), 18 Disember 2026 UTC).
 - Jalankan tanpa kunci: [`demo/run.sh`](demo/run.sh) hanya perlukan Docker dan memainkan semula 86 jawapan model yang dirakam, tanpa rangkaian. [Satu baris `uvx`](#hidup-tanpa-kunci-model-satu-baris) menyapu openminion/openminion secara hidup dengan token GitHub sahaja. Atau [semak satu benang dalam pelayar anda](https://aimanmalib.github.io/followthrough/ms/check/): fail peraturan yang sama berjalan melalui Pyodide dan membaca benang itu dari GitHub tanpa log masuk.
-- Lima dapatan OpenMinion difailkan di huluan (#1220 hingga #1223, #1245), dan satu dapatan Portal Cortensor yang merupakan ukuran kami sendiri, berkaitan dengan #634 (pelapor lain, lapisan berbeza) dan disimpan dalam repo ini sehingga ia ada isu sendiri; lima ada skrip tanpa kunci dalam [`repro/`](repro/README.md). Pembaikan dicadangkan dalam #1231, #1232, #1246 dan #1271, belum digabung: [kedudukan setiap satu](#huluan).
+- Enam dapatan OpenMinion difailkan di huluan (#1220 hingga #1223, #1245, dan #1293 dari ukuran Portal Cortensor); lima ada skrip tanpa kunci dalam [`repro/`](repro/README.md). Pembaikan dicadangkan dalam #1231, #1232, #1246 dan #1271, belum digabung: [kedudukan setiap satu](#huluan).
 - Yang belum menjadi: persetujuan label 0.171, 0.204 dan 0.195 berbanding sasaran 0.80. Setiap angka ada dalam [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) memberi bukti bagi setiap kriteria penilaian (Inggeris).
 
 <p align="center"><a href="https://aimanmalib.github.io/followthrough/ms/openminion/"><img src="docs/images/results-phone-ms-dark.png" width="300" alt="Halaman hasil dalam Bahasa Melayu pada iPhone 13, skema gelap: openminion/openminion pada 17 Disember 2026 (UTC), 472 benang terbuka, 19 susulan perlu dihantar, 30 menunggu penyelenggara dan 68 sedia untuk disahkan"></a></p>
@@ -126,10 +126,9 @@ apa yang berfungsi dan apa yang patah ada dalam [`BUILDING_BLOCKS.md`](BUILDING_
 
 ## Huluan
 
-Dapatan semasa membina atas OpenMinion, dan kedudukan setiap satu. Disemak dengan carian GitHub pada 17 Disember 2026 (UTC), #634 pada 18 Disember:
-jadual ini ada 6 isu (pengarang projek ini memfailkan 5, #1220 hingga #1223 dan #1245, semuanya terbuka; #634, terbuka,
-difailkan pelapor lain; baris terakhir ialah ukuran kami sendiri, berkaitan dengan #634 pada lapisan berbeza, dan disimpan
-dalam repo ini sehingga ia ada isu sendiri) dan 4 pull request pembaikan (semuanya
+Dapatan semasa membina atas OpenMinion, dan kedudukan setiap satu. Disemak dengan carian GitHub pada 17 Disember 2026 (UTC), #1293 pada 18 Disember:
+jadual ini ada 6 isu (pengarang projek ini memfailkan kesemua 6, #1220 hingga #1223, #1245 dan #1293, semuanya terbuka;
+baris terakhir berkaitan dengan #634, difailkan pelapor lain, pada lapisan berbeza) dan 4 pull request pembaikan (semuanya
 terbuka, belum digabung) dalam `openminion/openminion`. Pada 17 dan 18 Disember seorang penyelenggara menyemak keempat-empatnya
 dan meminta perubahan; CI huluan belum berjalan pada keempat-empatnya (aliran kerja dari fork menunggu kelulusan penyelenggara).
 
@@ -140,7 +139,7 @@ dan meminta perubahan; CI huluan belum berjalan pada keempat-empatnya (aliran ke
 | Soalan prestasi: ejen dengan alat berhias atas satu runtime bergilir satu demi satu | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | [#1222](https://github.com/openminion/openminion/issues/1222), terbuka (berkaitan: [#371](https://github.com/openminion/openminion/issues/371), ditutup) | tidak dirancang | masih ada dalam 0.1.27; penyelenggara membalas pada 17 Disember |
 | Soalan prestasi: giliran pertama serentak atas fail SQLite baharu berlumba pada migrasi | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | [#1223](https://github.com/openminion/openminion/issues/1223), terbuka | dicadangkan dalam [#1271](https://github.com/openminion/openminion/pull/1271); perubahan diminta; disemak semula tanpa kunci, draf | masih ada dalam 0.1.27; dijejak pada 18 Disember kepada tiga pemilik; semakan semula meliputi dua, yang ketiga menunggu keputusan penyelenggara |
 | Pepijat: `openminion skill ingest` gagal dengan `UNKNOWN` bila id pengguna tiada entri passwd (`docker run --user 1000`) | satu arahan `docker run` dalam isu; ujian regresi dalam pull request | [#1245](https://github.com/openminion/openminion/issues/1245), terbuka | dicadangkan dalam [#1246](https://github.com/openminion/openminion/pull/1246); perubahan diminta | masih ada dalam 0.1.27; pembaikan sedang disemak |
-| Ukuran (Portal Cortensor): `timeout_seconds` pengekstrakan fakta automatik tidak pernah sampai ke permintaannya, jadi penyedia yang perlahan menahan permintaan pertama setiap giliran | [`fact-extraction-timeout-dropped`](repro/fact-extraction-timeout-dropped/README.md) | [#634](https://github.com/openminion/openminion/issues/634), terbuka (difailkan pelapor lain; berkaitan, lapisan berbeza) | tiada dari projek ini | masih ada dalam 0.1.27 dan pada `dev` (18 Disember); ukuran kami sendiri, disimpan dalam repo ini sehingga ia ada isu sendiri |
+| Ukuran (Portal Cortensor): `timeout_seconds` pengekstrakan fakta automatik tidak pernah sampai ke permintaannya, jadi penyedia yang perlahan menahan permintaan pertama setiap giliran | [`fact-extraction-timeout-dropped`](repro/fact-extraction-timeout-dropped/README.md) | [#1293](https://github.com/openminion/openminion/issues/1293), terbuka (berkaitan: [#634](https://github.com/openminion/openminion/issues/634), difailkan pelapor lain, lapisan berbeza) | belum ada; pembaikan pilihan ada pada cabang fork | masih ada dalam 0.1.27 dan pada `dev` (18 Disember) |
 
 ## Ujian dan hasil yang diukur
 

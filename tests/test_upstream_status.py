@@ -67,17 +67,26 @@ def test_no_document_still_says_no_fix_pull_request_was_opened():
             assert phrase not in text, (name, phrase)
 
 
-# Nothing from this project was posted on #634: the Portal finding is our own measurement, kept here until it has
-# its own issue. A state document may call #634 related; it may not say the finding was added to that thread.
+# Nothing from this project was posted on #634: the Portal finding is this project's own issue, and #634 (another
+# reporter, a different layer) is only named as related. A state document may not say the finding was added to that
+# thread, and once the finding is filed none may still say it waits for an issue of its own.
 POSTED_ON_634 = (r"adds a measurement\s+to\s+it", r"measurement\s+for\s+another\s+reporter's\s+issue",
                  r"menambah\s+ukuran\s+kepadanya", r"ukuran\s+Portal\s+Cortensor\s+untuk\s+isu\s+pelapor\s+lain")
-OWN_MEASUREMENT = {"README.md": "our own measurement, related to #634", "README.ms.md": "ukuran kami sendiri, berkaitan dengan #634"}
+WAITING_FOR_ISSUE = ("until it has its own issue", "sehingga ia ada isu sendiri")
+PORTAL_REPRO = ROOT / "repro" / "fact-extraction-timeout-dropped" / "README.md"
 
 
-def test_the_portal_finding_is_our_own_measurement_and_not_a_comment_on_634():
+def test_the_portal_finding_is_filed_as_its_own_issue_and_634_is_only_related():
+    upstream = next(line for line in PORTAL_REPRO.read_text(encoding="utf-8").splitlines()
+                    if line.startswith("**Upstream:**"))
+    filed = re.match(rf"\*\*Upstream:\*\* \[#(\d+)\]\({re.escape(REPO)}/issues/\1\)", upstream)
+    assert filed and filed[1] != "634", upstream
     for name in STATE_DOCS:
         text = (ROOT / name).read_text(encoding="utf-8")
         for pattern in POSTED_ON_634:
             assert not re.search(pattern, text), (name, pattern)
-    for name, phrase in OWN_MEASUREMENT.items():
-        assert phrase in _section(name), (name, phrase)
+        for phrase in WAITING_FOR_ISSUE:
+            assert phrase not in text, (name, phrase)
+    for name in SECTIONS:
+        row = next(cells for cells in _rows(name) if "fact-extraction-timeout-dropped" in cells[1])
+        assert _numbers(row[2], "issues")[0] == filed[1], (name, row[2])

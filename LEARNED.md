@@ -132,9 +132,10 @@ maintainer message of each kind among the readings checked by hand, read in a fr
   held it for 438 s and answered HTTP 504 `router_timeout`; the agent's own request then had 39 s left and got
   HTTP 503 `router_capacity_full` after 4 s. The extraction's own `timeout_seconds` (20 s by default) never reached
   that request: OpenMinion drops it while building the context. Key-free repro on 0.1.27 and `dev`:
-  [`repro/fact-extraction-timeout-dropped`](repro/fact-extraction-timeout-dropped/README.md). It is our own
-  measurement, related to [#634](https://github.com/openminion/openminion/issues/634) (another reporter, a different
-  layer: what the value means once it is on the request), and kept in this repository until it has its own issue.
+  [`repro/fact-extraction-timeout-dropped`](repro/fact-extraction-timeout-dropped/README.md). Filed as
+  [#1293](https://github.com/openminion/openminion/issues/1293) on 18 December, related to
+  [#634](https://github.com/openminion/openminion/issues/634) (another reporter, a different layer: what the value
+  means once it is on the request).
 - Correction: on 17 December this note said the provider errors carried no detail. They did. OpenMinion's
   `ProviderError.details` holds the HTTP status, the Portal's error code and message, and the gateway request id;
   `scripts/provider_matrix.py` saved only the error's type name. It now saves the status and the code as well.
