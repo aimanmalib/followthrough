@@ -26,20 +26,20 @@ upstream issue numbers are given with their state on the day of the check. Issue
 
 ## Provider matrix
 
-Each block above that a provider can change, run by `scripts/provider_matrix.py` against four providers. Every
+Each block above that a provider can change, run by `scripts/provider_matrix.py` against five provider columns. Every
 probe runs 3 times (`repeats` in `config/ops.toml [matrix]`) because a live model does not answer the same way
 twice. Measured on 2026-12-16 with openminion 0.1.27; the live column used `claude-haiku-5-5` and cost USD 0.070.
 Command: `uv run python scripts/provider_matrix.py --live` (needs the model key; without `--live` the
 `anthropic` column reads "not tested"). Raw results: [`docs/provider-matrix.json`](docs/provider-matrix.json);
 `--table docs/provider-matrix.json` prints the table below, and `tests/test_provider_matrix.py` checks it matches.
 
-| Block | `echo` | `anthropic-local` | `anthropic` | `cortensor-portal` |
-|---|---|---|---|---|
-| Typed tool arguments (the model calls the tool) | 0 of 3 passed; handler calls 0, number arrived as -, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 0 of 3 passed; error TurnTimeoutError |
-| Dangerous tool + approval callback (explicit tool request, deny then allow once) | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 0 of 3 passed; error ProviderError |
-| Freshness classifier (plain request with a date in the payload) | 0 of 3 passed; approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 0 of 3 passed; error TurnTimeoutError |
-| Typed output (`output_type=` on `subagent`) | 3 of 3 passed; output Pick, run_state completed | 3 of 3 passed; output Pick, run_state completed | 1 of 3 passed; failed: AgentOutputValidationError | 2 of 3 passed; failed: TurnTimeoutError |
-| Closure judge (plain turn) | 3 of 3 passed; run_state completed, reply 40 chars | 3 of 3 passed; run_state completed, reply 12 chars | 3 of 3 passed; run_state completed, reply 199 chars | 3 of 3 passed; run_state completed, reply 12 chars |
+| Block | `echo` | `anthropic-local` | `anthropic` | `cortensor-portal` | `cortensor-portal-facts-off` |
+|---|---|---|---|---|---|
+| Typed tool arguments (the model calls the tool) | 0 of 3 passed; handler calls 0, number arrived as -, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 3 of 3 passed; handler calls 1, number arrived as int, run_state completed | 0 of 3 passed; error TurnTimeoutError | 0 of 3 passed; error ProviderError HTTP 502 |
+| Dangerous tool + approval callback (explicit tool request, deny then allow once) | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 3 of 3 passed; deny -> 0 calls, allow once -> 1 calls, callback asked 2x, arguments exact: yes | 0 of 3 passed; error ProviderError | 0 of 3 passed; error ProviderError HTTP 504 |
+| Freshness classifier (plain request with a date in the payload) | 0 of 3 passed; approval asked 0x, handler calls 0, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 3 of 3 passed; approval asked 1x, handler calls 1, runtime answered itself: no, run_state completed | 0 of 3 passed; error TurnTimeoutError | 0 of 3 passed; error ProviderError HTTP 504 |
+| Typed output (`output_type=` on `subagent`) | 3 of 3 passed; output Pick, run_state completed | 3 of 3 passed; output Pick, run_state completed | 1 of 3 passed; failed: AgentOutputValidationError | 2 of 3 passed; failed: TurnTimeoutError | not in this column |
+| Closure judge (plain turn) | 3 of 3 passed; run_state completed, reply 40 chars | 3 of 3 passed; run_state completed, reply 12 chars | 3 of 3 passed; run_state completed, reply 199 chars | 3 of 3 passed; run_state completed, reply 12 chars | not in this column |
 
 - `echo`: OpenMinion's built-in local provider. It replies with the input and never calls a tool, so the two rows
   that need the model to call a tool fail by design. The explicit tool request (`tool <name> <JSON>`) needs no
@@ -56,6 +56,13 @@ Command: `uv run python scripts/provider_matrix.py --live` (needs the model key;
   Finished turns reported 12,866 input and 2,258 output tokens; turns that did not finish report none. A failed or
   timed-out turn is a result, not a skipped cell. The real pull request readings on this column are in
   [the feedback note](LEARNED.md#cortensor-portal).
+- `cortensor-portal-facts-off`: the same preset with `brain.auto_fact_extraction.enabled = false` in the agent's
+  config (`brain` in the column's `config/ops.toml [matrix.presets]` entry), the three tool rows only, 3 runs each
+  on 2026-12-18 (`uv run python scripts/provider_matrix.py --provider cortensor-portal-facts-off`). They passed 0
+  of 9 again; without the fact-extraction request in front, the Portal held the agent's own request for about
+  438 s and answered HTTP 504 `router_timeout` 8 times, and HTTP 502 `model_tool_contract_violation` once. The
+  rows it did not run read "not in this column". Codes, seconds and the real readings:
+  [the feedback note](LEARNED.md#with-automatic-fact-extraction-turned-off).
 - Typed output passed 1 of 3 times on the live model. That is why the reader and the drafter send their result
   through a typed tool call rather than the final reply (ADR 0004).
 - The short plain request in the freshness row reached the approval callback 3 of 3 times on the live model. The

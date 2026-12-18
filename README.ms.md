@@ -164,6 +164,10 @@ Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
   Portal Cortensor (`oss-20b`, 17 Disember 2026, tiga larian setiap satu) lulus giliran biasa 3 daripada 3 dan output
   bertaip 2 daripada 3, tetapi tiada giliran yang memerlukan panggilan alat selesai: 0 daripada 9 ujian alat dan 0
   daripada 3 bacaan pull request sebenar, setiap satu pada had 480 s atau ralat penyedia ([Portal Cortensor](LEARNED.md#cortensor-portal)).
+  Diulang pada 18 Disember dengan `brain.auto_fact_extraction.enabled = false`: masih 0 daripada 9 ujian alat dan 0
+  daripada 3 bacaan. Portal menahan permintaan alat ejen sendiri kira-kira 438 s lalu menjawab HTTP 504
+  `router_timeout`; bacaan menerima panggilan alat pertama, kemudian HTTP 502 `model_tool_contract_violation`
+  ([pengekstrakan fakta dimatikan](LEARNED.md#with-automatic-fact-extraction-turned-off)).
 - OpenMinion dipin pada 0.1.27. Empat dapatan dan demo diukur semula pada 0.1.27; sapuan hidup dan larian persetujuan
   label bulan November memakai 0.1.23.
 

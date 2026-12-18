@@ -271,7 +271,11 @@ Docker for the demo, Playwright Chromium and WebKit for the page checks.
 - **The sweep does not use Cortensor's inference network.** The agent calls Anthropic models through OpenMinion's built-in
   provider. The Cortensor Portal (`oss-20b`, 17 December 2026, three runs each) passed the plain turn 3 of 3 and typed
   output 2 of 3, but no turn that needs a tool call finished: 0 of 9 tool probes and 0 of 3 real pull request
-  readings, each at the 480 s limit or a provider error ([Cortensor Portal](LEARNED.md#cortensor-portal)).
+  readings, each at the 480 s limit or a provider error ([Cortensor Portal](LEARNED.md#cortensor-portal)). Run again
+  on 18 December with `brain.auto_fact_extraction.enabled = false`: still 0 of 9 tool probes and 0 of 3 readings.
+  The Portal held the agent's own tool request about 438 s and answered HTTP 504 `router_timeout`; the readings got
+  their first tool call back, then HTTP 502 `model_tool_contract_violation`
+  ([with fact extraction off](LEARNED.md#with-automatic-fact-extraction-turned-off)).
 - **The sandbox demo uses one account** for every seeded post, and the rules' clock is moved with `--now` instead of
   waiting 8 days.
 - **OpenMinion is pinned to 0.1.27.** The SDK releases every few days. The four findings and the demo were measured

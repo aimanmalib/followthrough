@@ -367,6 +367,68 @@
           }
         ]
       }
+    },
+    "cortensor-portal-facts-off": {
+      "typed_tool_arguments": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 502",
+            "seconds": 177.1
+          },
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 441.4
+          },
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 438.2
+          }
+        ]
+      },
+      "dangerous_tool_approval": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 439.4
+          },
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 442.1
+          },
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 438.4
+          }
+        ]
+      },
+      "freshness_classifier": {
+        "passed": 0,
+        "runs": [
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 439.7
+          },
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 438.5
+          },
+          {
+            "ok": false,
+            "seen": "error ProviderError HTTP 504",
+            "seconds": 438.2
+          }
+        ]
+      }
     }
   },
   "usd": 0.070465,
@@ -384,6 +446,78 @@
       "turns_without_usage": 0,
       "preset": "cortensor-portal",
       "base_url": "https://api.cortensor.app/v1"
+    },
+    "cortensor-portal-facts-off": {
+      "date": "2026-12-18",
+      "command": "uv run python scripts/provider_matrix.py --provider cortensor-portal-facts-off",
+      "openminion": "0.1.27",
+      "repeats": 3,
+      "timeout_s": 480.0,
+      "model": "oss-20b",
+      "input": 0,
+      "output": 0,
+      "turns": 0,
+      "turns_without_usage": 0,
+      "preset": "cortensor-portal",
+      "base_url": "https://api.cortensor.app/v1",
+      "brain": {
+        "auto_fact_extraction": {
+          "enabled": false
+        }
+      },
+      "http": {
+        "requests": 9,
+        "forced_submit_output": 0,
+        "answered": 0,
+        "answer_seconds": [],
+        "errors": [
+          {
+            "status": 502,
+            "code": "model_tool_contract_violation",
+            "seconds": 174.9
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 438.6
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 438.0
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 437.6
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 438.0
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 437.7
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 437.3
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 437.2
+          },
+          {
+            "status": 504,
+            "code": "router_timeout",
+            "seconds": 437.4
+          }
+        ]
+      }
     }
   },
   "readings": {
@@ -431,6 +565,98 @@
       "reference": "fixtures/open-prs-2026-12-16.json",
       "command": "uv run python scripts/provider_readings.py --provider cortensor-portal",
       "passed": 0
+    },
+    "cortensor-portal-facts-off": {
+      "runs": [
+        {
+          "number": 1037,
+          "kind": "review",
+          "expected": false,
+          "answer": null,
+          "quoted": null,
+          "ok": false,
+          "seconds": 239.6,
+          "input": 0,
+          "output": 0
+        },
+        {
+          "number": 980,
+          "kind": "review",
+          "expected": true,
+          "answer": null,
+          "quoted": null,
+          "ok": false,
+          "seconds": 480.6,
+          "input": 0,
+          "output": 0
+        },
+        {
+          "number": 750,
+          "kind": "comment",
+          "expected": true,
+          "answer": null,
+          "quoted": null,
+          "ok": false,
+          "seconds": 480.7,
+          "input": 0,
+          "output": 0
+        }
+      ],
+      "date": "2026-12-18",
+      "model": "oss-20b",
+      "timeout_s": 480.0,
+      "preset": "cortensor-portal",
+      "snapshot": "2026-12-17T18:33:35Z",
+      "reference": "fixtures/open-prs-2026-12-16.json",
+      "command": "uv run python scripts/provider_readings.py --provider cortensor-portal-facts-off",
+      "brain": {
+        "auto_fact_extraction": {
+          "enabled": false
+        }
+      },
+      "passed": 0,
+      "http": {
+        "requests": 9,
+        "forced_submit_output": 3,
+        "answered": 3,
+        "answer_seconds": [
+          44.4,
+          68.5,
+          313.6
+        ],
+        "errors": [
+          {
+            "status": 502,
+            "code": "model_tool_contract_violation",
+            "seconds": 119.8
+          },
+          {
+            "status": 502,
+            "code": "model_tool_contract_violation",
+            "seconds": 72.3
+          },
+          {
+            "status": 502,
+            "code": "model_tool_contract_violation",
+            "seconds": 47.5
+          },
+          {
+            "status": 502,
+            "code": "model_tool_contract_violation",
+            "seconds": 71.2
+          },
+          {
+            "status": null,
+            "code": "no response: <urlopen error The read operation timed out>",
+            "seconds": 363.6
+          },
+          {
+            "status": null,
+            "code": "no response: <urlopen error Server disconnected without sending a response.>",
+            "seconds": 94.2
+          }
+        ]
+      }
     }
   }
 }

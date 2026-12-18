@@ -84,6 +84,38 @@ def table(report: dict[str, Any], name: str, rows: dict[str, str], reading_row: 
     return "\n".join(lines)
 
 
+def _saw(runs: list[dict[str, Any]]) -> str:
+    """What the failed runs saw, each distinct outcome once with its count; refusals before a rerun counted apart."""
+    seen: dict[str, int] = {}
+    for r in runs:
+        if not r["ok"]:
+            key = r.get("seen") or "no verdict"
+            seen[key] = seen.get(key, 0) + 1
+    parts = [f"{n}× {key}" for key, n in seen.items()] or ["none"]
+    earlier = sum(len(r.get("earlier", [])) for r in runs)
+    if earlier:
+        parts.append(f"{earlier} earlier refusal(s) run again")
+    return "; ".join(parts)
+
+
+def compare(report: dict[str, Any], before: str, after: str, rows: dict[str, str], reading_row: str) -> str:
+    """The LEARNED.md before/after table: the rows the `after` column ran, against the same rows of `before`."""
+    cols = report.get("columns", {})
+    head = (f"| What I ran | Fact extraction on, {cols[before]['date']} | Fact extraction off, {cols[after]['date']} "
+            "| Seconds per run (off) | What the failed runs saw (off) |")
+    lines = [head, "|---|---|---|---|---|"]
+    pairs = [(label, report["providers"][before][block]["runs"], report["providers"][after][block]["runs"])
+             for block, label in rows.items() if block in report["providers"][after]]
+    readings = report.get("readings", {})
+    if after in readings:
+        pairs.append((reading_row, readings[before]["runs"], readings[after]["runs"]))
+    for label, old, new in pairs:
+        seconds = ", ".join(f"{r['seconds']:.0f}" for r in new)
+        lines.append(f"| {label} | {sum(bool(r['ok']) for r in old)} of {len(old)} "
+                     f"| {sum(bool(r['ok']) for r in new)} of {len(new)} | {seconds} | {_saw(new)} |")
+    return "\n".join(lines)
+
+
 def run(name: str, matrix: dict[str, Any], readings: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Each chosen pull request `repeats` times, one fresh turn each, through the column's preset."""
     from provider_matrix import home, preset_settings
@@ -105,7 +137,7 @@ def run(name: str, matrix: dict[str, Any], readings: dict[str, Any]) -> tuple[li
     spend = Spend(ROOT, f"readings-{name}-" + datetime.now(UTC).strftime("%Y%m%dT%H%MZ"), prices=prices)
     policy = config.load("policy")
     runs: list[dict[str, Any]] = []
-    with home(provider, settings=settings) as path, tempfile.TemporaryDirectory() as scratch:
+    with home(provider, settings=settings, brain=spec.get("brain")) as path, tempfile.TemporaryDirectory() as scratch:
         for _ in range(int(readings["repeats"])):
             for item in chosen:
                 fresh = {**policy, "open_prs": {**policy["open_prs"], "readings_cache": str(Path(scratch) / "c.json")}}
@@ -122,6 +154,8 @@ def run(name: str, matrix: dict[str, Any], readings: dict[str, Any]) -> tuple[li
             "preset": spec["preset"], "snapshot": snapshot.get("taken_at", snapshot_path.stem),
             "reference": readings["reference"],  # no USD: the ledger books a failed turn at its reserve
             "command": f"uv run python scripts/provider_readings.py --provider {name}"}
+    if spec.get("brain"):
+        meta["brain"] = spec["brain"]
     return runs, meta
 
 
@@ -129,12 +163,17 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", help="a column from config/ops.toml [matrix.presets]")
     parser.add_argument("--table", action="store_true", help="print the LEARNED.md table for the saved report")
+    parser.add_argument("--compare", nargs=2, metavar=("BEFORE", "AFTER"),
+                        help="print the LEARNED.md before/after table of two saved columns")
     args = parser.parse_args()
     matrix = config.load("ops")["matrix"]
     readings = matrix["readings"]
     out = ROOT / matrix["file"]
     report = json.loads(out.read_text(encoding="utf-8"))
     name = args.provider or readings["column"]
+    if args.compare:
+        print(compare(report, *args.compare, matrix["blocks_short"], readings["row"]))
+        return 0
     if args.table:
         print(table(report, name, matrix["blocks_short"], readings["row"]))
         return 0

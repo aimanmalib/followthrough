@@ -457,6 +457,12 @@ no model key, only 127.0.0.1 reached). Exit code 0 means the finding is still th
   Portal and router issues: #1257 (forced `submit_output`, HTTP 502 tool contract) has the same request shape and a
   different code; #888 (retries off for the Portal) matches, one request each; #1211, #1253 and #1030 concern the
   direct router adapter, which this preset does not use.
+- Cortensor Portal with automatic fact extraction off, 2026-12-18 17:49 to 19:11 UTC, openminion 0.1.27
+  (`cortensor-portal-facts-off`: `brain.auto_fact_extraction.enabled = false`, `oss-20b`, 480 s, one request at a
+  time): tool probes 0 of 9 (HTTP 504 `router_timeout` 8 times at 437 to 439 s, HTTP 502
+  `model_tool_contract_violation` once at 175 s; no forced `submit_output` request sent); real readings 0 of 3 (first
+  tool call answered on all 3, then HTTP 502 on the forced `submit_output`). No `router_capacity_full`, so no run
+  was repeated. No charge. Table and codes: `LEARNED.md`, Cortensor Portal; raw: `docs/provider-matrix.json`.
 
 ## Demo video
 

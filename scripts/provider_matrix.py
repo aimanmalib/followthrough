@@ -83,10 +83,29 @@ def preset_settings(preset_id: str) -> tuple[str, dict[str, Any]]:
     return preset.runtime_adapter, settings
 
 
+def _deep_merge(into: dict[str, Any], extra: dict[str, Any]) -> None:
+    for key, value in extra.items():
+        if isinstance(value, dict) and isinstance(into.get(key), dict):
+            _deep_merge(into[key], value)
+        else:
+            into[key] = json.loads(json.dumps(value))
+
+
+def column_probes(spec: dict[str, Any] | None) -> dict[str, Callable[[Runner], tuple[bool, str]]]:
+    """The probes a column runs: its `probes` list from [matrix.presets], or every probe."""
+    names = (spec or {}).get("probes") or list(PROBES)
+    unknown = [n for n in names if n not in PROBES]
+    if unknown:
+        raise ValueError(f"unknown probes in [matrix.presets]: {unknown}")
+    return {n: PROBES[n] for n in names}
+
+
 @contextmanager
 def home(provider: str, model: str | None = None, base_url: str | None = None,
-         settings: dict[str, Any] | None = None) -> Iterator[str]:
-    """A throw-away OpenMinion home whose one profile uses `provider`; deleted on exit."""
+         settings: dict[str, Any] | None = None, brain: dict[str, Any] | None = None) -> Iterator[str]:
+    """A throw-away OpenMinion home whose one profile uses `provider`; deleted on exit.
+
+    `brain` (a column's [matrix.presets] `brain` table) is merged into the agents.json `brain` section."""
     root = Path(tempfile.mkdtemp(prefix="om-matrix-"))
     try:
         path = root / "agents.json"
@@ -102,6 +121,8 @@ def home(provider: str, model: str | None = None, base_url: str | None = None,
             written["model"] = model
         if base_url:
             written["base_url"] = base_url
+        if brain:
+            _deep_merge(data.setdefault("brain", {}), brain)
         path.write_text(json.dumps(data, indent=2), encoding="utf-8")
         yield str(path)
     finally:
@@ -240,6 +261,32 @@ PROBES: dict[str, Callable[[Runner], tuple[bool, str]]] = {
 }
 
 
+def attempt(probe: Callable[[Runner], tuple[bool, str]], run: Runner,
+            retry: dict[str, Any] | None = None) -> dict[str, Any]:
+    """One probe run. With a column's `capacity_retry` ({code, wait_s, times}), a run that fails with that provider
+    code is run again after `wait_s`, at most `times` more; the earlier failures stay in the record."""
+    earlier: list[dict[str, Any]] = []
+    times = int((retry or {}).get("times", 0))
+    while True:
+        started = time.monotonic()
+        code = None
+        try:
+            ok, seen = probe(run)
+        except Exception as exc:  # noqa: BLE001 -- one failing probe must not hide the others
+            ok, seen = False, error_seen(exc)
+            code = (getattr(exc, "details", None) or {}).get("upstream_code")
+        record: dict[str, Any] = {"ok": ok, "seen": seen, "seconds": round(time.monotonic() - started, 1)}
+        if ok or not retry or code != retry["code"] or len(earlier) >= times:
+            if earlier:
+                record["earlier"] = earlier
+            return record
+        earlier.append(record)
+        SLEEP(float(retry["wait_s"]))
+
+
+SLEEP = time.sleep
+
+
 def run_provider(name: str, matrix: dict[str, Any], spend: Spend | None,
                  model: str) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Every probe `repeats` times, interleaved (all blocks, then all again), because a live model varies.
@@ -254,18 +301,15 @@ def run_provider(name: str, matrix: dict[str, Any], spend: Spend | None,
         provider = "echo" if name == "echo" else "anthropic"
         settings = {"model": model} if name != "echo" else {}
         timeout_s, repeats = float(matrix["timeout_s"]), int(matrix["repeats"])
-    runs: dict[str, list[dict[str, Any]]] = {block: [] for block in PROBES}
+    probes = column_probes(spec)
+    runs: dict[str, list[dict[str, Any]]] = {block: [] for block in probes}
     try:
-        with home(provider, base_url=fake.base_url if fake else None, settings=settings) as path:
+        with home(provider, base_url=fake.base_url if fake else None, settings=settings,
+                  brain=(spec or {}).get("brain")) as path:
             run = Runner(path, matrix, spend, model, timeout_s=timeout_s)
             for _ in range(repeats):
-                for block, probe in PROBES.items():
-                    started = time.monotonic()
-                    try:
-                        ok, seen = probe(run)
-                    except Exception as exc:  # noqa: BLE001 -- one failing probe must not hide the others
-                        ok, seen = False, error_seen(exc)
-                    runs[block].append({"ok": ok, "seen": seen, "seconds": round(time.monotonic() - started, 1)})
+                for block, probe in probes.items():
+                    runs[block].append(attempt(probe, run, (spec or {}).get("capacity_retry")))
     finally:
         if fake:
             fake.close()
@@ -273,7 +317,35 @@ def run_provider(name: str, matrix: dict[str, Any], spend: Spend | None,
     meta = {"repeats": repeats, "timeout_s": timeout_s, "model": model, **run.tokens}
     if spec:
         meta.update(preset=spec["preset"], base_url=settings["base_url"])
+        if spec.get("brain"):
+            meta["brain"] = spec["brain"]
     return cells, meta
+
+
+def http_summary(lines: list[str]) -> dict[str, Any]:
+    """What a JSON-lines HTTP log of one column run shows: requests sent, how many forced `submit_output` (the
+    log does not say which OpenMinion step sent them), answers received, and each error's status, provider code
+    and seconds. Codes and timings only; no bodies."""
+    events = [json.loads(line) for line in lines if line.strip()]
+    requests = [e for e in events if e.get("ev") == "request"]
+    forced = [e for e in requests if isinstance(e.get("tool_choice"), dict)
+              and "submit_output" in json.dumps(e["tool_choice"])]
+    errors = []
+    for e in events:
+        if e.get("ev") != "http_error":
+            continue
+        try:
+            code = json.loads(e.get("body") or "{}")["error"]["code"]
+        except (ValueError, KeyError, TypeError):
+            code = None
+        errors.append({"status": e.get("status"), "code": code, "seconds": e.get("secs")})
+    for e in events:
+        if e.get("ev") == "transport_error":
+            errors.append({"status": None, "code": f"no response: {e.get('detail') or e.get('type')}"[:80],
+                           "seconds": e.get("secs")})
+    answered = [e.get("secs") for e in events if e.get("ev") == "response"]
+    return {"requests": len(requests), "forced_submit_output": len(forced), "answered": len(answered),
+            "answer_seconds": answered, "errors": errors}
 
 
 def merge(report: dict[str, Any], name: str, cells: dict[str, dict[str, Any]], meta: dict[str, Any],
@@ -307,7 +379,8 @@ def render_table(report: dict[str, Any], blocks: dict[str, str]) -> str:
     names = list(report["providers"])
     lines = ["| Block | " + " | ".join(f"`{n}`" for n in names) + " |", "|---|" + "---|" * len(names)]
     for key, label in blocks.items():
-        cells = [("not tested" if isinstance(report["providers"][n], str) else cell(report["providers"][n][key]))
+        cells = [("not tested" if isinstance(report["providers"][n], str)
+                  else cell(report["providers"][n][key]) if key in report["providers"][n] else "not in this column")
                  for n in names]
         lines.append(f"| {label} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
@@ -320,9 +393,20 @@ def main() -> int:
     parser.add_argument("--table", metavar="REPORT", help="print the markdown table for a saved report and exit")
     parser.add_argument("--provider", help="run only this column and merge it into the saved report")
     parser.add_argument("--append", action="store_true", help="with --provider: add the runs to the saved column")
+    parser.add_argument("--http-log", nargs=3, metavar=("PART", "COLUMN", "LOG"),
+                        help="add the summary of a JSON-lines HTTP log of that column's run to the saved report; "
+                             "PART is columns (the probes) or readings (scripts/provider_readings.py)")
     args = parser.parse_args()
     ops, models = config.load("ops"), config.load("models")
     matrix = ops["matrix"]
+    if args.http_log:
+        part, name, log = args.http_log
+        out = ROOT / (args.out or matrix["file"])
+        saved = json.loads(out.read_text(encoding="utf-8"))
+        saved[part][name]["http"] = http_summary(Path(log).read_text(encoding="utf-8").splitlines())
+        out.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(saved[part][name]["http"], indent=2))
+        return 0
     if args.table:
         print(render_table(json.loads((ROOT / args.table).read_text(encoding="utf-8")), matrix["blocks"]))
         return 0

@@ -140,3 +140,34 @@ maintainer message of each kind among the readings checked by hand, read in a fr
 - What I would change: make `brain.auto_fact_extraction.timeout_seconds` reach its request (or document turning
   extraction off for slow providers), and run the same probes on `oss-120b` before moving any reading to the
   Portal.
+
+### With automatic fact extraction turned off
+
+18 December 2026, 17:49 to 19:11 UTC, openminion 0.1.27, same preset, model, 480 s limit and one request at a time,
+with `brain.auto_fact_extraction.enabled = false` in the agent's config: the column `cortensor-portal-facts-off`
+in `config/ops.toml [matrix.presets]`, run by `scripts/provider_matrix.py --provider cortensor-portal-facts-off`
+and `scripts/provider_readings.py --provider cortensor-portal-facts-off`. Only the rows that needed a tool call
+were run again. Table: `scripts/provider_readings.py --compare cortensor-portal cortensor-portal-facts-off`.
+
+| What I ran | Fact extraction on, 2026-12-17 | Fact extraction off, 2026-12-18 | Seconds per run (off) | What the failed runs saw (off) |
+|---|---|---|---|---|
+| Typed tool arguments | 0 of 3 | 0 of 3 | 177, 441, 438 | 1× error ProviderError HTTP 502; 2× error ProviderError HTTP 504 |
+| Dangerous tool, deny then allow once | 0 of 3 | 0 of 3 | 439, 442, 438 | 3× error ProviderError HTTP 504 |
+| Freshness classifier | 0 of 3 | 0 of 3 | 440, 438, 438 | 3× error ProviderError HTTP 504 |
+| Read one real maintainer message and answer "does it ask for something?" | 0 of 3 | 0 of 3 | 240, 481, 481 | 3× no verdict |
+
+- Turning extraction off did what it should: none of the 9 probe requests was a forced `submit_output`, so each
+  turn's first request was the agent's own. It did not make the tool rows pass. The Portal held 8 of those 9
+  requests for 437 to 439 s and answered HTTP 504 `router_timeout`; the ninth got HTTP 502
+  `model_tool_contract_violation` after 175 s. No probe got an answer, and no run was refused with
+  `router_capacity_full`, so nothing was run again.
+- The real readings went one step further. On all 3, the Portal answered the first request with the tool call the
+  job needs (`get_last_message`), after 44.4, 68.5 and 313.6 s. Each turn then sent a forced `submit_output`
+  request, and the Portal answered all 3 with HTTP 502 `model_tool_contract_violation`. After that, one more
+  request got the same 502 and two got no response before the 480 s limit. No reading produced a verdict.
+- The status codes and the Portal's error codes come from an HTTP log of each run, summarised into
+  `docs/provider-matrix.json` (`http` under the column and under its readings) by
+  `scripts/provider_matrix.py --http-log`. The table's "HTTP 504" cells carry no code because the logging
+  wrapper read each error body before OpenMinion did. The log keeps codes and timings only.
+- So fact extraction was one cause and not the only one: with it off, `oss-20b` on the Portal still does not
+  finish a tool turn within 480 s. The next thing to measure is the same column on `oss-120b`.

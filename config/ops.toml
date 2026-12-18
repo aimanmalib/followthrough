@@ -56,7 +56,7 @@ latency_ms = 4500            # held back before every recorded answer: a live re
 
 [matrix]
 # scripts/provider_matrix.py: each building block we rely on, once per provider (BUILDING_BLOCKS.md, Provider matrix).
-providers = ["echo", "anthropic-local", "anthropic", "cortensor-portal"]  # run in this order
+providers = ["echo", "anthropic-local", "anthropic", "cortensor-portal", "cortensor-portal-facts-off"]  # run in this order
 live_provider = "anthropic"  # billed; run only with --live and the model key, spend booked in the budget ledger
 placeholder_key = "not-a-real-key"  # sent to the scripted local endpoint, which ignores it
 timeout_s = 120              # one probe turn
@@ -68,6 +68,11 @@ freshness_marks = ["Missing exact-date evidence"]  # the runtime's own reply whe
 # a column that uses an openminion provider setup preset as shipped (adapter, address, model, key name from the SDK);
 # its own timeout and repeats. Runs only when the preset's key is in the environment; one request at a time.
 cortensor-portal = { preset = "cortensor-portal", timeout_s = 480, repeats = 1 }
+# The same preset with the SDK's automatic fact extraction turned off (agents.json `brain` section), only the three
+# tool probes. Measures whether the agent's own request gets through when the fact-extraction request is not sent first
+# (LEARNED.md, Cortensor Portal). `probes` limits the column; `brain` is merged into the throw-away home's agents.json.
+# `capacity_retry`: a run refused with that provider code is run again after wait_s, at most `times` more (kept in the record).
+cortensor-portal-facts-off = { preset = "cortensor-portal", timeout_s = 480, repeats = 3, probes = ["typed_tool_arguments", "dangerous_tool_approval", "freshness_classifier"], brain = { auto_fact_extraction = { enabled = false } }, capacity_retry = { code = "router_capacity_full", wait_s = 900, times = 2 } }
 
 [matrix.blocks]
 # probe -> row name in the BUILDING_BLOCKS.md provider matrix (scripts/provider_matrix.py PROBES has the same keys)

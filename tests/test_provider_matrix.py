@@ -39,7 +39,7 @@ def test_saved_report_covers_every_provider_and_block_on_the_pinned_sdk():
     for name, cells in report["providers"].items():
         if cells == "not run":
             continue
-        assert set(cells) == set(matrix["blocks"])
+        assert set(cells) == set(matrix.get("presets", {}).get(name, {}).get("probes") or matrix["blocks"])
         repeats = report.get("columns", {}).get(name, {}).get("repeats", report["repeats"])
         for c in cells.values():
             assert len(c["runs"]) == repeats and c["passed"] == sum(r["ok"] for r in c["runs"])
@@ -145,3 +145,85 @@ def test_a_failed_turn_records_the_provider_status_and_code_not_only_the_error_t
     assert script.error_seen(portal) == "error ProviderError HTTP 503 router_capacity_full"
     assert script.error_seen(ProviderError("no facts")) == "error ProviderError"
     assert script.error_seen(TimeoutError("slow")) == "error TimeoutError"
+
+
+def test_a_column_can_turn_off_fact_extraction_and_run_only_some_probes():
+    script = _script()
+    matrix = config.load("ops")["matrix"]
+    spec = matrix["presets"]["cortensor-portal-facts-off"]
+    assert spec["preset"] == matrix["presets"]["cortensor-portal"]["preset"]
+    assert list(script.column_probes(spec)) == spec["probes"]
+    assert list(script.column_probes(matrix["presets"]["cortensor-portal"])) == list(script.PROBES)
+    from openminion.base.config import load_config
+    from openminion.modules.brain.config import from_base_config
+
+    adapter, settings = script.preset_settings(spec["preset"])
+    seen = []
+    for brain in (spec["brain"], None):
+        with script.home(adapter, settings=settings, brain=brain) as path:
+            root = Path(path).parent
+            derived = from_base_config(base_config=load_config(path), home_root=root, data_root=root)
+            seen.append(derived.brain.auto_fact_extraction.enabled)
+    assert seen == [False, True]  # the SDK reads the switch; without it the SDK default (on) stays
+
+def test_a_block_a_column_did_not_run_reads_not_in_this_column():
+    blocks = {"typed_output": "Typed output", "closure_judge": "Closure judge"}
+    runs = [{"ok": True, "seen": "run_state completed"}]
+    report = {"providers": {"part": {"closure_judge": {"passed": 1, "runs": runs}}}}
+    assert _script().render_table(report, blocks).splitlines()[2] == "| Typed output | not in this column |"
+
+
+def test_a_run_refused_for_capacity_is_run_again_and_keeps_the_refusals(monkeypatch):
+    from openminion import ProviderError
+
+    script = _script()
+    waits = []
+    monkeypatch.setattr(script, "SLEEP", waits.append)
+    retry = {"code": "router_capacity_full", "wait_s": 900, "times": 2}
+
+    def refused(code):
+        exc = ProviderError("refused")
+        exc.details = {"status_code": 503, "upstream_code": code}
+        return exc
+
+    answers = iter([refused("router_capacity_full"), (True, "tool called")])
+
+    def probe(_run):
+        answer = next(answers)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    record = script.attempt(probe, None, retry)
+    assert record["ok"] and waits == [900]
+    assert record["earlier"][0]["seen"] == "error ProviderError HTTP 503 router_capacity_full"
+
+    waits.clear()
+    always = lambda _run: (_ for _ in ()).throw(refused("router_capacity_full"))
+    record = script.attempt(always, None, retry)
+    assert not record["ok"] and len(record["earlier"]) == 2 and waits == [900, 900]
+
+    waits.clear()
+    other = lambda _run: (_ for _ in ()).throw(refused("router_timeout"))
+    assert "earlier" not in script.attempt(other, None, retry) and waits == []
+    assert "earlier" not in script.attempt(always, None, None) and waits == []
+
+
+def test_http_log_summary_keeps_status_code_and_seconds_only():
+    lines = [
+        json.dumps({"ev": "request", "tools": ["submit_output"],
+                    "tool_choice": {"type": "function", "function": {"name": "submit_output"}}}),
+        json.dumps({"ev": "http_error", "status": 504, "secs": 438.0, "request_id": "gw-x",
+                    "body": json.dumps({"error": {"message": "m", "code": "router_timeout"}})}),
+        json.dumps({"ev": "request", "tools": ["record_reading"], "tool_choice": "auto"}),
+        json.dumps({"ev": "http_error", "status": 502, "secs": 1.5, "body": "not json"}),
+        json.dumps({"ev": "request", "tools": [], "tool_choice": None}),
+        json.dumps({"ev": "response", "status": 200, "secs": 3.0, "body": "secret text"}),
+        json.dumps({"ev": "transport_error", "type": "URLError", "secs": 94.2, "detail": "timed out"}),
+        "",
+    ]
+    assert _script().http_summary(lines) == {
+        "requests": 3, "forced_submit_output": 1, "answered": 1, "answer_seconds": [3.0],
+        "errors": [{"status": 504, "code": "router_timeout", "seconds": 438.0},
+                   {"status": 502, "code": None, "seconds": 1.5},
+                   {"status": None, "code": "no response: timed out", "seconds": 94.2}]}

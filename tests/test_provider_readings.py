@@ -92,3 +92,36 @@ def test_learned_portal_table_is_the_saved_report():
     expected = _script().table(_saved(), matrix["readings"]["column"], matrix["blocks_short"],
                                matrix["readings"]["row"])
     assert expected in (ROOT / "LEARNED.md").read_text(encoding="utf-8")
+
+
+def test_compare_puts_the_rows_the_second_column_ran_beside_the_first():
+    def runs(*cells):
+        return [{"ok": ok, "seen": seen, "seconds": sec} for ok, seen, sec in cells]
+
+    report = {
+        "columns": {"a": {"date": "2026-12-17"}, "b": {"date": "2026-12-19"}},
+        "providers": {
+            "a": {"tool": {"runs": runs((False, "error TurnTimeoutError", 486))},
+                  "plain": {"runs": runs((True, "ok", 100))}},
+            "b": {"tool": {"runs": runs((True, "tool called", 12), (False, "error ProviderError HTTP 502", 175))}}},
+        "readings": {"a": {"runs": [{"ok": False, "seconds": 484}]},
+                     "b": {"runs": [{"ok": True, "seconds": 60}]}},
+    }
+    report["providers"]["b"]["tool"]["runs"][0]["earlier"] = [{"ok": False, "seen": "x", "seconds": 4}]
+    rows = {"tool": "Tool", "plain": "Plain"}
+    text = _script().compare(report, "a", "b", rows, "Reading")
+    assert text.splitlines()[0].startswith("| What I ran | Fact extraction on, 2026-12-17 | Fact extraction off, 2026-12-19")
+    assert text.splitlines()[2:] == [
+        "| Tool | 0 of 1 | 1 of 2 | 12, 175 | 1× error ProviderError HTTP 502; 1 earlier refusal(s) run again |",
+        "| Reading | 0 of 1 | 1 of 1 | 60 | none |"]
+
+
+def test_learned_before_after_table_is_the_saved_report():
+    matrix = _matrix()
+    report = _saved()
+    after = "cortensor-portal-facts-off"
+    assert matrix["presets"][after]["brain"] == {"auto_fact_extraction": {"enabled": False}}
+    expected = _script().compare(report, matrix["readings"]["column"], after, matrix["blocks_short"],
+                                 matrix["readings"]["row"])
+    assert expected in (ROOT / "LEARNED.md").read_text(encoding="utf-8")
+    assert report["columns"][after]["http"]["forced_submit_output"] == 0  # the switch held on every probe request

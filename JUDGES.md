@@ -50,7 +50,8 @@ changes on all four.
 ## Relevance to Cortensor builder workflows
 
 It was built and measured on the OpenMinion repository itself, for its maintainers, and the SDK's Cortensor Portal
-preset was run on the same probes. Evidence: [Cortensor Portal in `LEARNED.md`](LEARNED.md#cortensor-portal).
+preset was run on the same probes, again on 18 December 2026 with `brain.auto_fact_extraction.enabled = false` (tool
+probes still 0 of 9). Evidence: [Cortensor Portal in `LEARNED.md`](LEARNED.md#cortensor-portal).
 
 ## What did not work
 
