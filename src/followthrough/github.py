@@ -209,6 +209,8 @@ class GitHub:
         """`read(item)` for every item, `[github] parallel_reads` at once, results in the order of `items`.
 
         The requests stay GET and go through `request`, so every one is in the method log."""
+        if self.parallel == 1:  # no thread at all: the in-browser check runs where threads cannot start (ADR 0034)
+            return [read(item) for item in items]
         with ThreadPoolExecutor(max_workers=self.parallel) as pool:
             return list(pool.map(read, items))
 
@@ -294,37 +296,53 @@ class GitHub:
                            "merge_commit_sha": sha, "in_latest_release": in_release})
         return linked
 
-    def snapshot(self, owner: str, repo: str, now: datetime, numbers: set[int] | None = None) -> dict[str, Any]:
-        """Read every open thread (or only `numbers`) into one plain-JSON snapshot."""
+    def latest_release(self, owner: str, repo: str) -> dict[str, Any] | None:
+        """The newest published, non-draft release as {tag, published_at}, or None."""
         published = [r for r in self.releases(owner, repo) if not r.get("draft") and r.get("published_at")]
         latest = max(published, key=lambda r: r["published_at"], default=None)
-        release = {"tag": latest["tag_name"], "published_at": latest["published_at"]} if latest else None
+        return {"tag": latest["tag_name"], "published_at": latest["published_at"]} if latest else None
+
+    def thread(self, owner: str, repo: str, item: Mapping[str, Any], release: Mapping[str, Any] | None
+               ) -> dict[str, Any]:
+        """One issue or pull request from the issues endpoint, as a snapshot thread."""
+        labels = [lab["name"] for lab in item.get("labels", [])]
+        comments = [] if not item.get("comments") else self.comments(owner, repo, item["number"])
         awaiting = self.policy["labels"]["awaiting_release"]
+        return {
+            "number": item["number"],
+            "title": item.get("title", ""),
+            "is_pr": "pull_request" in item,
+            "draft": bool(item.get("draft")),
+            "labels": labels,
+            "author": self._person(item.get("user"), item.get("author_association", "NONE")),
+            "created_at": item["created_at"],
+            "updated_at": item["updated_at"],
+            "body": item.get("body") or "",
+            "comments": [{"id": c["id"], "created_at": c["created_at"], "body": c.get("body") or "",
+                          "author": self._person(c.get("user"), c.get("author_association", "NONE"))}
+                         for c in comments],
+            "linked_prs": (self._linked_prs(owner, repo, item["number"], release and release["tag"])
+                           if awaiting in labels else []),
+        }
 
-        def read(item: dict[str, Any]) -> dict[str, Any]:
-            labels = [lab["name"] for lab in item.get("labels", [])]
-            comments = [] if not item.get("comments") else self.comments(owner, repo, item["number"])
-            return {
-                "number": item["number"],
-                "title": item.get("title", ""),
-                "is_pr": "pull_request" in item,
-                "draft": bool(item.get("draft")),
-                "labels": labels,
-                "author": self._person(item.get("user"), item.get("author_association", "NONE")),
-                "created_at": item["created_at"],
-                "updated_at": item["updated_at"],
-                "body": item.get("body") or "",
-                "comments": [{"id": c["id"], "created_at": c["created_at"], "body": c.get("body") or "",
-                              "author": self._person(c.get("user"), c.get("author_association", "NONE"))}
-                             for c in comments],
-                "linked_prs": (self._linked_prs(owner, repo, item["number"], release and release["tag"])
-                               if awaiting in labels else []),
-            }
-
-        threads = self.each(read, [item for item in self.open_threads(owner, repo)
-                                   if numbers is None or item["number"] in numbers])
+    def snapshot(self, owner: str, repo: str, now: datetime, numbers: set[int] | None = None) -> dict[str, Any]:
+        """Read every open thread (or only `numbers`) into one plain-JSON snapshot."""
+        release = self.latest_release(owner, repo)
+        threads = self.each(lambda item: self.thread(owner, repo, item, release),
+                            [item for item in self.open_threads(owner, repo)
+                             if numbers is None or item["number"] in numbers])
         return {"schema": SNAPSHOT_SCHEMA, "repo": f"{owner}/{repo}", "taken_at": iso(now),
                 "latest_release": release, "threads": threads}
+
+    def one_thread(self, owner: str, repo: str, number: int, now: datetime) -> tuple[dict[str, Any], dict[str, Any]]:
+        """A snapshot of one thread read by its number (no list of every open thread), and the raw issue.
+
+        The thread is kept whether it is open or closed; the caller decides what a closed one means."""
+        release = self.latest_release(owner, repo)
+        item = self.issue(owner, repo, number)
+        snap = {"schema": SNAPSHOT_SCHEMA, "repo": f"{owner}/{repo}", "taken_at": iso(now),
+                "latest_release": release, "threads": [self.thread(owner, repo, item, release)]}
+        return snap, item
 
     def write_snapshot(self, snap: Mapping[str, Any], now: datetime) -> Path:
         owner, repo = snap["repo"].split("/", 1)

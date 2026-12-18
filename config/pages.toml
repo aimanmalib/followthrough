@@ -31,7 +31,7 @@ icon = "brand/logo-64.png"
 source_dir = "docs/site"
 template = "landing.html"
 assets_out = "assets/"
-copy = ["token.css", "landing.css", "landing.js", "fonts", "shots"]
+copy = ["token.css", "landing.css", "landing.js", "check.js", "fonts", "shots"]
 logo = "brand/logo.svg"
 repo_url = "https://github.com/aimanmalib/followthrough"
 # The hero's second button goes to the demo section of the same page.
@@ -145,3 +145,25 @@ page = "og-card.html"
 scheme = "light"
 logo_size = 56
 max_kb = 300
+
+# Check one thread in the browser (ADR 0034): the same Python files run in Pyodide, loaded only after the visitor
+# presses the button, and read public GitHub data without a token (60 requests an hour per address).
+[check]
+repo = "openminion/openminion"
+paths = { en = "check/", ms = "ms/check/" }
+template = "check.html"
+# Pyodide from jsDelivr at a fixed version (MPL-2.0, listed in docs/DEPENDENCIES.md); packages it loads from there.
+pyodide_url = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
+packages = ["pydantic"]
+# Repository files copied, byte for byte, under <assets_out><py_out> and written into Pyodide's file system at the
+# same relative paths, so `followthrough.config` finds config/ and locales/ as in a checkout.
+py_out = "py/"
+files = [
+  "src/followthrough/__init__.py", "src/followthrough/config.py", "src/followthrough/state.py",
+  "src/followthrough/rules.py", "src/followthrough/labels.py", "src/followthrough/pr_activity.py",
+  "src/followthrough/open_prs.py", "src/followthrough/decide.py", "src/followthrough/digest.py",
+  "src/followthrough/github.py", "src/followthrough/check.py",
+  "config/policy.toml", "config/pages.toml", "locales/en.toml", "locales/ms.toml",
+]
+# [github] keys replaced in the browser: no threads, and no waiting when the hourly limit runs out.
+github = { parallel_reads = 1, rate_limit_wait_s = 0, rate_limit_wait_env = "" }

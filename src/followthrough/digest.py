@@ -12,12 +12,14 @@ import json
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from followthrough.agents import ReadOutcome
 from followthrough.config import load, t
 from followthrough.github import iso
 from followthrough.rules import ACTIONS, NO_ACTION, Decision
+
+if TYPE_CHECKING:  # no model SDK at import: the in-browser check imports this file (ADR 0034)
+    from followthrough.agents import ReadOutcome
 
 DIGEST_SCHEMA = 1
 READ_FAILED = "read_failed"

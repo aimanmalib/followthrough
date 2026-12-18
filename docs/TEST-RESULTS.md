@@ -949,6 +949,31 @@ per-row file goes to `out/`, which git ignores. The cases it decides (match, cha
 after `as_of` dropped, window not reached, deleted thread) are tests in `tests/test_check_results.py`, on made-up
 records in `fixtures/check-results-2026-12-17.json`.
 
+## Check one thread in the browser (ADR 0034)
+
+Does the in-browser check give the labels reader's answer, and does the page load nothing from outside before the
+button is pressed? The site was built from the commit that adds this section (follow-through 1.1.0, Pyodide 314.0.8)
+and served on localhost; `scripts/check_thread_page.py` pressed it in WebKit as an iPhone 13 on 2026-12-18 14:50 UTC,
+English in the light scheme and Malay in the dark scheme, with live jsDelivr and GitHub (no token):
+
+```sh
+python3 scripts/check_thread_page.py OUT_DIR http://127.0.0.1:8791/ 1223 1271
+```
+
+| Thread | Kind | Answer (labels mode) | GitHub requests | Seconds, en / ms |
+|---|---|---|---:|---:|
+| #1223 | issue | No action: still inside the agreed window (who waits: the maintainers' status label) | 3 | 35.8 / 35.0 |
+| #1271 | pull request | No action: draft pull request; the author has not asked for a review yet | 4 | 2.3 / 2.0 |
+
+Requests that left the site before the button was pressed: 0 in both languages. The first press includes loading
+Pyodide and pydantic on a busy host; the second reuses them. A missing thread (#999999) used 2 requests and showed the
+"no issue or pull request" message; text that is not a number showed the "type a thread number" message without a
+request. Page width 390 of 390 px on the iPhone 13 and 320 of 320 px at 320 px. The same two numbers through
+`followthrough.check.check` in CPython on the host gave the same action and line. `scripts/check_page.py` passed both
+pages (28 of 28 checks: Chromium and WebKit, 320 px, desktop and iPhone 13, light and dark; lowest contrast 7.47:1).
+The decision cases, the error codes and the "only the Accept header" rule are tests in `tests/test_check.py` on a fake
+`XMLHttpRequest`; `tests/test_build_check.py` checks that the copied files hash the same as the repository files.
+
 ## Follow-up due audit (2026-12-16)
 
 **Correction, 17 December 2026:** the first run below read the issues only and confirmed 23 of 29. That was wrong. The

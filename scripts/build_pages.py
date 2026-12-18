@@ -26,11 +26,12 @@ from string import Template
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from followthrough import __version__, page, results  # noqa: E402
-from followthrough.config import load, t  # noqa: E402
+from followthrough import __version__, page, results
+from followthrough.config import load, t
 
 sys.path.insert(0, str(ROOT / "scripts"))
-import build_landing  # noqa: E402
+import build_check
+import build_landing
 
 
 def head_tags(cfg: dict, lang: str, title: str, paths: dict[str, str] | None = None,
@@ -169,6 +170,8 @@ def build(runs: Path, site: Path, root: Path = ROOT, latest: Path | None = None)
         written.append(write(site / path / "index.html", build_landing.page(cfg, lang, tags, root)))
     written.extend(write_results(cfg, site, root))
     written.extend(write_latest(cfg, latest, site, root))
+    written.extend(build_check.build(cfg, site, lambda lang, title: head_tags(
+        cfg, lang, title, cfg["check"]["paths"], "check.description", repo=cfg["check"]["repo"]), root))
     build_landing.copy_assets(cfg, site, root)
     for key in ("image", "icon"):
         shutil.copyfile(root / cfg[key], site / Path(cfg[key]).name)
