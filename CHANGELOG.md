@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `repro/fact-extraction-timeout-dropped`: OpenMinion's automatic fact extraction sends its request without its own
+  `timeout_seconds` (dropped while the context is built), so on the Cortensor Portal it took 438 s of a 480 s turn.
+  Key-free, 0.1.27 and upstream `dev`; linked to upstream #634.
+- Provider matrix: a failed turn now records the HTTP status and the provider's error code, not only the error type.
 - Independent check of the frozen result (ADR 0033): `scripts/check_results.py` compares each row that asks someone
   to act with GitHub (who acted last, on which day, how long ago), GET only, and names deleted threads apart from
   matches. `followthrough.github` reads pull request reviews, inline comments and commits, and its errors carry the

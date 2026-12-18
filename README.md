@@ -14,7 +14,7 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 
 - ▶︎ [Demo video, 154 s](https://youtu.be/-dhE8pWmJqM): the frozen result for openminion/openminion, one thread traced to its pull request, then the approval gate on a sandbox repo. Checked: 48 of the result's 50 rows that ask someone to act match the GitHub record on who acted last and when; none disagrees, and 2 threads were deleted after the result froze ([`scripts/check_results.py`](scripts/check_results.py), 18 December 2026 UTC).
 - Run it with no key: [`demo/run.sh`](demo/run.sh) needs Docker only and replays 86 recorded model answers offline. [One `uvx` line](#live-with-no-model-key-one-line) sweeps openminion/openminion live with a GitHub token only.
-- Five OpenMinion findings filed upstream (#1220 to #1223, #1245), four with key-free scripts in [`repro/`](repro/README.md). Fixes proposed in #1231, #1232, #1246 and #1271, none merged yet: [where each one stands](#upstream).
+- Five OpenMinion findings filed upstream (#1220 to #1223, #1245), and one Cortensor Portal measurement for another reporter's issue (#634); five have key-free scripts in [`repro/`](repro/README.md). Fixes proposed in #1231, #1232, #1246 and #1271, none merged yet: [where each one stands](#upstream).
 - What did not work: label agreement was 0.171, 0.204 and 0.195 against a 0.80 target. Every number is in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); [`JUDGES.md`](JUDGES.md) gives the evidence for each judging criterion.
 
 <p align="center"><a href="https://aimanmalib.github.io/followthrough/openminion/"><img src="docs/images/results-desktop.png" width="660" alt="The result page for openminion/openminion on 17 December 2026 (UTC): 472 open threads, 19 follow-ups due, 30 waiting for a maintainer and 68 ready to verify, each thread number linked to GitHub"></a></p>
@@ -177,8 +177,9 @@ Feedback for the OpenMinion team: [`LEARNED.md`](LEARNED.md).
 
 ## Upstream
 
-What building on OpenMinion turned up, and where each finding stands. Checked with GitHub search on 17 December 2026 (UTC):
-this project's author has 5 issues (#1220 to #1223 and #1245, all open) and 4 fix pull requests (all open, none merged)
+What building on OpenMinion turned up, and where each finding stands. Checked with GitHub search on 17 December 2026 (UTC), #634 on 18 December:
+the table has 6 issues (this project's author filed 5, #1220 to #1223 and #1245, all open; #634, open, was filed by
+another reporter, and the last row adds a measurement to it) and 4 fix pull requests (all open, none merged)
 in `openminion/openminion`. On 17 and 18 December a maintainer reviewed all four and asked for changes; the
 upstream CI has not run on any of the four yet (workflows from a fork wait for a maintainer to approve them).
 
@@ -189,6 +190,7 @@ upstream CI has not run on any of the four yet (workflows from a fork wait for a
 | Performance question: agents with decorated tools on one runtime take turns one at a time | [`shared-runtime-turns-run-one-at-a-time`](repro/shared-runtime-turns-run-one-at-a-time/README.md) | [#1222](https://github.com/openminion/openminion/issues/1222), open (related: [#371](https://github.com/openminion/openminion/issues/371), closed) | none planned | still present in 0.1.27; maintainer replied on 17 December |
 | Performance question: concurrent first turns on a new SQLite file race on migrations | [`concurrent-first-turns-race-on-migrations`](repro/concurrent-first-turns-race-on-migrations/README.md) | [#1223](https://github.com/openminion/openminion/issues/1223), open | proposed in [#1271](https://github.com/openminion/openminion/pull/1271); changes requested; revised without a lock, draft | still present in 0.1.27; traced on 18 December to three owners; the revision covers two, the third waits for a maintainer decision |
 | Bug: `openminion skill ingest` fails with `UNKNOWN` when the user id has no passwd entry (`docker run --user 1000`) | one `docker run` command in the issue; regression tests in the pull request | [#1245](https://github.com/openminion/openminion/issues/1245), open | proposed in [#1246](https://github.com/openminion/openminion/pull/1246); changes requested | still present in 0.1.27; fix under review |
+| Measurement (Cortensor Portal): automatic fact extraction's `timeout_seconds` never reaches its request, so a slow provider holds the first request of every turn | [`fact-extraction-timeout-dropped`](repro/fact-extraction-timeout-dropped/README.md) | [#634](https://github.com/openminion/openminion/issues/634), open (filed by another reporter) | none from this project | still present in 0.1.27 and on `dev` (18 December) |
 
 ## The problem, in the numbers
 
@@ -213,7 +215,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 | One working example | [`demo/run.sh`](demo/run.sh) (no key) and `followthrough sweep --live` |
 | Building Blocks Tested note | [`BUILDING_BLOCKS.md`](BUILDING_BLOCKS.md), 14 blocks |
 | What We Learned note | [`LEARNED.md`](LEARNED.md) |
-| Bugs with reproduction steps, expected and actual results, safe evidence | [`repro/`](repro/README.md), 4 key-free scripts that talk only to 127.0.0.1 |
+| Bugs with reproduction steps, expected and actual results, safe evidence | [`repro/`](repro/README.md), 5 key-free scripts that talk only to 127.0.0.1 |
 | 1 to 5 minute demo video | [2:34 on YouTube](https://youtu.be/-dhE8pWmJqM), a real model-backed run |
 
 ## Tests and measured results

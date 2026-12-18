@@ -51,8 +51,8 @@ Command: `uv run python scripts/provider_matrix.py --live` (needs the model key;
   `https://api.cortensor.app/v1`, model `oss-20b`, key `CORTENSOR_API_KEY`), one request at a time, 480 s per turn,
   3 runs per probe on 2026-12-17 (`uv run python scripts/provider_matrix.py --provider cortensor-portal`, then
   `--append` twice). The plain turn passed 3 of 3 and typed output 2 of 3. The three tool rows (typed tool arguments,
-  dangerous tool approval, freshness) passed 0 of 9: each run hit the 480 s limit or ended in a provider error with
-  no detail in the log.
+  dangerous tool approval, freshness) passed 0 of 9: each run hit the 480 s limit or ended in a provider error. The
+  saved cells show only the error type; the cause, measured on 18 December, is in [the feedback note](LEARNED.md#cortensor-portal).
   Finished turns reported 12,866 input and 2,258 output tokens; turns that did not finish report none. A failed or
   timed-out turn is a result, not a skipped cell. The real pull request readings on this column are in
   [the feedback note](LEARNED.md#cortensor-portal).

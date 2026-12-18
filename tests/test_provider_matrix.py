@@ -132,3 +132,16 @@ def test_one_column_run_is_merged_into_the_saved_report_and_can_be_extended():
     assert len(col["runs"]) == 2 and col["passed"] == 0
     assert again["columns"]["cortensor-portal"]["repeats"] == 2
     assert again["columns"]["cortensor-portal"]["input"] == 10
+
+
+def test_a_failed_turn_records_the_provider_status_and_code_not_only_the_error_type():
+    """The Portal column once read "error ProviderError" while the error carried HTTP 503 and the router's code."""
+    from openminion.modules.llm.providers.contracts import ProviderError
+
+    script = _script()
+    portal = ProviderError("openai request failed with HTTP 503", code="PROVIDER_ERROR",
+                           details={"status_code": 503, "upstream_code": "router_capacity_full",
+                                    "request_id": "gw-1", "url": "https://example.invalid/v1/chat/completions"})
+    assert script.error_seen(portal) == "error ProviderError HTTP 503 router_capacity_full"
+    assert script.error_seen(ProviderError("no facts")) == "error ProviderError"
+    assert script.error_seen(TimeoutError("slow")) == "error TimeoutError"

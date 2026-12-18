@@ -445,6 +445,18 @@ no model key, only 127.0.0.1 reached). Exit code 0 means the finding is still th
   `BUILDING_BLOCKS.md`, a missing README section, a non-local URL in a script) turns 1, 1 and 1 test red.
 - Upstream duplicates searched on 2026-11-18 (`gh issue list --state all --search`, read-only): no
   existing issue for the three findings; related closed #371 and #617, open #677, #720, #726, #774.
+- `fact-extraction-timeout-dropped`, added 2026-12-18 (UTC) on openminion 0.1.27 and on upstream `dev` at
+  `fb0095b2` (same output): with `brain.auto_fact_extraction.timeout_seconds = 5` and a local endpoint that is
+  silent for 45 s on the extraction request, the agent's own request started 46.5 s into the turn (0.1.27; 46.8 s on
+  `dev`); with extraction off, 1 to 3 s. Exit 0. The runtime's `context.phase_hints.filtered` event for `reflect`
+  lists `structured_timeout_seconds`. Upstream search on 2026-12-18 (`gh search issues`, read-only): open #634 covers
+  the same setting at the transport layer and #746 its default; no issue names the dropped hint.
+- Cortensor Portal diagnostic, 2026-12-18 13:31 UTC, one turn (typed tool arguments probe, `cortensor-portal`,
+  `oss-20b`, 480 s): extraction request sent with a 477 s timeout, HTTP 504 `router_timeout` after 438 s; the agent's
+  own request, 39 s left, HTTP 503 `router_capacity_full` after 4 s. No charge (free preview). Compared with the open
+  Portal and router issues: #1257 (forced `submit_output`, HTTP 502 tool contract) has the same request shape and a
+  different code; #888 (retries off for the Portal) matches, one request each; #1211, #1253 and #1030 concern the
+  direct router adapter, which this preset does not use.
 
 ## Demo video
 

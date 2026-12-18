@@ -125,7 +125,18 @@ maintainer message of each kind among the readings checked by hand, read in a fr
   used 12,866 input and 2,258 output tokens in all, far under the account limit of 200,000 tokens per 2 hours.
   `/v1/models` listed `gemma4`, `oss-120b`, `oss-20b` and `qwen` at 07:33 UTC.
 - What did not: every turn that needs a tool call. The three tool probes passed 0 of 9 and the real readings 0 of
-  3: each hit the 480 s limit or ended in a provider error that carried no detail. The pull request reading is a
-  tool job (fetch the message, then submit the answer with a quote), so `oss-20b` on the Portal cannot do it today.
-- What I would change: carry the HTTP status and body inside OpenMinion's `ProviderError`, so a failed turn says why,
-  and run the same probes on `oss-120b` before moving any reading to the Portal.
+  3: each hit the 480 s limit or ended in a provider error. The pull request reading is a tool job (fetch the
+  message, then submit the answer with a quote), so `oss-20b` on the Portal cannot do it today.
+- Why, from one diagnostic turn on 18 December (typed tool arguments probe, every HTTP exchange logged): before the
+  agent's own request, OpenMinion sends an automatic fact-extraction request (`submit_output`, forced). The Portal
+  held it for 438 s and answered HTTP 504 `router_timeout`; the agent's own request then had 39 s left and got
+  HTTP 503 `router_capacity_full` after 4 s. The extraction's own `timeout_seconds` (20 s by default) never reached
+  that request: OpenMinion drops it while building the context. Key-free repro on 0.1.27 and `dev`:
+  [`repro/fact-extraction-timeout-dropped`](repro/fact-extraction-timeout-dropped/README.md), for
+  [#634](https://github.com/openminion/openminion/issues/634), which another reporter filed on the same setting.
+- Correction: on 17 December this note said the provider errors carried no detail. They did. OpenMinion's
+  `ProviderError.details` holds the HTTP status, the Portal's error code and message, and the gateway request id;
+  `scripts/provider_matrix.py` saved only the error's type name. It now saves the status and the code as well.
+- What I would change: make `brain.auto_fact_extraction.timeout_seconds` reach its request (or document turning
+  extraction off for slow providers), and run the same probes on `oss-120b` before moving any reading to the
+  Portal.

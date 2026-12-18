@@ -207,12 +207,20 @@ def probe_freshness(run: Runner) -> tuple[bool, str]:
                          f"runtime answered itself: {'yes' if canned else 'no'}, run_state {result.run_state}")
 
 
+def error_seen(exc: BaseException) -> str:
+    """What a failed turn shows in the report: the error type, plus the HTTP status and provider code it carries."""
+    details = getattr(exc, "details", None) or {}
+    facts = [f"HTTP {details['status_code']}" if details.get("status_code") else "",
+             str(details.get("upstream_code") or "")]
+    return " ".join(["error", type(exc).__name__, *[f for f in facts if f]])
+
+
 def probe_typed_output(run: Runner) -> tuple[bool, str]:
     message = f"Reply with only this JSON object and nothing else: {json.dumps(PICK)}"
     try:
         result = run.turn(message, [], output_type=Pick)
     except (AgentOutputValidationError, ProviderError, RuntimeError, TimeoutError) as exc:  # the outcome measured
-        return False, f"{type(exc).__name__}"
+        return False, error_seen(exc).removeprefix("error ")
     out = result.output
     ok = isinstance(out, Pick) and out.model_dump() == PICK
     return ok, f"output {type(out).__name__}, run_state {result.run_state}"
@@ -256,7 +264,7 @@ def run_provider(name: str, matrix: dict[str, Any], spend: Spend | None,
                     try:
                         ok, seen = probe(run)
                     except Exception as exc:  # noqa: BLE001 -- one failing probe must not hide the others
-                        ok, seen = False, f"error {type(exc).__name__}"
+                        ok, seen = False, error_seen(exc)
                     runs[block].append({"ok": ok, "seen": seen, "seconds": round(time.monotonic() - started, 1)})
     finally:
         if fake:
