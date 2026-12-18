@@ -949,6 +949,39 @@ per-row file goes to `out/`, which git ignores. The cases it decides (match, cha
 after `as_of` dropped, window not reached, deleted thread) are tests in `tests/test_check_results.py`, on made-up
 records in `fixtures/check-results-2026-12-17.json`.
 
+## #1223 script on a busy machine (2026-12-18)
+
+`repro/concurrent-first-turns-race-on-migrations/under_load.py --runs 10 --burners 16` on openminion 0.1.27,
+Python 3.12, a fresh 8-CPU Linux machine with 16 busy-loop processes running the whole time. No key, only 127.0.0.1.
+
+Before the change, the script failed in two ways on busy machines. On the same 8-CPU setup, run 2 ended with
+signal 11 (a segmentation fault) inside the "several runtimes built at once" case, so neither control after it reported;
+run 3 stopped making progress in the same case and was stopped by hand after more than 9 minutes. On a 2-CPU
+machine with 16 busy-loop processes, the 4 runs that finished in the hour took 462 to 749 s each and exited 0.
+
+The change: the case 2 control holds one lock from the build to the end of the first turn, each round runs in its
+own child process with its own temporary folder, and a round still running after 900 s is stopped and counted
+as a failure. `tests/test_repro_migration_control.py` checks the control never overlaps two start-ups.
+
+| Run | Exit | Wall time | First turns at once | Warm-up control | Runtimes built at once | Built one after another (control) |
+|---:|---:|---:|---|---|---|---|
+| 1 | 0 | 116.2 s | 11 of 12 | 12 of 12 | 1 of 12, 1 round crashed | 12 of 12 |
+| 2 | 0 | 111.6 s | 11 of 12 | 12 of 12 | 0 of 12, 1 round crashed | 12 of 12 |
+| 3 | 0 | 123.5 s | 9 of 12 | 12 of 12 | 1 of 12, 1 round crashed | 12 of 12 |
+| 4 | 0 | 118.5 s | 10 of 12 | 12 of 12 | 0 of 12 | 12 of 12 |
+| 5 | 0 | 111.7 s | 10 of 12 | 12 of 12 | 0 of 12, 1 round crashed | 12 of 12 |
+| 6 | 0 | 108.9 s | 10 of 12 | 12 of 12 | 0 of 12, 1 round crashed | 12 of 12 |
+| 7 | 0 | 99.8 s | 7 of 12 | 12 of 12 | 2 of 12 | 12 of 12 |
+| 8 | 0 | 1002.3 s | 12 of 12 | 12 of 12 | 1 of 12, 1 round stopped at 900 s | 12 of 12 |
+| 9 | 0 | 107.7 s | 11 of 12 | 12 of 12 | 1 of 12 | 12 of 12 |
+| 10 | 0 | 95.7 s | 12 of 12 | 12 of 12 | 1 of 12, 1 round crashed | 12 of 12 |
+
+Cells count `completed` turns. 10 of 10 runs exited 0: both controls completed every turn in every run, and
+at least one raced case failed in every run. The "built at once" case failed in all 10; first turns at once on
+one runtime failed in 8. 6 runs had a round crash the interpreter with signal 11. The errors are the ones in the
+script's README (`UNIQUE constraint failed: migrations.version`, `duplicate column name`, `table ... already
+exists`, and `database is locked` inside a module's Alembic upgrade).
+
 ## Check one thread in the browser (ADR 0034)
 
 Does the in-browser check give the labels reader's answer, and does the page load nothing from outside before the
