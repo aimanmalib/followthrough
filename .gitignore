@@ -37,3 +37,5 @@ PASTE-*.md
 /video/*
 !/video/JANA.json
 !/video/skrip.json
+# Local output of the pages and sweep workflow render step
+/runs/
