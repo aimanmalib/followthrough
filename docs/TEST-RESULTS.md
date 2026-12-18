@@ -658,7 +658,7 @@ key lookup return it on 0.1.23 and leave it out on 0.1.24 and 0.1.27.
 
 Spend for this work: USD 0.2236. Ledger total: USD 6.30 of 20.00.
 
-## Daily sweeps (15 to 18 December 2026, UTC)
+## Daily sweeps (15 to 19 December 2026, UTC)
 
 One read-only live sweep a day of `openminion/openminion`, reader `claude-haiku-5-5`, command
 `followthrough sweep --live --repo openminion/openminion --format json` (no `--draft`: nothing is drafted for this
@@ -676,6 +676,7 @@ decided from its own timeline); it did not exist before the 17 December 18:21 ru
 | 2026-12-17 02:43 | 2026-12-17 | label first, linked pull requests read (commit b5daba0) | 431 | 240 | – | 49 | 12 | 11 | 3 | 116 | 301 (69.8%) |
 | 2026-12-17 18:21 | 2026-12-18 | as above, and open pull requests decided from their own activity (commit 2d9b8c8) | 471 | 275 | 123 | 62 | 10 | 1 | 0 | 0 | 470 (99.8%) |
 | 2026-12-17 18:33 | 2026-12-18 (repeat) | same code, run again once because a reading was rejected | 472 | 275 | 123 | 72 | 2 | 0 | 0 | 0 | 472 (100.0%) |
+| 2026-12-18 22:36 | 2026-12-19 | same decision rules (commit 2b25d32) | 492 | 298 | 125 | 62 | 7 | 0 | 0 | 0 | 492 (100.0%) |
 
 **The run itself.**
 
@@ -685,6 +686,7 @@ decided from its own timeline); it did not exist before the 17 December 18:21 ru
 | 2026-12-17 | 02:43 | 1.1.0 + b5daba0 | 0.1.27 | 17 / 1 / 18 / 68 / 327 | 68 / 68 | 12 / 12 / 4 | 0.305519 | 20.1 | 11 to 37 | 872 | 0 |
 | 2026-12-17 | 18:21 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 324 | 68 / 68 | 10 / 2 / 1 | 0.126091 | 7.1 | 18 to 36 | 975 | 0 |
 | 2026-12-17 | 18:33 | 1.1.0 + 2d9b8c8 | 0.1.27 | 19 / 1 / 30 / 68 / 325 | 68 / 68 | 2 / 0 / 1 | 0.036880 | 4.4 | 15 to 24 | 976 | 0 |
+| 2026-12-18 | 22:36 | 1.1.0 + 2b25d32 | 0.1.27 | 21 / 1 / 33 / 68 / 341 | 68 / 68 | 7 / 0 / 1 | 0.089269 | 12.5 | 9 to 27 | 993 | 0 |
 
 How to read the columns:
 
@@ -728,6 +730,15 @@ activity, 72 from cached readings and 2 from new readings, with no rejection. So
 first time, on the repeat; the first run alone missed it by one thread. 397 of the 472 threads were decided without a
 model turn. One model turn failed in the repeat; a label or pull request rule still decided its thread.
 Spend ledger total after both: USD 10.45 of the USD 20.00 limit.
+
+2026-12-18 22:36 is the fourth daily sweep. It does not replace the published result: the 18:33 run already decided
+every open thread, so the page and the READMEs keep that run, and this row only records the next day. It finished by
+itself (exit code 0) inside 20 minutes and USD 1.00, and every GitHub request was a `GET`. 492 threads were open (20
+more than at 18:33), and all 492 were decided: 298 by label, 125 from pull request activity, 62 from cached readings
+and 7 from new readings, with no rejection. 422 of the 492 threads were decided without a model turn. One model turn
+failed; a label or pull request rule still decided its thread. Commits after 2d9b8c8 moved the decision code into its
+own module and added the result page and the in-browser check; the decision rules are the same. Spend ledger total
+after this run: USD 11.00 of the USD 20.00 limit.
 
 ## Open pull requests (17 December 2026)
 
