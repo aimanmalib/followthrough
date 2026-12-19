@@ -54,6 +54,6 @@ probes still 0 of 9). Evidence: [Cortensor Portal in `LEARNED.md`](LEARNED.md#co
 
 ## What did not work
 
-Label agreement was 0.171, 0.204 and 0.195 against a 0.80 target, and no live sweep has read every open thread yet.
-Both are measured in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md) and explained in
+Label agreement was 0.171, 0.204 and 0.195 against a 0.80 target, and none of the five upstream fix pull requests is
+merged yet. Both are measured in [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md) and explained in
 [Limits and honest notes](README.md#limits-and-honest-notes).

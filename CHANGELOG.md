@@ -5,11 +5,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
 ### Added
 
+- Frozen result page at `/openminion/` (ADR 0030, ADR 0031): every open thread of one live sweep of
+  openminion/openminion, each thread number linked to its issue or pull request with its status label, dates, action
+  and reason. The READMEs, the landing hero and the video poster open on it.
+- A follow-up draft folded under each action row of the frozen result, not posted (ADR 0035).
+- Daily labels sweep in GitHub Actions, published at `/openminion/latest/` with no commit (ADR 0029).
+- Live sweep with no model key (ADR 0028): the `labels` reader, and a wheel that carries its config, so one `uvx`
+  command runs it.
+- Linked pull requests decide who acted last on a waiting issue (ADR 0026); open pull requests are decided from their
+  own activity, reading only the last maintainer message (ADR 0027).
+- "Waiting on" follows each line's action, set in `config/policy.toml` `[waiting_by_action]` (ADR 0032).
+- Follow-up audit (ADR 0025): `FOLLOW_UP_DUE` checked against the GitHub timeline of the issue and its pull requests.
+- Check one thread in the browser with the same Python files (ADR 0034).
+- `JUDGES.md`: one line of evidence and one link per judging criterion.
+- `repro/` scripts for the start-up migration race (#1223) and for `skill ingest` when the user id has no passwd
+  entry (#1245).
 - `repro/fact-extraction-timeout-dropped`: OpenMinion's automatic fact extraction sends its request without its own
   `timeout_seconds` (dropped while the context is built), so on the Cortensor Portal it took 438 s of a 480 s turn.
-  Key-free, 0.1.27 and upstream `dev`; linked to upstream #634.
+  Key-free, 0.1.27 and upstream `dev`; filed upstream as #1293 (related to #634).
 - Provider matrix: a failed turn now records the HTTP status and the provider's error code, not only the error type.
 - Independent check of the frozen result (ADR 0033): `scripts/check_results.py` compares each row that asks someone
   to act with GitHub (who acted last, on which day, how long ago), GET only, and names deleted threads apart from
@@ -27,8 +44,8 @@ All notable changes to this project are documented here. The format follows
   one counts-only line per finished reader turn (valid, rejected by the quote check, failed, USD, elapsed time), and
   after `--draft` what was saved and what the ledger held back. English or Malay. `progress_every` in `config/policy.toml` sets how often; 0 turns them off.
 
-- Second cut of the demo video (2 min 36 s), made from recorded real runs: the live sweep, the quote check, the approval
-  gate and two repro scripts. Script and build record: `video/skrip.json`, `video/JANA.json`.
+- Demo video cut from recorded real runs, 2 min 34 s, opening on the frozen result (it replaces the 2 min 36 s cut).
+  Script and build record: `video/skrip.json`, `video/JANA.json`.
 
 ### Changed
 
@@ -98,6 +115,7 @@ All notable changes to this project are documented here. The format follows
 - Community files, README in English and Malay, logo.
 - `demo/README.md`: a guide from sweep to digest to draft to approval.
 
-[Unreleased]: https://github.com/aimanmalib/followthrough/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/followthrough/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/aimanmalib/followthrough/releases/tag/v1.2.0
 [1.1.0]: https://github.com/aimanmalib/followthrough/releases/tag/v1.1.0
 [1.0.0]: https://github.com/aimanmalib/followthrough/releases/tag/v1.0.0

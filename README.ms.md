@@ -145,14 +145,14 @@ dan meminta perubahan; #1296 dibuka sebagai draf pada 18 Disember. CI huluan bel
 
 Semua angka dari [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md):
 
-- 595 ujian luar talian lulus dalam CI pada 18 Disember 2026 (UTC), tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
+- 645 ujian luar talian lulus dalam CI pada 19 Disember 2026 (UTC), pada tag v1.2.0, tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan `demo/run.sh` di bawah bash 3.2 (shell macOS).
 - Kotak pasir: `deny` tidak mengepos apa-apa, `allow_once` mengepos tepat 1 komen, fail henti menamatkan larian dengan kod keluar 5.
 - Sapuan kedua tanpa perubahan menghasilkan 0 draf; satu benang berubah menghasilkan tepat 1.
 - Sapuan hidup `openminion/openminion`: setiap permintaan GitHub ialah `GET`, 0 tulis, setiap larian di bawah USD 1.00. Pada 17 Disember 2026 (UTC) sapuan 18:33 memutuskan kesemua 472 benang terbuka dalam 4.4 minit; larian pertama petang itu memutuskan 470 daripada 471. Setiap benang sapuan itu, dengan tindakan dan sebabnya, ada di [halaman hasil beku](https://aimanmalib.github.io/followthrough/ms/openminion/). Pada 18 Disember 2026 (UTC) model penulis draf menulis susulan bagi 20 baris tindakannya (19 perlu susulan, 1 ambil alih) daripada tarikhnya sahaja (USD 0.40 ditempah: setiap draf diambil daripada panggilan alat draf, bukan jawapan akhir, jadi setiap giliran ditempah pada rizabnya); kesemua 20 lulus semakan dan dilipat di bawah barisnya di situ, dalam bahasa Inggeris, tanpa dipos ([ADR 0035](docs/decisions/0035-drafts-next-to-the-frozen-result.md)).
 - Semakan bebas hasil beku: `scripts/check_results.py` membandingkan kesemua 50 baris yang meminta seseorang bertindak dengan GitHub pada 18 Disember 2026 (UTC), membaca benang dan pull request berkaitannya dengan 206 permintaan `GET` tanpa model. 48 sepadan tentang siapa bertindak terakhir, pada hari apa, dan umur yang peraturan perlukan; 0 bercanggah; 2 benang (#1074, #1075) dipadam selepas hasil dibekukan dan tidak boleh disemak.
 - Audit susulan: semua 29 benang "perlu susulan" daripada sapuan 16 Disember disemak pada isunya dan pada pull request yang berkaitan. 8 masih mempunyai penyelenggara sebagai yang terakhir bertindak, 7 hari atau lebih sebelumnya; 7 daripadanya betul, dan dalam yang kelapan (#567) mesej terakhir penyelenggara menangguhkan kerja yang sudah diterima, yang hanya kelihatan bila mesej itu dibaca. Membaca pull request mengubah 20 jawapan: dalam 14 daripadanya, penyumbang sudah bertindak dalam pull request yang tidak dibaca oleh peraturan lama. Peraturan itu kini membaca pull request, dan 29 benang itu menjadi kes ujian. Larian audit yang lebih awal, pada isu sahaja, mengesahkan 23; angka itu salah (pembetulan dalam `docs/TEST-RESULTS.md`).
 - Persetujuan label: 0.171 dan 0.204 selepas semakan petikan dalam dua larian ujian November, dan 0.195 (0.293 seperti dibaca) dalam larian ketiga Disember atas 41 isu yang sama dengan larian pertama, dibaca kali kedua selepas penalaan pada set dev sahaja (ADR 0020). Sasaran 0.80, tidak dicapai.
-- Main semula tanpa kunci: 82 pertukaran dijawab, 0 terlepas.
+- Main semula tanpa kunci: 86 pertukaran dijawab, 0 terlepas.
 
 ## Had dan nota jujur
 

@@ -1,5 +1,48 @@
 # Release notes
 
+## v1.2.0 (19 December 2026)
+
+Third release of Follow-Through, on the OpenMinion SDK 0.1.27 (pinned). Every number below is from
+[`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md); the full list of changes is in [`CHANGELOG.md`](CHANGELOG.md).
+
+### What changed
+
+- **A frozen result** (ADR 0030, ADR 0031). `/openminion/` shows every open thread of one live sweep of
+  openminion/openminion, each thread number linked to its issue or pull request with its label, dates, action and
+  reason, and a follow-up draft folded under each action row, not posted (ADR 0035).
+- **A daily sweep with no commit** (ADR 0029). GitHub Actions sweeps openminion/openminion with the labels reader and
+  publishes it at `/openminion/latest/`.
+- **A live run with no model key** (ADR 0028). The `labels` reader and a wheel that carries its config: one `uvx`
+  command sweeps a real repository with a GitHub token only.
+- **Pull requests decide who acted last** (ADR 0026, ADR 0027), and "Waiting on" follows each line's action (ADR 0032).
+- **Checks of our own result**: the follow-up audit (ADR 0025) and `scripts/check_results.py` (ADR 0033), both GET only
+  and with no model.
+
+### Measured
+
+- Offline suite at the v1.2.0 tag: 645 tests, all passed in CI (Depot) on 19 December 2026 (UTC), with no key and no network.
+- Key-free demo: 86 recorded model exchanges answered, 0 missed; the same digest and 4 drafts; the digest footer reads
+  "followthrough 1.2.0".
+- Live sweep of openminion/openminion, 17 December 2026, 18:33 UTC: all 472 open threads decided in 4.4 minutes with
+  976 `GET` requests, 0 writes (the frozen result). Daily sweep 4, 18 December 2026, 22:36 UTC: all 492 decided in
+  12.5 minutes, USD 0.089269.
+- Independent check of the frozen result (18 December 2026, UTC): of the 50 rows that ask someone to act, 48 match
+  GitHub on who acted last and when, 0 disagree, and 2 threads were deleted after the result froze.
+- Upstream: six findings filed as issues (#1220 to #1223, #1245, #1293) and five fix pull requests proposed (#1231,
+  #1232, #1246, #1271, and #1296 as a draft); none is merged.
+- Label agreement is unchanged since v1.1.0: 0.195 after the quote check in the third and last test run. Target 0.80,
+  not met.
+
+### Upgrade from v1.1.0
+
+```sh
+git pull && uv sync
+```
+
+- `config/policy.toml` gains `[pr_activity]` and `[waiting_by_action]`; the defaults give the behaviour described above.
+- `config/pages.toml` gains `latest_repo`, `latest_paths`, `results_file` and `results_paths` for the two new pages. Until
+  a daily sweep has finished, its page says none is published yet.
+
 ## v1.1.0 (16 December 2026)
 
 Second release of Follow-Through, on the OpenMinion SDK 0.1.27 (pinned). Every number below is from

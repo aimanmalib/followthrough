@@ -306,7 +306,7 @@ text = "A draft of up to 120 words cites the CONTRIBUTING step and every compute
 sample = "allow_once or deny"
 
 [landing.proof_measured.1]
-lead = "595 tests pass offline."
+lead = "645 tests pass offline."
 text = "In CI with no key and no network. Public CI also runs the fixture sweep in both languages and the key-free Docker demo."
 
 [landing.proof_measured.2]
@@ -324,6 +324,10 @@ text = "0 writes in every read-only live sweep, each under USD 1.00. On 17 Decem
 [landing.proof_measured.5]
 lead = "The quote check rejected 29 of 64 fresh readings in November."
 text = "Almost all because the model gave a follow-up time that matches no maintainer post. Those threads are marked unclear instead of guessed."
+
+[landing.proof_measured.6]
+lead = "48 of 50 action rows match GitHub."
+text = "On 18 December (UTC) a separate script with no model checked every frozen row that asks someone to act: who acted last, and when. 0 disagree; 2 threads were deleted after the result froze."
 
 [landing.problem_rules.1]
 rule = "Follow up after 7 calendar days without a reply."

@@ -306,7 +306,7 @@ text = "Draf paling banyak 120 patah perkataan memetik langkah CONTRIBUTING dan 
 sample = "allow_once atau deny"
 
 [landing.proof_measured.1]
-lead = "595 ujian lulus tanpa rangkaian."
+lead = "645 ujian lulus tanpa rangkaian."
 text = "Dalam CI tanpa kunci dan tanpa rangkaian. CI awam juga menjalankan sapuan fixture dalam kedua-dua bahasa dan demo Docker tanpa kunci."
 
 [landing.proof_measured.2]
@@ -324,6 +324,10 @@ text = "0 tulisan dalam setiap sapuan langsung baca-sahaja, setiap satu di bawah
 [landing.proof_measured.5]
 lead = "Semakan petikan menolak 29 daripada 64 bacaan baharu pada November."
 text = "Hampir semuanya kerana model memberi masa susulan yang tidak sepadan dengan mana-mana pos penyelenggara. Benang itu ditanda tidak jelas, bukan diteka."
+
+[landing.proof_measured.6]
+lead = "48 daripada 50 baris tindakan sepadan dengan GitHub."
+text = "Pada 18 Disember (UTC) skrip berasingan tanpa model menyemak setiap baris beku yang meminta seseorang bertindak: siapa bertindak terakhir, dan bila. 0 bercanggah; 2 benang dipadam selepas hasil dibekukan."
 
 [landing.problem_rules.1]
 rule = "Buat susulan selepas 7 hari kalendar tanpa jawapan."

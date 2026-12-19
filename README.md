@@ -222,7 +222,7 @@ quotes the comment that proves it, and leaves the decision and the comment to a 
 
 All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md), which also lists every failure.
 
-- **Offline suite:** 595 tests passed in CI on 18 December 2026 (UTC), with no key and no network. Public CI also runs the
+- **Offline suite:** 645 tests passed in CI on 19 December 2026 (UTC), at the v1.2.0 tag, with no key and no network. Public CI also runs the
   fixture sweep in both languages, the key-free Docker demo, and `demo/run.sh` under bash 3.2 (the macOS shell).
 - **Approval gate (H4):** in the sandbox demo, `deny` posted nothing, `allow_once` posted exactly 1 comment
   (byte-identical to the saved draft), and a stop file ended the run with exit code 5 before any request.
@@ -249,7 +249,7 @@ All numbers below are copied from [`docs/TEST-RESULTS.md`](docs/TEST-RESULTS.md)
 - **Label agreement (H2):** 0.171 and 0.204 after the quote check (0.293 and 0.347 as read) in the two November test runs,
   and 0.195 (0.293 as read) in a third run in December on the same 41 issues as the first, read a second time after
   tuning on the dev set only (ADR 0020). Target 0.80.
-- **Key-free replay (H5):** 82 recorded model exchanges answered, 0 missed, digest and drafts byte-identical. On a cold CI
+- **Key-free replay (H5):** 86 recorded model exchanges answered, 0 missed, the digest and 4 drafts written. On a cold CI
   runner, the replay of the earlier 83-exchange recording finished 32 s after the step started.
 - **Digest page (R4):** 24 of 24 checks passed in Chromium and WebKit (iPhone 13), at 320 px and desktop width, light and
   dark: no horizontal overflow, no console errors, WCAG AA contrast.

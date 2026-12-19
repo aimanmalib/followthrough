@@ -52,8 +52,9 @@ and the token counts OpenMinion reports.
 
 ## Offline tests
 
-Latest: Depot CI on 2026-12-17 (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q` reported
-**595 passed** in 47.89 s (commit 798c236, 18 December 2026 UTC), with no key and no network. The public workflow also runs `scripts/check_demo_shell.sh`
+Latest: Depot CI on 19 December 2026 UTC (`.depot/workflows/gerbang.yml`, openminion 0.1.27): `uv run --frozen pytest -q`
+reported **645 passed** in 53.47 s on the content of the v1.2.0 tag, with no key and no network. Before it: **595 passed** in
+47.89 s (commit 798c236, 18 December 2026 UTC). The public workflow also runs `scripts/check_demo_shell.sh`
 under bash 3.2, which runs `demo/run.sh` against a stand-in `docker` and checks the calls it makes. Since fa4f477 both
 the Depot gate and the public workflow also build the wheel and sweep the sample with it from an empty folder (ADR 0028).
 
@@ -536,6 +537,12 @@ the fixture digest footer reads "followthrough 1.1.0 · built on the OpenMinion 
 dibina atas SDK OpenMinion" (Malay). `scripts/shots.py` took the hero screenshots, the preview card and, new in this
 release, the two README screenshots again from the built fixture site in WebKit; the hero WebP files and the card came
 out byte-identical to the committed ones, the two README images changed.
+
+`v1.2.0`, tagged on 19 December 2026 (UTC) on the commit that adds this paragraph (notes: `RELEASE.md`; changes:
+`CHANGELOG.md`). Depot CI on that content: **645 passed** in 53.47 s, offline. The key-free replay of the fixture sweep from a
+`git archive` of that content, with no key in the environment (`replay --serve -- sweep --fixture --reader model
+--draft`, the command `demo/run.sh` runs in its image): 86 answered from recordings, 0 missed, rc 0, 4 drafts saved, and
+the digest footer reads "followthrough 1.2.0 · built on the OpenMinion SDK".
 
 ## Feature freeze measurement
 
